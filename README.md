@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.17 by Claude Opus 5.5, 2026-11-25 to 2026-11-27. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.18 by Claude Opus 5.5, 2026-11-25 to 2026-11-28. AI-generated. -->
 
 # SecretModel
 
@@ -56,8 +56,8 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.17
-**Date:** 2026-11-27
+**Version:** 0.18
+**Date:** 2026-11-28
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
 
@@ -307,6 +307,49 @@ approved by Edwin on 2026-11-27.
   that is not tested, and shouldn't be done.
 
 **Tests:** `IngestionLoopTests` and `ServerIngestionTests` (over real TLS).
+
+### 3.4 Run on Edwin's PC (2026-11-28)
+
+Edwin ran the Home-mode server from `main` at `8730ae5` on his Windows PC, in two Windows PowerShell
+5.1 windows, following steps Claude gave one at a time. This is a record of one run, not an
+automated test.
+
+- **Tools on the PC:** .NET SDK 10.0.404, Windows PowerShell 5.1.19041.7844, and the `curl.exe`
+  that comes with Windows (8.13.0, Schannel). No Visual Studio, Node.js or npm.
+- **Set-up:**
+  - `tools/SecretModel.TestCerts` made a certificate set in a folder outside the repository.
+  - The settings file allowlisted `client-a` only; its thumbprint was taken from `client-a.cer` with
+    `Get-FileHash`, since a `.cer` file's SHA-256 is the certificate's thumbprint.
+  - The server started on `https://localhost:7443`.
+- **The client:** Windows' curl can't load a `.pfx` file, only a certificate in a Windows store
+  (curl's manual). So, with Edwin's yes, both client certificates were imported into
+  `Cert:\CurrentUser\My` for the run and removed afterwards; none were left.
+  - curl trusted the test authority for these calls only (`--cacert`, a PEM made with
+    `certutil -encode`). Nothing went into Windows' trusted roots.
+  - `--ssl-revoke-best-effort` ignored only the missing revocation list: the test authority
+    publishes none.
+- **Answers, all as expected:**
+
+  | Request | Answer |
+  |---|---|
+  | `GET /health`, no certificate | 200 `{"status":"ok"}` |
+  | `POST /v1/score`, no certificate | 401 `certificate_required` |
+  | `client-a`, before any journal | 200, the cold start, byte for byte example C of `docs/formats/score-response-v1.md` |
+  | `client-b`, not allowlisted | 403 `certificate_not_accepted` |
+  | `client-a`, `card_token` `4111111111111111` | 400 `PossibleCardNumber` |
+
+- **Ingestion and scoring:**
+  - A 300-line journal for `client-a`'s card was built on the PC from `[Random]::new(7)`. Its
+    SHA-256, `D9B7C814B0CCEF44E74E17640756BF0FF2281E65EFC5478FDBB3482F49C004EB`, matched the same
+    file built in Claude's Linux workspace.
+  - The server ingested it on its own schedule and archived it.
+  - A usual purchase (grocery, noon, amount bin 3) got `LEGIT` with score 0.
+  - An unusual one (ATM, 3 a.m., amount bin 7, online) got `FRAUD_SUSPECTED` with score 0.8 and
+    all three anomaly factors.
+  - **Both answers were identical, byte for byte, to the ones the same journal gave on Linux,**
+    long decimals included. That is one journal on two systems, not a guarantee for every input.
+- **Not checked:** the server window's own log lines on the PC (the 403 warning and the
+  `archived` line) were not compared.
 
 ---
 
@@ -756,6 +799,10 @@ stores and checks that every stored byte is the same.
 ---
 
 ## 15. Revision history
+
+**v0.18 (2026-11-28)**
+- Added §3.4, a record of the run on Edwin's PC on 2026-11-28: every answer as expected, and the
+  scores identical to Linux byte for byte for the same journal. No behavior changed.
 
 **v0.17 (2026-11-27)**
 - Added §3.3: the server runs ingestion once it is listening and every 5 minutes, one run at a
