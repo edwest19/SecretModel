@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.22 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.23 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
 
 # SecretModel
 
@@ -20,6 +20,12 @@ and audit log (§9.2), and the Home-mode server: its host and certificate login 
 endpoint (§3.2) and its ingestion loop (§3.3); and the PowerShell harness, its script and its .NET
 tool (§11.1). A requirement counts as met only when its test has been seen passing *and* seen failing (§12).
 
+**License:** MIT, in [`LICENSE`](LICENSE). Copyright (c) 2026 Edwin West. The code, tests and
+documents were written by Claude (Anthropic) at Edwin's direction, as each file's header says. The
+license covers the whole repository, `reference/python` included: Edwin's decision (2026-11-29) is
+that Meta AI makes no ownership claim on the prototype it wrote in consultation with him. Those
+files stay unmodified, with their original attribution.
+
 **This README is the specification.** It changes in the same pull request as the behavior it
 describes.
 
@@ -39,6 +45,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 | Path | What it holds |
 |---|---|
+| `LICENSE` | The MIT license, which covers the whole repository. |
 | `src/SecretModel.Core` | Logic: tokenizer, quantizer, token validation, HMM, scoring, the profile and history files, the Home-mode model and history stores, the journal file reader, and Home-mode journal ingestion (folder source, ingestor, audit log). No ASP.NET or Azure dependencies. |
 | `src/SecretModel.Api` | ASP.NET Core host: the Home-mode server and its client-certificate login (§3.1), and the Azure Blob model store, history store, audit log and journal source. |
 | `tests/SecretModel.Tests` | MSTest tests, one or more per requirement. |
@@ -58,7 +65,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.22
+**Version:** 0.23
 **Date:** 2026-11-29
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -936,7 +943,7 @@ elsewhere with PowerShell 7. So the tests need PowerShell installed; GitHub's ru
 | OPEN-3 | Scoring window size `W` | §7 | **Resolved 2026-11-25 by measurement:** W = 1 (§7.1) |
 | OPEN-4 | Repository | project setup | **Resolved 2026-11-25:** new repo `edwest19/SecretModel` |
 | OPEN-5 | Does the App Service front end overwrite a client-supplied `X-ARR-ClientCert`? Not verified. SM-AUTH-011 tests it against a deployed instance. | Azure deployment | Open |
-| OPEN-6 | License for distribution on GitHub | public release | Open: Edwin's decision |
+| OPEN-6 | License for distribution on GitHub | public release | **Resolved 2026-11-29:** MIT, in `LICENSE`, covering the whole repository |
 | OPEN-7 | How the client turns an amount into `amount_bin`. The prototype uses KMeans on log amounts, whose bin numbers are not ordered by size, and its fallback for fewer than 8 amounts was measured to put the largest amount (and anything above it) in bin 0, the same bin as the smallest. | client tooling, §11 harness | **Resolved 2026-11-29:** a fixed table in whole US cents, SM-QNT-007 to SM-QNT-009 (§5) |
 
 ---
@@ -961,6 +968,11 @@ elsewhere with PowerShell 7. So the tests need PowerShell installed; GitHub's ru
 ---
 
 ## 15. Revision history
+
+**v0.23 (2026-11-29)**
+- Resolved OPEN-6: the MIT license, in `LICENSE`, covering the whole repository, `reference/python`
+  included. Edwin's decision. A license paragraph under the status line, and `LICENSE` in the
+  repository layout.
 
 **v0.22 (2026-11-29)**
 - §11.1: the record of the harness run on Edwin's PC (documentation only).
