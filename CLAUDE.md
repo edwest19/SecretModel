@@ -39,6 +39,7 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
 - `tests/SecretModel.Tests`: MSTest tests.
 - `tools/SecretModel.Synthetic`: synthetic shoppers and anomalies (made-up data) for tests, the study and the harness.
 - `tools/azurite`: the pinned Azurite emulator (`package.json`, `package-lock.json`) and `wait-for-port.mjs`, for the Blob store tests only.
+- `tools/SecretModel.Harness`: the PowerShell harness's .NET tool: the synthetic journal and the purchases to score (README §11.1); writes only outside a git repository.
 - `tools/SecretModel.TestCerts`: makes test certificates for the Home-mode server with .NET's own APIs (README §3.1); writes only outside a git repository.
 - `tools/SecretModel.AzureCheck`: checks the Azure-mode stores and journal source against a real storage account, run by
   Edwin on his PC (`docs/azure/storage-setup.md`).

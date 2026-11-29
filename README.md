@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.19 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.20 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
 
 # SecretModel
 
@@ -17,7 +17,8 @@ validation and the identifier check (SM-PRIV-001, -002, -006), the HMM core (§6
 (§8.1), the Home-mode symbol history store (§9.3), Home-mode journal ingestion
 with its audit log (§8.2), the Azure-mode journal source (§8.3), the Azure-mode history store
 and audit log (§9.2), and the Home-mode server: its host and certificate login (§3.1), its scoring
-endpoint (§3.2) and its ingestion loop (§3.3). A requirement counts as met only when its test has been seen passing *and* seen failing (§12).
+endpoint (§3.2) and its ingestion loop (§3.3); and the harness's synthetic journal and purchases
+to score (§11.1). A requirement counts as met only when its test has been seen passing *and* seen failing (§12).
 
 **This README is the specification.** It changes in the same pull request as the behavior it
 describes.
@@ -46,6 +47,7 @@ tests also need Azurite, which CI starts (§9.2).
 | `tools/golden` | Produces the tests' golden vectors: by running the Python reference, or by exhaustive exact computation. |
 | `tools/unicode` | Measures Python's lowercasing to produce `PythonLowercaseData.g.cs` (SM-TOK-008). |
 | `tools/SecretModel.Synthetic` | Synthetic shoppers and injected anomalies, for tests, the study and the harness. |
+| `tools/SecretModel.Harness` | The PowerShell harness's .NET tool: the synthetic journal and the purchases to score (§11.1). |
 | `tools/SecretModel.TestCerts` | Makes test certificates for the Home-mode server with .NET's own APIs (§3.1). |
 | `tools/SecretModel.AzureCheck` | Checks the Azure-mode stores and journal source against a real storage account (§8.3; `docs/azure/storage-setup.md`). |
 | `tools/SecretModel.ScoringStudy` | The measurement behind §7.1. |
@@ -56,8 +58,8 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.18
-**Date:** 2026-11-28
+**Version:** 0.20
+**Date:** 2026-11-29
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
 
@@ -107,7 +109,7 @@ Common to both:
 |---|---|
 | Runtime | .NET 10, ASP.NET Core |
 | Test framework | MSTest |
-| Test harness | PowerShell 7 |
+| Test harness | Windows PowerShell 5.1 or PowerShell 7 (§11.1) |
 | Repository | `edwest19/SecretModel` |
 
 Linux App Service avoids the Windows/IIS failure where large request bodies fail when client
@@ -772,12 +774,53 @@ stores and checks that every stored byte is the same.
 
 | ID | Requirement |
 |---|---|
-| SM-PS-001 | Generate a synthetic tokenized journal for N cards with configurable habitual patterns and injected anomalies. |
+| SM-PS-001 | Generate a synthetic tokenized journal for N cards with configurable habitual patterns, and a set of purchases to score with injected anomalies. *(Anomalies go only into the purchases to score: in the journal, the model would learn them as habitual. Reworded with Edwin's approval, 2026-11-29.)* |
 | SM-PS-002 | Place the journal in the landing zone and wait for ingestion to complete. |
 | SM-PS-003 | Score a set of transactions using a client certificate and assert expected verdicts. |
 | SM-PS-004 | Negative suite: no cert → 401; unlisted cert → 403; forged `X-ARR-ClientCert` → 403 (Azure) or 401 (Home); raw PAN → 400; `tok_`-prefixed PAN → 400; a cross-tenant card token gets cold-start `REVIEW` (200), the same answer as a card this client has never trained, never the other client's model. |
 | SM-PS-005 | Emit a pass/fail summary and exit non-zero on any failed assertion, so CI can consume it. |
 | SM-PS-006 | Scripts MUST be runnable against a Home-mode instance as well as a deployed App Service. |
+
+### 11.1 The harness
+
+Design approved by Edwin on 2026-11-29. The harness has two parts: a .NET tool,
+`tools/SecretModel.Harness`, which makes the synthetic data, and a script that drives it. The script
+will run on Windows PowerShell 5.1 and on PowerShell 7, so Edwin's PC needs nothing installed; it
+comes in the next pull request, with the tool's command that sends purchases to the server.
+
+**The journal** (SM-PS-001):
+
+```
+dotnet run -c Release --project tools/SecretModel.Harness -- journal --out <folder> [--cards 20] [--seed 1] [--history 300]
+```
+
+- One card per seed, from `seed` to `seed + cards − 1`, each a synthetic shopper
+  (`tools/SecretModel.Synthetic`, §7.1) with its own habits. The card's first `history` purchases are
+  its journal lines, `seq` 1 upwards, in the format of §8.1. The defaults are those of the scoring
+  study: 20 cards, 300 purchases each.
+- **Tokens** are `tok_{kind}_` and the first 24 hex digits of SHA-256 over
+  `secretmodel-harness:{kind}:{seed}:{number}`. So the harness holds no vault secret and no card
+  number, and the same arguments give the same file byte for byte.
+- **The hour** is `6 × time bucket + seq mod 6`, an hour within the shopper's time bucket (SM-QNT-003).
+- **Amount bins** come from the shopper directly. The harness has no amounts, so it doesn't use
+  `Quantizer.AmountBin` (SM-QNT-007), which is for clients that start from amounts.
+- **The file** is `harness-seed{seed}-cards{cards}.jsonl`, a name that follows §8.2. The folder must
+  be outside any git repository, because generated journals are never committed. The tool prints the
+  file's full path.
+- **Limits:** 1 to 1,000 cards, 1 to 100,000 purchases each, and a seed of at most 12 digits, so the
+  file name never holds a run of 13 digits. Anything else is refused with exit code 2, without
+  repeating what was typed.
+
+**The purchases to score** (SM-PS-001): for each card, its next 100 habitual purchases and then 100
+takeover purchases (ATM, travel or online market, amount bin 6 or 7, mostly online and at night,
+§7.1), then one purchase on a card that is in no harness journal, whose tokens use the label
+`unknown-card` in place of a seed. Each is one request body (§3.2). Their transaction tokens continue
+each card's `seq` numbering, so none repeats a journal line's. Random and subtle anomalies are not
+used: measured on 2026-11-29 over the scoring study's 20 shoppers with the server's scorer and
+defaults, they came out 16.5 % and 50.8 % `LEGIT`, which shows the model's limits rather than a pass
+or a fail.
+
+**Tests:** `HarnessDataTests` and `HarnessCommandTests`.
 
 ---
 
@@ -827,6 +870,13 @@ stores and checks that every stored byte is the same.
 ---
 
 ## 15. Revision history
+
+**v0.20 (2026-11-29)**
+- Added §11.1, the harness, and its .NET tool `tools/SecretModel.Harness`: the synthetic journal and
+  the purchases to score (SM-PS-001). Design approved by Edwin.
+- SM-PS-001 reworded, with Edwin's approval: anomalies go only into the purchases to score.
+- §1: the harness runs on Windows PowerShell 5.1 or PowerShell 7.
+- The version line under the specification's title now reads 0.20; v0.19 had left it at 0.18.
 
 **v0.19 (2026-11-29)**
 - Resolved OPEN-7: the client turns an amount in whole US cents into `amount_bin` by a fixed
