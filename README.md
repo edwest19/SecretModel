@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.21 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.22 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
 
 # SecretModel
 
@@ -58,7 +58,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.21
+**Version:** 0.22
 **Date:** 2026-11-29
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -852,6 +852,30 @@ next run; the 4,001 answers then took about 9 s. Every answer was `200` in the l
 1,939 of 2,000 habitual purchases got `LEGIT` (97.0 %); 1,993 of 2,000 takeover purchases got
 `FRAUD_SUSPECTED` (99.7 %); the card in no journal got the cold start. `RESULT: PASS`, exit code 0.
 
+**Run on Edwin's PC** (2026-11-29). Edwin ran the harness from `main` at `645c683` on his Windows
+PC, in two Windows PowerShell 5.1 windows, following steps Claude gave one at a time. This is a
+record of one run, not an automated test.
+
+- **Tools on the PC:** Windows PowerShell 5.1.19041.7844 and .NET SDK 10.0.404. No PowerShell 7,
+  Visual Studio, Node.js or npm. Scripts run under the `RemoteSigned` policy set for his user.
+- **Window 1:** the Home-mode server with the certificates and settings of §3.4 (`client-a`
+  allowlisted), started with `dotnet run`.
+- **Window 2:** the harness with its defaults, pinning the server by the SHA-256 thumbprint
+  `TestCerts` printed on 2026-11-28. The script built its tool itself.
+- **What it showed:**
+  - The journal was archived after 216 s, at the server's next run. The server logged 6,000
+    records, 6,000 new, 0 lines quarantined and 20 cards trained.
+  - Every answer was `200` in the locked format, 4,001 of 4,001.
+  - 1,939 of 2,000 habitual purchases got `LEGIT` (97.0 %).
+  - 1,993 of 2,000 takeover purchases got `FRAUD_SUSPECTED` (99.7 %).
+  - The card in no journal got `REVIEW` with `cold_start_no_history`.
+  - `RESULT: PASS (5 of 5 checks)`, exit code 0.
+- **The counts were the same as in Claude's Linux workspace,** under PowerShell 7.6.10. That is one
+  run on two systems, not a guarantee for every input.
+- **Afterwards** `git status --short` showed nothing, so the run left no file in the repository. The
+  journal stays in `archive/` and the 20 harness cards in the models folder, outside the repository.
+- **Not checked:** how long the scoring itself took on the PC, because the summary doesn't show it.
+
 **The journal** (SM-PS-001):
 
 ```
@@ -937,6 +961,9 @@ elsewhere with PowerShell 7. So the tests need PowerShell installed; GitHub's ru
 ---
 
 ## 15. Revision history
+
+**v0.22 (2026-11-29)**
+- §11.1: the record of the harness run on Edwin's PC (documentation only).
 
 **v0.21 (2026-11-29)**
 - §11.1: the harness script, `Invoke-Harness.ps1`, and the tool's `score` command, with the locked
