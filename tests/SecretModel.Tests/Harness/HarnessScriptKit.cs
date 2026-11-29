@@ -80,12 +80,15 @@ internal static class HarnessScript
     }
 }
 
-/// <summary>A stand-in server over TLS with the test server certificate, which answers LEGIT to every purchase in the locked format.</summary>
-internal sealed class LegitForEverythingServer : IAsyncDisposable
+/// <summary>
+/// A stand-in server over TLS with the test server certificate. It answers every purchase with the
+/// same verdict in the locked format, with no anomaly factors, or with 500 when the verdict is null.
+/// </summary>
+internal sealed class StandInServer : IAsyncDisposable
 {
     private readonly WebApplication app;
 
-    private LegitForEverythingServer(WebApplication app)
+    private StandInServer(WebApplication app)
     {
         this.app = app;
         Url = new Uri(app.Urls.First());
@@ -93,7 +96,7 @@ internal sealed class LegitForEverythingServer : IAsyncDisposable
 
     public Uri Url { get; }
 
-    public static async Task<LegitForEverythingServer> StartAsync()
+    public static async Task<StandInServer> StartAsync(string? verdict)
     {
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
@@ -107,15 +110,21 @@ internal sealed class LegitForEverythingServer : IAsyncDisposable
         WebApplication app = builder.Build();
         app.MapPost("/v1/score", async (HttpContext context) =>
         {
+            if (verdict is null)
+            {
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                return;
+            }
+
             using JsonDocument request = await JsonDocument.ParseAsync(context.Request.Body);
             string token = request.RootElement.GetProperty("transaction_token").GetString()!;
             context.Response.ContentType = "application/json; charset=utf-8";
             await context.Response.WriteAsync(
-                "{\"transaction_token\":\"" + token + "\",\"fraud_score\":0,\"verdict\":\"LEGIT\",\"confidence\":1,\"anomaly_factors\":[]," +
+                "{\"transaction_token\":\"" + token + "\",\"fraud_score\":0,\"verdict\":\"" + verdict + "\",\"confidence\":1,\"anomaly_factors\":[]," +
                 "\"window_log_likelihood\":-1,\"baseline_tail\":0.5,\"expected_range\":[-2,-1],\"viterbi_path\":[0]}");
         });
         await app.StartAsync();
-        return new LegitForEverythingServer(app);
+        return new StandInServer(app);
     }
 
     public async ValueTask DisposeAsync()

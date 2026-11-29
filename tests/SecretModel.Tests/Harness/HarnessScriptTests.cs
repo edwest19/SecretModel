@@ -6,6 +6,7 @@
 // and every way it can't run gives exit code 2 without touching the journal folder. All synthetic.
 
 using System.Security.Cryptography.X509Certificates;
+using SecretModel.Harness;
 using SecretModel.TestCerts;
 using SecretModel.Tests.Hosting;
 
@@ -65,7 +66,7 @@ public sealed class HarnessScriptTests
     [TestCategory("SM-PS-005")]
     public async Task AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1()
     {
-        await using LegitForEverythingServer server = await LegitForEverythingServer.StartAsync();
+        await using StandInServer server = await StandInServer.StartAsync("LEGIT");
         await using var mover = new JournalMover(clientFolder, "archive");
 
         foreach (string shell in HarnessScript.Shells)
@@ -78,6 +79,65 @@ public sealed class HarnessScriptTests
             Assert.Contains("FAIL  takeover purchases FRAUD_SUSPECTED: 0 of 200 (0.0 %), at least 90 % needed", output, shell);
             Assert.Contains("FAIL  the card in no journal got REVIEW with cold_start_no_history", output, shell);
             Assert.Contains("RESULT: FAIL (2 of 5 checks failed)", output, shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-003")]
+    [TestCategory("SM-PS-005")]
+    public async Task AServerThatSaysReviewForEverything_FailsTheHabitualTakeoverAndUnknownCardChecks_Exit1()
+    {
+        await using StandInServer server = await StandInServer.StartAsync("REVIEW");
+        await using var mover = new JournalMover(clientFolder, "archive");
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(server.Url, clientFolder), TestPki.Password);
+
+            Assert.AreEqual(1, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("PASS  every answer was 200 in the locked format: 401 of 401", output, shell);
+            Assert.Contains("FAIL  habitual purchases LEGIT: 0 of 200 (0.0 %), at least 90 % needed", output, shell);
+            Assert.Contains("FAIL  takeover purchases FRAUD_SUSPECTED: 0 of 200 (0.0 %), at least 90 % needed", output, shell);
+            Assert.Contains("FAIL  the card in no journal got REVIEW with cold_start_no_history", output, shell);
+            Assert.Contains("RESULT: FAIL (3 of 5 checks failed)", output, shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-003")]
+    [TestCategory("SM-PS-005")]
+    public async Task AServerThatFailsEveryRequest_FailsTheAnswersCheck_Exit1()
+    {
+        await using StandInServer server = await StandInServer.StartAsync(verdict: null);
+        await using var mover = new JournalMover(clientFolder, "archive");
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(server.Url, clientFolder), TestPki.Password);
+
+            Assert.AreEqual(1, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("FAIL  every answer was 200 in the locked format: 0 of 401", output, shell);
+            Assert.Contains("RESULT: FAIL (4 of 5 checks failed)", output, shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-002")]
+    public async Task AnEarlierQuarantinedCopy_DoesNotFailARunWhoseCopyIsArchived()
+    {
+        await using var mover = new JournalMover(clientFolder, "archive");
+        string quarantine = Path.Combine(clientFolder, "quarantine");
+        Directory.CreateDirectory(quarantine);
+        using (FileStream earlier = File.Create(Path.Combine(quarantine, "harness-seed1-cards2.jsonl")))
+        {
+            HarnessData.WriteJournal(earlier, 2, 1, 300);
+        }
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (_, output, error) = await HarnessScript.RunAsync(shell, Arguments(new Uri("https://127.0.0.1:1"), clientFolder), TestPki.Password);
+
+            Assert.Contains("PASS  journal ingested: harness-seed1-cards2.jsonl was archived after", output, $"{shell}:\n{output}\n{error}");
         }
     }
 
@@ -154,6 +214,7 @@ public sealed class HarnessScriptTests
             ["-ServerThumbprint"] = TestCertificates.Sha256Thumbprint(TestPki.Server),
             ["-JournalFolder"] = clientFolder,
             ["-Cards"] = "2",
+            ["-WaitSeconds"] = "5",
             ["-ToolDll"] = HarnessScript.ToolDll,
         };
         string? password = TestPki.Password;

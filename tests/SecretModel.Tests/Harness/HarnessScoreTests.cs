@@ -142,15 +142,15 @@ public sealed class HarnessScoreTests
 
     [TestMethod]
     [TestCategory("SM-PS-003")]
-    [DataRow("no password", "", "--url", "https://127.0.0.1:1")]
-    [DataRow("a wrong password", "not-the-password", "--url", "https://127.0.0.1:1")]
-    [DataRow("an http address", TestPki.Password, "--url", "http://127.0.0.1:1")]
-    [DataRow("not an address", TestPki.Password, "--url", "4111111111111111")]
-    [DataRow("a short thumbprint", TestPki.Password, "--server-thumbprint", "ABCDEF")]
-    [DataRow("a thumbprint that isn't hex", TestPki.Password, "--server-thumbprint", "Z")]
-    [DataRow("a .pfx that isn't there", TestPki.Password, "--client-pfx", "{missing}")]
-    [DataRow("an option score doesn't take", TestPki.Password, "--out", "{root}")]
-    public async Task Score_RefusesBadSettings_Exit2_RepeatingNothing(string what, string password, string option, string value)
+    [DataRow("no password", "", "--url", "https://127.0.0.1:1", "Set SECRETMODEL_CERT_PASSWORD first")]
+    [DataRow("a wrong password", "not-the-password", "--url", "https://127.0.0.1:1", "Couldn't open the client's .pfx file")]
+    [DataRow("an http address", TestPki.Password, "--url", "http://127.0.0.1:1", "--url must be an https address.")]
+    [DataRow("not an address", TestPki.Password, "--url", "4111111111111111", "--url must be an https address.")]
+    [DataRow("a short thumbprint", TestPki.Password, "--server-thumbprint", "ABCDEF", "64 hex digits")]
+    [DataRow("64 characters that aren't hex", TestPki.Password, "--server-thumbprint", "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ", "64 hex digits")]
+    [DataRow("a .pfx that isn't there", TestPki.Password, "--client-pfx", "{missing}", "Couldn't open the client's .pfx file")]
+    [DataRow("an option score doesn't take", TestPki.Password, "--out", "{root}", "Usage:")]
+    public async Task Score_RefusesBadSettings_Exit2_RepeatingNothing(string what, string password, string option, string value, string expected)
     {
         var settings = new Dictionary<string, string>
         {
@@ -166,6 +166,7 @@ public sealed class HarnessScoreTests
 
         Assert.AreEqual(2, code, what);
         Assert.AreEqual("", output, what);
+        Assert.Contains(expected, error, what);
         Assert.DoesNotContain("4111111111111111", error, what);
         Assert.DoesNotContain(password.Length > 0 ? password : "(no password)", error, what);
     }
