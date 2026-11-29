@@ -143,6 +143,28 @@ public sealed class HarnessScriptTests
 
     [TestMethod]
     [TestCategory("SM-PS-002")]
+    public async Task AJournalThatVanishes_IsNotTakenAsIngested_EvenWithAnEarlierArchivedCopy()
+    {
+        string archive = Path.Combine(clientFolder, "archive");
+        Directory.CreateDirectory(archive);
+        using (FileStream earlier = File.Create(Path.Combine(archive, "harness-seed1-cards2.jsonl")))
+        {
+            HarnessData.WriteJournal(earlier, 2, 1, 300);
+        }
+
+        await using var mover = new JournalMover(clientFolder, to: null);
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(new Uri("https://127.0.0.1:1"), clientFolder, waitSeconds: "3"), TestPki.Password);
+
+            Assert.AreEqual(1, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("FAIL  journal ingested: harness-seed1-cards2.jsonl was not ingested within 3 s", output, shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-002")]
     [TestCategory("SM-PS-005")]
     public async Task AJournalNobodyIngests_FailsAtTheTimeLimit_Exit1_AndIsLeftForTheServer()
     {

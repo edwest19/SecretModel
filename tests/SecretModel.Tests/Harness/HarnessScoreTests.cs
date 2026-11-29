@@ -76,7 +76,7 @@ public sealed class HarnessScoreTests
     [DataRow("a verdict not in the format", "\"REVIEW\"", "\"MAYBE\"")]
     [DataRow("a property missing", "\"confidence\":0,", "")]
     [DataRow("a property added", "\"viterbi_path\":[]}", "\"viterbi_path\":[],\"extra\":1}")]
-    [DataRow("two properties swapped", "\"fraud_score\":0.5,\"verdict\":\"REVIEW\"", "\"verdict\":\"REVIEW\",\"fraud_score\":0.5")]
+    [DataRow("two numbers swapped", "\"fraud_score\":0.5,\"verdict\":\"REVIEW\",\"confidence\":0", "\"confidence\":0,\"verdict\":\"REVIEW\",\"fraud_score\":0.5")]
     [DataRow("a number as text", "\"fraud_score\":0.5", "\"fraud_score\":\"0.5\"")]
     [DataRow("a factor not in the format", "\"cold_start_no_history\"", "\"brand_new_factor\"")]
     [DataRow("a range of one number", "\"expected_range\":null", "\"expected_range\":[1]")]

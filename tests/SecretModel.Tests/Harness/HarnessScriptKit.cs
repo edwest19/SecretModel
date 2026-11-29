@@ -134,13 +134,16 @@ internal sealed class StandInServer : IAsyncDisposable
     }
 }
 
-/// <summary>Stands in for the server's ingestion: moves every journal file in the client folder to archive/ or quarantine/, as the server names them.</summary>
+/// <summary>
+/// Stands in for the server's ingestion: moves every journal file in the client folder to archive/ or
+/// quarantine/, as the server names them, or deletes it when <c>to</c> is null.
+/// </summary>
 internal sealed class JournalMover : IAsyncDisposable
 {
     private readonly CancellationTokenSource stop = new();
     private readonly Task loop;
 
-    public JournalMover(string clientFolder, string to)
+    public JournalMover(string clientFolder, string? to)
     {
         loop = Task.Run(async () =>
         {
@@ -148,6 +151,12 @@ internal sealed class JournalMover : IAsyncDisposable
             {
                 foreach (string file in Directory.GetFiles(clientFolder, "*.jsonl"))
                 {
+                    if (to is null)
+                    {
+                        File.Delete(file);
+                        continue;
+                    }
+
                     string target = Path.Combine(clientFolder, to);
                     Directory.CreateDirectory(target);
                     string stem = Path.GetFileNameWithoutExtension(file);
