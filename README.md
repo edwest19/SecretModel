@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.20 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.21 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
 
 # SecretModel
 
@@ -17,8 +17,8 @@ validation and the identifier check (SM-PRIV-001, -002, -006), the HMM core (§6
 (§8.1), the Home-mode symbol history store (§9.3), Home-mode journal ingestion
 with its audit log (§8.2), the Azure-mode journal source (§8.3), the Azure-mode history store
 and audit log (§9.2), and the Home-mode server: its host and certificate login (§3.1), its scoring
-endpoint (§3.2) and its ingestion loop (§3.3); and the harness's synthetic journal and purchases
-to score (§11.1). A requirement counts as met only when its test has been seen passing *and* seen failing (§12).
+endpoint (§3.2) and its ingestion loop (§3.3); and the PowerShell harness, its script and its .NET
+tool (§11.1). A requirement counts as met only when its test has been seen passing *and* seen failing (§12).
 
 **This README is the specification.** It changes in the same pull request as the behavior it
 describes.
@@ -47,7 +47,7 @@ tests also need Azurite, which CI starts (§9.2).
 | `tools/golden` | Produces the tests' golden vectors: by running the Python reference, or by exhaustive exact computation. |
 | `tools/unicode` | Measures Python's lowercasing to produce `PythonLowercaseData.g.cs` (SM-TOK-008). |
 | `tools/SecretModel.Synthetic` | Synthetic shoppers and injected anomalies, for tests, the study and the harness. |
-| `tools/SecretModel.Harness` | The PowerShell harness's .NET tool: the synthetic journal and the purchases to score (§11.1). |
+| `tools/SecretModel.Harness` | The PowerShell harness: the script `Invoke-Harness.ps1` and its .NET tool, which makes the synthetic data and sends it to the server (§11.1). |
 | `tools/SecretModel.TestCerts` | Makes test certificates for the Home-mode server with .NET's own APIs (§3.1). |
 | `tools/SecretModel.AzureCheck` | Checks the Azure-mode stores and journal source against a real storage account (§8.3; `docs/azure/storage-setup.md`). |
 | `tools/SecretModel.ScoringStudy` | The measurement behind §7.1. |
@@ -58,7 +58,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.20
+**Version:** 0.21
 **Date:** 2026-11-29
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -783,10 +783,74 @@ stores and checks that every stored byte is the same.
 
 ### 11.1 The harness
 
-Design approved by Edwin on 2026-11-29. The harness has two parts: a .NET tool,
-`tools/SecretModel.Harness`, which makes the synthetic data, and a script that drives it. The script
-will run on Windows PowerShell 5.1 and on PowerShell 7, so Edwin's PC needs nothing installed; it
-comes in the next pull request, with the tool's command that sends purchases to the server.
+Design approved by Edwin on 2026-11-29. The harness has two parts in `tools/SecretModel.Harness`:
+the script `Invoke-Harness.ps1`, and a .NET tool beside it that makes the synthetic data and talks to
+the server. The script runs on Windows PowerShell 5.1 and on PowerShell 7, so Edwin's PC needs
+nothing installed.
+
+**Running it** (SM-PS-002, -003, -005), from the repository's folder:
+
+```
+.\tools\SecretModel.Harness\Invoke-Harness.ps1 -ServerUrl https://localhost:7443 -ClientPfx <client .pfx> -ServerThumbprint <server SHA-256> -JournalFolder <journal folder>\<client id>
+```
+
+- The client's `.pfx` password comes from `SECRETMODEL_CERT_PASSWORD`, the variable `TestCerts` and
+  the server use (§3.1). It is never a parameter.
+- `-ServerThumbprint` is the server certificate's SHA-256 thumbprint, as `TestCerts` prints it. The
+  harness accepts only that certificate; the test authority is never trusted.
+- `-JournalFolder` is the client's own folder in the server's journal folder (§3.3).
+- Optional: `-Cards 20`, `-Seed 1` and `-History 300` (the journal, below), `-WaitSeconds 420`, and
+  `-ToolDll`, a tool already built (the tests use it; otherwise the script builds the tool from its
+  own folder with `dotnet build`).
+- Every setting is checked before anything is touched, and what was typed is never repeated.
+
+**What it does:**
+
+1. **The journal:** the tool's `journal` command (below) writes it into a new temporary folder,
+   which is deleted at the end.
+2. **Placing it and waiting** (SM-PS-002): the journal is copied in as `<name>.part`, a name the
+   server ignores, then renamed (§8.2). Every 5 seconds the script looks for it:
+   - a new copy with the same name stem and SHA-256 in `archive/` (the server adds a number to a
+     taken name, so reruns work): the check passes;
+   - a new copy in `quarantine/`: it fails;
+   - still waiting after `-WaitSeconds`: it fails. The server's runs are 5 minutes apart (§3.3),
+     hence the default of 7 minutes.
+
+   A file of that name already waiting in the folder means the harness can't run.
+3. **Scoring** (SM-PS-003): the tool's `score` command sends each purchase to score as its own
+   `POST /v1/score`, presenting the client's certificate and accepting only the pinned server
+   certificate. It reads each answer against the locked format
+   (`docs/formats/score-response-v1.md`) and prints the counts in the locked format of
+   `docs/formats/harness-counts-v1.md`. If the server can't be reached, or its certificate isn't the
+   pinned one, nothing is counted and the harness can't run.
+4. **The checks**, which have no settings, like the server's thresholds:
+
+   | Check | Passes when |
+   |---|---|
+   | Journal ingested | The journal was archived within `-WaitSeconds`. |
+   | Answers | Every answer was `200` in the locked format. |
+   | Habitual purchases | At least 90 % got `LEGIT`. |
+   | Takeover purchases | At least 90 % got `FRAUD_SUSPECTED`. |
+   | The card in no journal | It got `REVIEW` with `cold_start_no_history`. |
+
+   The 90 % is a margin Edwin approved below what was measured on 2026-11-29 over the scoring
+   study's 20 shoppers, with the server's scorer and defaults: 97.0 % of habitual purchases got
+   `LEGIT` (93 % for the lowest single shopper) and 99.7 % of takeover purchases got
+   `FRAUD_SUSPECTED` (95 % for the lowest).
+5. **The summary** (SM-PS-005): one `PASS` or `FAIL` line per check, then `RESULT: PASS` or
+   `RESULT: FAIL`. The exit code is 0 when every check passed, 1 when a check failed, and 2 when the
+   harness couldn't run: a setting missing or wrong, the password not set, the tool not built, or
+   the server not reached.
+
+**Azure** (SM-PS-006): `-ServerUrl` can name any `https` address, but putting a journal into Azure
+by SFTP (§8.3) is not built while Azure is paused. So SM-PS-006 is met for Home mode only, and it is
+not counted as met.
+
+**One run in Claude's Linux workspace** (2026-11-29, PowerShell 7.6.10, the real Home-mode server
+started with `dotnet run`, default settings): the journal was archived after 290 s, the server's
+next run; the 4,001 answers then took about 9 s. Every answer was `200` in the locked format;
+1,939 of 2,000 habitual purchases got `LEGIT` (97.0 %); 1,993 of 2,000 takeover purchases got
+`FRAUD_SUSPECTED` (99.7 %); the card in no journal got the cold start. `RESULT: PASS`, exit code 0.
 
 **The journal** (SM-PS-001):
 
@@ -820,7 +884,10 @@ used: measured on 2026-11-29 over the scoring study's 20 shoppers with the serve
 defaults, they came out 16.5 % and 50.8 % `LEGIT`, which shows the model's limits rather than a pass
 or a fail.
 
-**Tests:** `HarnessDataTests` and `HarnessCommandTests`.
+**Tests:** `HarnessDataTests`, `HarnessCommandTests`, `HarnessScoreTests` and `HarnessScriptTests`.
+The script tests run the real script as its own process, against the real Home-mode server and
+against stand-ins that misbehave: on Windows with both Windows PowerShell 5.1 and PowerShell 7,
+elsewhere with PowerShell 7. So the tests need PowerShell installed; GitHub's runners have it.
 
 ---
 
@@ -870,6 +937,11 @@ or a fail.
 ---
 
 ## 15. Revision history
+
+**v0.21 (2026-11-29)**
+- §11.1: the harness script, `Invoke-Harness.ps1`, and the tool's `score` command, with the locked
+  format `docs/formats/harness-counts-v1.md` (SM-PS-002, -003, -005, and SM-PS-006 for Home mode).
+  Design approved by Edwin.
 
 **v0.20 (2026-11-29)**
 - Added §11.1, the harness, and its .NET tool `tools/SecretModel.Harness`: the synthetic journal and
