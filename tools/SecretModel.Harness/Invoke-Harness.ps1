@@ -201,7 +201,10 @@ try {
     } while ($false)
 }
 catch {
-    Write-Output ("Can't run: the harness stopped on an error it didn't expect (" + $_.Exception.GetType().FullName + ').')
+    # The error's type, and for a missing command its name (a name in this script, never something typed).
+    $what = $_.Exception.GetType().FullName
+    if ($_.Exception -is [System.Management.Automation.CommandNotFoundException]) { $what += ': ' + $_.Exception.CommandName }
+    Write-Output ("Can't run: the harness stopped on an error it didn't expect (" + $what + ').')
     $code = 2
 }
 finally {
