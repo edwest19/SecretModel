@@ -1,0 +1,186 @@
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated.
+//
+// Tests for Invoke-Harness.ps1 (README §11.1): each runs the real script as its own process, with
+// Windows PowerShell 5.1 and PowerShell 7 on Windows and with PowerShell 7 elsewhere. Against the
+// real Home-mode server every check passes; against stand-ins that misbehave the right check fails;
+// and every way it can't run gives exit code 2 without touching the journal folder. All synthetic.
+
+using System.Security.Cryptography.X509Certificates;
+using SecretModel.TestCerts;
+using SecretModel.Tests.Hosting;
+
+namespace SecretModel.Tests.Harness;
+
+[TestClass]
+public sealed class HarnessScriptTests
+{
+    private string root = "";
+    private string clientFolder = "";
+    private string pfx = "";
+
+    [TestInitialize]
+    public void CreateRoot()
+    {
+        root = Path.Combine(Path.GetTempPath(), "SecretModel.Tests", Guid.NewGuid().ToString("N"));
+        clientFolder = Path.Combine(root, "journal", "client-a");
+        Directory.CreateDirectory(clientFolder);
+        pfx = Path.Combine(root, "client-a.pfx");
+        File.WriteAllBytes(pfx, TestPki.ClientA.Export(X509ContentType.Pkcs12, TestPki.Password));
+    }
+
+    [TestCleanup]
+    public void DeleteRoot() => Directory.Delete(root, recursive: true);
+
+    [TestMethod]
+    [TestCategory("SM-PS-002")]
+    [TestCategory("SM-PS-003")]
+    [TestCategory("SM-PS-005")]
+    [TestCategory("SM-PS-006")]
+    public async Task AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0()
+    {
+        await using RunningServer server = await RunningServer.StartAsync(ingestionInterval: TimeSpan.FromMilliseconds(200));
+        string serverClientFolder = Path.Combine(server.JournalFolder, "client-a");
+        Directory.CreateDirectory(serverClientFolder);
+
+        // On Windows the second shell's run finds the first run's copy already archived.
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(server.Url, serverClientFolder), TestPki.Password);
+
+            Assert.AreEqual(0, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("PASS  journal ingested: harness-seed1-cards2.jsonl was archived after", output, shell);
+            Assert.Contains("PASS  every answer was 200 in the locked format: 401 of 401", output, shell);
+            Assert.Contains("PASS  habitual purchases LEGIT:", output, shell);
+            Assert.Contains("PASS  takeover purchases FRAUD_SUSPECTED:", output, shell);
+            Assert.Contains("PASS  the card in no journal got REVIEW with cold_start_no_history", output, shell);
+            Assert.Contains("RESULT: PASS (5 of 5 checks)", output, shell);
+            Assert.DoesNotContain("FAIL", output, shell);
+        }
+
+        Assert.HasCount(HarnessScript.Shells.Count, Directory.GetFiles(Path.Combine(serverClientFolder, "archive"), "harness-seed1-cards2*.jsonl"));
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-003")]
+    [TestCategory("SM-PS-005")]
+    public async Task AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1()
+    {
+        await using LegitForEverythingServer server = await LegitForEverythingServer.StartAsync();
+        await using var mover = new JournalMover(clientFolder, "archive");
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(server.Url, clientFolder), TestPki.Password);
+
+            Assert.AreEqual(1, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("PASS  every answer was 200 in the locked format: 401 of 401", output, shell);
+            Assert.Contains("PASS  habitual purchases LEGIT: 200 of 200 (100.0 %), at least 90 % needed", output, shell);
+            Assert.Contains("FAIL  takeover purchases FRAUD_SUSPECTED: 0 of 200 (0.0 %), at least 90 % needed", output, shell);
+            Assert.Contains("FAIL  the card in no journal got REVIEW with cold_start_no_history", output, shell);
+            Assert.Contains("RESULT: FAIL (2 of 5 checks failed)", output, shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-002")]
+    [TestCategory("SM-PS-005")]
+    public async Task AJournalNobodyIngests_FailsAtTheTimeLimit_Exit1_AndIsLeftForTheServer()
+    {
+        foreach (string shell in HarnessScript.Shells)
+        {
+            string folder = Path.Combine(root, "journal", "client-" + shell.Replace('.', '-'));
+            Directory.CreateDirectory(folder);
+
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(new Uri("https://127.0.0.1:1"), folder, waitSeconds: "2"), TestPki.Password);
+
+            Assert.AreEqual(1, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("FAIL  journal ingested: harness-seed1-cards2.jsonl was not ingested within 2 s", output, shell);
+            Assert.Contains("RESULT: FAIL (the journal check failed, so nothing was scored)", output, shell);
+            CollectionAssert.AreEqual(new[] { "harness-seed1-cards2.jsonl" }, Directory.GetFileSystemEntries(folder).Select(Path.GetFileName).ToArray(), shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-002")]
+    [TestCategory("SM-PS-005")]
+    public async Task AJournalTheServerQuarantines_Fails_Exit1()
+    {
+        await using var mover = new JournalMover(clientFolder, "quarantine");
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(new Uri("https://127.0.0.1:1"), clientFolder), TestPki.Password);
+
+            Assert.AreEqual(1, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("FAIL  journal ingested: harness-seed1-cards2.jsonl was quarantined by the server", output, shell);
+            Assert.Contains("RESULT: FAIL (the journal check failed, so nothing was scored)", output, shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-005")]
+    public async Task AServerThatIsntThere_Exit2_AfterTheJournalIsIngested()
+    {
+        await using var mover = new JournalMover(clientFolder, "archive");
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(new Uri("https://127.0.0.1:1"), clientFolder), TestPki.Password);
+
+            Assert.AreEqual(2, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("PASS  journal ingested", output, shell);
+            Assert.Contains("Can't run: scoring stopped", output, shell);
+            Assert.DoesNotContain("RESULT", output, shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-005")]
+    [DataRow("no password", "-ServerUrl", null, "Can't run: set SECRETMODEL_CERT_PASSWORD first")]
+    [DataRow("no -ServerUrl", "-ServerUrl", "", "Can't run: missing -ServerUrl.")]
+    [DataRow("no -JournalFolder", "-JournalFolder", "", "Can't run: missing -JournalFolder.")]
+    [DataRow("a -ClientPfx that isn't there", "-ClientPfx", "{root}/missing.pfx", "Can't run: -ClientPfx isn't a file.")]
+    [DataRow("a -JournalFolder that isn't there", "-JournalFolder", "{root}/missing", "Can't run: -JournalFolder isn't a folder.")]
+    [DataRow("-WaitSeconds 0", "-WaitSeconds", "0", "Can't run: -WaitSeconds must be a whole number of seconds, 1 or more.")]
+    [DataRow("-Cards 0", "-Cards", "0", "Can't run: the harness tool refused the settings.")]
+    [DataRow("-Cards as a card number", "-Cards", "4111111111111111", "Can't run: the harness tool refused the settings.")]
+    [DataRow("an unknown argument", "-Bogus", "1", "Can't run: an argument isn't one of the harness's parameters.")]
+    public async Task ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing(string what, string parameter, string? value, string expected)
+    {
+        var settings = new Dictionary<string, string>
+        {
+            ["-ServerUrl"] = "https://127.0.0.1:1",
+            ["-ClientPfx"] = pfx,
+            ["-ServerThumbprint"] = TestCertificates.Sha256Thumbprint(TestPki.Server),
+            ["-JournalFolder"] = clientFolder,
+            ["-Cards"] = "2",
+            ["-ToolDll"] = HarnessScript.ToolDll,
+        };
+        string? password = TestPki.Password;
+        if (value is null)
+        {
+            password = null;
+        }
+        else
+        {
+            settings[parameter] = value.Replace("{root}", root, StringComparison.Ordinal);
+        }
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            string[] arguments = [.. settings.Where(s => s.Value.Length > 0).SelectMany(s => new[] { s.Key, s.Value })];
+            var (code, output, error) = await HarnessScript.RunAsync(shell, arguments, password);
+
+            Assert.AreEqual(2, code, $"{shell}, {what}:\n{output}\n{error}");
+            Assert.Contains(expected, output, $"{shell}, {what}");
+            Assert.IsEmpty(Directory.GetFileSystemEntries(clientFolder), $"{shell}, {what}");
+            Assert.DoesNotContain("4111111111111111", output + error, $"{shell}, {what}");
+        }
+    }
+
+    private string[] Arguments(Uri server, string journalFolder, string waitSeconds = "60") =>
+    [
+        "-ServerUrl", server.ToString(), "-ClientPfx", pfx, "-ServerThumbprint", TestCertificates.Sha256Thumbprint(TestPki.Server),
+        "-JournalFolder", journalFolder, "-Cards", "2", "-Seed", "1", "-History", "300", "-WaitSeconds", waitSeconds, "-ToolDll", HarnessScript.ToolDll,
+    ];
+}
