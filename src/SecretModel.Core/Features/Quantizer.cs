@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated. AmountBin
+// added 2026-11-29 from the design approved by Edwin West on 2026-11-29 (README §5, OPEN-7).
 
 using SecretModel.Core.Text;
 
@@ -8,7 +9,8 @@ namespace SecretModel.Core.Features;
 /// Turns one transaction's features into an observation symbol 0–511 (README §5, SM-QNT):
 /// <c>symbol = ((amountBin * 8 + mccGroup) * 4 + timeBucket) * 2 + isOnline</c>.
 /// Matches the packing in reference/python/client/quantizer.py; golden vectors check that
-/// (SM-QNT-006). Turning an amount into an amount bin is not covered here (README OPEN-7).
+/// (SM-QNT-006). <see cref="AmountBin"/> turns an amount into an amount bin on the client side
+/// (SM-QNT-007 to SM-QNT-009); the server only ever receives the bin.
 /// </summary>
 public static class Quantizer
 {
@@ -61,6 +63,34 @@ public static class Quantizer
         }
 
         return hour < 6 ? 0 : hour < 12 ? 1 : hour < 18 ? 2 : 3;
+    }
+
+    // The lowest amount of bins 1 to 7, in whole US cents: $5, $10, $25, $50, $100, $250 and $500
+    // (README §5). Bin 0 starts at zero. Private, so the tests take their expected values from the
+    // README's table, never from here.
+    private static readonly long[] AmountBinLowerLimitsCents = [500, 1_000, 2_500, 5_000, 10_000, 25_000, 50_000];
+
+    /// <summary>
+    /// The amount bin for an amount in whole US cents, by one fixed table that is the same for every
+    /// client and card and is never refitted (SM-QNT-007): an amount on a limit goes to the higher
+    /// bin, and everything from $500 up is bin 7. A larger amount never gets a smaller bin
+    /// (SM-QNT-008). Negative amounts are rejected, not clamped (SM-QNT-009). This runs on the
+    /// client; the server never receives an amount.
+    /// </summary>
+    public static int AmountBin(long amountCents)
+    {
+        if (amountCents < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amountCents), amountCents, "The amount must not be negative.");
+        }
+
+        int bin = 0;
+        while (bin < AmountBinLowerLimitsCents.Length && amountCents >= AmountBinLowerLimitsCents[bin])
+        {
+            bin++;
+        }
+
+        return bin;
     }
 
     /// <summary>
