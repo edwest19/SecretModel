@@ -43,6 +43,15 @@ internal static class HarnessScript
             start.ArgumentList.Add(a);
         }
 
+        // Windows PowerShell starts as a fresh window does. Started here it would inherit the module
+        // path of whatever PowerShell 7 ran the tests (CI's steps do), and then can't load its own
+        // modules: measured on CI, 2026-11-29, as "CommandNotFoundException: Get-FileHash". PowerShell
+        // 7 removes its paths itself when it starts Windows PowerShell directly (about_PSModulePath).
+        if (shell == "powershell.exe")
+        {
+            start.Environment.Remove("PSModulePath");
+        }
+
         start.Environment.Remove("SECRETMODEL_CERT_PASSWORD");
         if (password is not null)
         {
