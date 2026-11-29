@@ -30,7 +30,7 @@ Each line is one JSON object with exactly these eight properties, in any order, 
 | `transaction_token` | string | A `tok_txn_` token. |
 | `customer_token` | string | A `tok_cus_` token. |
 | `card_token` | string | A `tok_card_` token. |
-| `amount_bin` | number | A whole number from 0 to 7 (README SM-QNT-005). How an amount becomes a bin is README OPEN-7. |
+| `amount_bin` | number | A whole number from 0 to 7 (README SM-QNT-005). How an amount becomes a bin is README SM-QNT-007. |
 | `merchant_category` | string | Exactly one of `grocery`, `gas`, `restaurant`, `retail`, `travel`, `online_market`, `atm`, `other`. |
 | `hour` | number | A whole number from 0 to 23 (README SM-QNT-003). |
 | `is_online` | `true` or `false` | Whether the transaction was online. |

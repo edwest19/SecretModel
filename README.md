@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.18 by Claude Opus 5.5, 2026-11-25 to 2026-11-28. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.19 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
 
 # SecretModel
 
@@ -384,8 +384,34 @@ method, so none exists yet; one will be added, with its own requirement, when a 
 | SM-QNT-004 | An unrecognized merchant category MUST map to group 7 (`other`), never throw. |
 | SM-QNT-005 | `amount_bin` MUST be 0–7 inclusive; out-of-range input is rejected, not clamped silently. |
 | SM-QNT-006 | The C# quantizer MUST produce identical symbols to the Python reference across a shared golden-vector file covering all 512 combinations. |
+| SM-QNT-007 | The client MUST turn an amount in whole US cents into `amount_bin` by the fixed table below, the same for every client and card and never refitted. Each bin includes its lower limit. |
+| SM-QNT-008 | A larger amount MUST never get a smaller bin. *(The prototype's fallback for fewer than 8 amounts put the largest amount, and anything above it, in bin 0, and an amount below the smallest in bin 7; its KMeans bin numbers were not ordered by size and changed when it was refitted. Measured 2026-11-29.)* |
+| SM-QNT-009 | A negative amount MUST be rejected, not clamped. |
 
-How a transaction amount becomes an `amount_bin` is not specified yet (OPEN-7).
+**Amount bins (resolves OPEN-7).** Approved by Edwin on 2026-11-29. The amount is in whole US cents
+($42.17 is `4217`); there is no currency conversion. An amount on a limit goes to the higher bin, so
+$5.00 is bin 1, as hour 6 is time bucket 1. Zero is bin 0, and there is no upper limit.
+
+| Bin | Amount |
+|---|---|
+| 0 | $0.00 to $4.99 |
+| 1 | $5.00 to $9.99 |
+| 2 | $10.00 to $24.99 |
+| 3 | $25.00 to $49.99 |
+| 4 | $50.00 to $99.99 |
+| 5 | $100.00 to $249.99 |
+| 6 | $250.00 to $499.99 |
+| 7 | $500.00 and up |
+
+The limits are round numbers, each 2 or 2.5 times the one before, so every bin covers a similar
+range in proportion. They are a judgment, not a measurement: there is no real data to measure
+from. They fit the synthetic shoppers already in use (`tools/SecretModel.Synthetic`, §7.1), whose
+habits use bins 0 to 5 (under $250) and whose takeover anomalies use bins 6 and 7.
+
+The client runs `Quantizer.AmountBin(long amountCents)`. The server never receives an amount: a
+scoring request and a journal line carry only `amount_bin` (§3.2, §8.1). The bin numbers mean
+nothing to the server's arithmetic, which treats each bin as one of eight categories, but they let
+synthetic data say "a larger purchase" and mean it.
 
 ---
 
@@ -777,7 +803,7 @@ stores and checks that every stored byte is the same.
 | OPEN-4 | Repository | project setup | **Resolved 2026-11-25:** new repo `edwest19/SecretModel` |
 | OPEN-5 | Does the App Service front end overwrite a client-supplied `X-ARR-ClientCert`? Not verified. SM-AUTH-011 tests it against a deployed instance. | Azure deployment | Open |
 | OPEN-6 | License for distribution on GitHub | public release | Open: Edwin's decision |
-| OPEN-7 | How the client turns an amount into `amount_bin`. The prototype uses KMeans on log amounts, whose bin numbers are not ordered by size, and its fallback for fewer than 8 amounts was measured to put the largest amount (and anything above it) in bin 0, the same bin as the smallest. | client tooling, §11 harness | Open |
+| OPEN-7 | How the client turns an amount into `amount_bin`. The prototype uses KMeans on log amounts, whose bin numbers are not ordered by size, and its fallback for fewer than 8 amounts was measured to put the largest amount (and anything above it) in bin 0, the same bin as the smallest. | client tooling, §11 harness | **Resolved 2026-11-29:** a fixed table in whole US cents, SM-QNT-007 to SM-QNT-009 (§5) |
 
 ---
 
@@ -794,11 +820,19 @@ stores and checks that every stored byte is the same.
 | No PowerShell harness existed | §11 |
 | 2,560 emission parameters per card from a few hundred observations | OPEN-2 |
 | Any hour accepted (−1 → bucket 0, 25 → bucket 3) | SM-QNT-003 |
-| Fallback amount binning puts the largest amount in bin 0 | OPEN-7 |
+| Fallback amount binning puts the largest amount in bin 0 | SM-QNT-007, SM-QNT-008 |
+| Fallback amount binning puts an amount below the smallest in bin 7 | SM-QNT-007, SM-QNT-008 |
+| KMeans amount bins are not ordered by size and change when refitted | SM-QNT-007, SM-QNT-008 |
 
 ---
 
 ## 15. Revision history
+
+**v0.19 (2026-11-29)**
+- Resolved OPEN-7: the client turns an amount in whole US cents into `amount_bin` by a fixed
+  table, `Quantizer.AmountBin` (§5). Added SM-QNT-007, -008 and -009. Design approved by Edwin.
+- Recorded two more measured prototype defects (§14): its fallback put an amount below the smallest
+  in bin 7, and its KMeans bin numbers changed when it was refitted.
 
 **v0.18 (2026-11-28)**
 - Added §3.4, a record of the run on Edwin's PC on 2026-11-28: every answer as expected, and the
