@@ -936,6 +936,47 @@
   ]
  },
  {
+  "id": "OPS-003-a",
+  "requirement": "SM-OPS-003",
+  "what": "the server references the client library, without using it (so it ships with the server)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/SecretModel.Api.csproj",
+    "old": "    <ProjectReference Include=\"..\\SecretModel.Core\\SecretModel.Core.csproj\" />\n",
+    "new": "    <ProjectReference Include=\"..\\SecretModel.Core\\SecretModel.Core.csproj\" />\n    <ProjectReference Include=\"..\\SecretModel.Client\\SecretModel.Client.csproj\" />\n"
+   }
+  ]
+ },
+ {
+  "id": "OPS-003-b",
+  "requirement": "SM-OPS-003",
+  "what": "the server references the client library and uses the tokenizer type",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/SecretModel.Api.csproj",
+    "old": "    <ProjectReference Include=\"..\\SecretModel.Core\\SecretModel.Core.csproj\" />\n",
+    "new": "    <ProjectReference Include=\"..\\SecretModel.Core\\SecretModel.Core.csproj\" />\n    <ProjectReference Include=\"..\\SecretModel.Client\\SecretModel.Client.csproj\" />\n"
+   },
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "        var https = new HttpsConnectionAdapterOptions",
+    "new": "        _ = typeof(SecretModel.Client.ClientTokenizer);\n        var https = new HttpsConnectionAdapterOptions"
+   }
+  ]
+ },
+ {
+  "id": "OPS-003-c",
+  "requirement": "SM-OPS-003",
+  "what": "the server's Core library computes an HMAC (the client hash, with a fixed key)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/ProfileKey.cs",
+    "old": "SHA256.HashData(Encoding.UTF8.GetBytes(clientId))",
+    "new": "HMACSHA256.HashData(new byte[32], Encoding.UTF8.GetBytes(clientId))"
+   }
+  ]
+ },
+ {
   "id": "PS-001-b",
   "requirement": "SM-PS-001",
   "what": "every 50th journal purchase is a takeover anomaly",

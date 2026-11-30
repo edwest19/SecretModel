@@ -1013,6 +1013,8 @@ Design approved by Edwin on 2026-11-30.
   `src/SecretModel.Client`, which the server doesn't reference; unchanged otherwise. SM-OPS-003 has
   its tests, `VaultSecretTests`. Design approved by Edwin (Task 11, D4).
 - The repository layout lists `src/SecretModel.Client`.
+- The fresh break run: three SM-OPS-003 breaks, and the seven tokenizer breaks again at the
+  tokenizer's new path, all at `523c9ad`; 95 breaks recorded in all.
 
 **v0.25 (2026-11-30)**
 - §12.1: the fresh run of deliberate breaks, `docs/verification/breaks.json` and `break-run.json`,
