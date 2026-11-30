@@ -11,6 +11,18 @@
     "total_cases": 1059,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "date": "2026-11-30",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1062,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -1531,6 +1543,115 @@
     "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
    ],
    "seconds": 49
+  },
+  {
+   "id": "VER-001-a",
+   "requirement": "SM-VER-001",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryRequirementInTheReadme_HasOneRow_InTheReadmesOrder"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "VER-003-a",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 2,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests",
+    "CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "VER-003-b",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "VER-003-c",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryTestNamedInTheRecord_StillExists"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "VER-003-d",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "VER-003-e",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "VER-003-f",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "VER-003-g",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "VER-005-a",
+   "requirement": "SM-VER-005",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.TheSummary_CountsTheRows"
+   ],
+   "seconds": 47
   }
  ]
 }

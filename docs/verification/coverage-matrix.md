@@ -32,7 +32,7 @@ suite until this file says so.
   commit with `tools/breaks/run_breaks.py`. What each one made fail is in `break-run.json`
   (`docs/verification/README.md`). A met requirement needs one that failed one of its own tests.
 
-**Met: 80 of 91.** Met for Home mode only: 1. Not met: 10.
+**Met: 83 of 91.** Met for Home mode only: 1. Not met: 7.
 
 ## Requirements
 
@@ -124,11 +124,11 @@ suite until this file says so.
 | SM-PS-004 | Not met | behavior | `ServerScoreTests.ACardNumber_Is400_AndNeverRepeated`<br>`ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens` | #16 |  | The server's tests cover these answers, but the harness has no negative suite yet: coming in Task 11, PR D. |
 | SM-PS-005 | Met | behavior | `HarnessScriptTests.AJournalNobodyIngests_FailsAtTheTimeLimit_Exit1_AndIsLeftForTheServer`<br>`HarnessScriptTests.AJournalTheServerQuarantines_Fails_Exit1`<br>`HarnessScriptTests.AServerThatFailsEveryRequest_FailsTheAnswersCheck_Exit1`<br>`HarnessScriptTests.AServerThatIsntThere_Exit2_AfterTheJournalIsIngested`<br>`HarnessScriptTests.AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1`<br>`HarnessScriptTests.AServerThatSaysReviewForEverything_FailsTheHabitualTakeoverAndUnknownCardChecks_Exit1`<br>`HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing`<br>`HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0` | #21 | PS-005-a | Seen failing under PowerShell 7 on Linux (#21), not yet under Windows PowerShell 5.1. |
 | SM-PS-006 | Met (Home mode) | behavior | `HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0` | #21 | PS-006-b | Home mode only: putting a journal into Azure by SFTP is not built (§11.1). Not counted as met. |
-| SM-VER-001 | Not met | behavior | `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId`<br>`CoverageMatrixTests.EveryRequirementInTheReadme_HasOneRow_InTheReadmesOrder`<br>`CoverageMatrixTests.EveryTestCategory_IsARequirementInTheReadme`<br>`CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` | #24 |  | Waiting for its fresh break to be recorded (§12.1), in this pull request. |
+| SM-VER-001 | Met | behavior | `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId`<br>`CoverageMatrixTests.EveryRequirementInTheReadme_HasOneRow_InTheReadmesOrder`<br>`CoverageMatrixTests.EveryTestCategory_IsARequirementInTheReadme`<br>`CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` | #24 | VER-001-a |  |
 | SM-VER-002 | Not met |  |  |  |  | Checked by the independent review (Task 12), §12.1. |
-| SM-VER-003 | Not met | behavior | `CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests`<br>`CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest`<br>`CoverageMatrixTests.EveryTestNamedInTheRecord_StillExists` | #25 |  | Waiting for its fresh break to be recorded (§12.1), in this pull request. |
+| SM-VER-003 | Met | behavior | `CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests`<br>`CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest`<br>`CoverageMatrixTests.EveryTestNamedInTheRecord_StillExists` | #25 | VER-003-a, VER-003-b, VER-003-c, VER-003-d, VER-003-e, VER-003-f, VER-003-g |  |
 | SM-VER-004 | Not met |  |  |  |  | Shown by a pull request made to fail on purpose (Task 11), §12.1. |
-| SM-VER-005 | Not met | behavior | `CoverageMatrixTests.AMetRequirement_HasTestsAKind_AndThePullRequestsThatAddedThem`<br>`CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues`<br>`CoverageMatrixTests.TheSummary_CountsTheRows` | #24 |  | Waiting for its fresh break to be recorded (§12.1), in this pull request. |
+| SM-VER-005 | Met | behavior | `CoverageMatrixTests.AMetRequirement_HasTestsAKind_AndThePullRequestsThatAddedThem`<br>`CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues`<br>`CoverageMatrixTests.TheSummary_CountsTheRows` | #24 | VER-005-a |  |
 
 ## Tests with no requirement ID
 

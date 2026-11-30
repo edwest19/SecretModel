@@ -982,5 +982,113 @@
     "new": "LocalCertificateSelectionCallback = (_, _, _, _, _) => null!,"
    }
   ]
+ },
+ {
+  "id": "VER-001-a",
+  "requirement": "SM-VER-001",
+  "what": "README: a new requirement SM-OPS-004 with no row in the matrix",
+  "edits": [
+   {
+    "file": "README.md",
+    "old": "| SM-OPS-003 | The vault secret",
+    "new": "| SM-OPS-004 | new |\n| SM-OPS-003 | The vault secret"
+   }
+  ]
+ },
+ {
+  "id": "VER-003-a",
+  "requirement": "SM-VER-003",
+  "what": "record: PRIV-002-a failed no test",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "   \"id\": \"PRIV-002-a\",\n   \"requirement\": \"SM-PRIV-002\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 11,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_APossibleCardNumberInAJsonLine_RejectsTheWholeFile\",\n    \"JournalFileTests.Read_APossibleCardNumberInALineThatIsNotValidJson_RejectsTheWholeFile\",\n    \"JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid\",\n    \"JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid\",\n    \"TokenValidatorTests.ValuesThatMayCarryACardNumber_AreFlagged\"\n   ],\n   ",
+    "new": "   \"id\": \"PRIV-002-a\",\n   \"requirement\": \"SM-PRIV-002\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 0,\n   \"failed_tests\": [],\n   "
+   }
+  ]
+ },
+ {
+  "id": "VER-003-b",
+  "requirement": "SM-VER-003",
+  "what": "matrix: SM-PRIV-001 lists a fresh break that isn't recorded",
+  "edits": [
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "| #4, #16 | PRIV-001-a |",
+    "new": "| #4, #16 | PRIV-001-a, PRIV-001-z |"
+   }
+  ]
+ },
+ {
+  "id": "VER-003-c",
+  "requirement": "SM-VER-003",
+  "what": "record: PRIV-002-a names a test that doesn't exist",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "   \"id\": \"PRIV-002-a\",\n   \"requirement\": \"SM-PRIV-002\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 11,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_APossibleCardNumberInAJsonLine_RejectsTheWholeFile\",\n    \"JournalFileTests.Read_APossibleCardNumberInALineThatIsNotValidJson_RejectsTheWholeFile\",\n    \"JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid\",\n    \"JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid\",\n    \"TokenValidatorTests.ValuesThatMayCarryACardNumber_AreFlagged\"\n   ],\n   ",
+    "new": "   \"id\": \"PRIV-002-a\",\n   \"requirement\": \"SM-PRIV-002\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 11,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_APossibleCardNumberInAJsonLine_RejectsTheWholeFile\",\n    \"JournalFileTests.Read_APossibleCardNumberInALineThatIsNotValidJson_RejectsTheWholeFile\",\n    \"JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid\",\n    \"JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid\",\n    \"TokenValidatorTests.ATestThatDoesNotExist\"\n   ],\n   "
+   }
+  ]
+ },
+ {
+  "id": "VER-003-d",
+  "requirement": "SM-VER-003",
+  "what": "break list: a break that was never run",
+  "edits": [
+   {
+    "file": "docs/verification/breaks.json",
+    "old": "[\n {\n  \"id\": \"PRIV-001-a\",",
+    "new": "[\n {\n  \"id\": \"PRIV-001-z\",\n  \"requirement\": \"SM-PRIV-001\",\n  \"what\": \"never run\",\n  \"edits\": []\n },\n {\n  \"id\": \"PRIV-001-a\","
+   }
+  ]
+ },
+ {
+  "id": "VER-003-e",
+  "requirement": "SM-VER-003",
+  "what": "record: PRIV-001-a didn't build",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "   \"id\": \"PRIV-001-a\",\n   \"requirement\": \"SM-PRIV-001\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 4,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_ALineThatBreaksARule_IsQuarantinedWithItsLineNumberAndReason\",\n    \"ProfileKeyTests.BadCardToken_IsRejected_WithoutRepeatingIt\",\n    \"ReadTransactionTests.ReadTransaction_APropertyThatBreaksItsRule_GivesItsReason\",\n    \"TokenValidatorTests.MalformedValues_AreRejected\"\n   ],\n   ",
+    "new": "   \"id\": \"PRIV-001-a\",\n   \"requirement\": \"SM-PRIV-001\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 1,\n   \"total_cases\": 1059,\n   \"failed_cases\": 4,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_ALineThatBreaksARule_IsQuarantinedWithItsLineNumberAndReason\",\n    \"ProfileKeyTests.BadCardToken_IsRejected_WithoutRepeatingIt\",\n    \"ReadTransactionTests.ReadTransaction_APropertyThatBreaksItsRule_GivesItsReason\",\n    \"TokenValidatorTests.MalformedValues_AreRejected\"\n   ],\n   "
+   }
+  ]
+ },
+ {
+  "id": "VER-003-f",
+  "requirement": "SM-VER-003",
+  "what": "record: QNT-008-b failed only SM-QNT-007's test, so no SM-QNT-008 break failed its own tests",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "   \"id\": \"QNT-008-b\",\n   \"requirement\": \"SM-QNT-008\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 4,\n   \"failed_tests\": [\n    \"QuantizerTests.AmountBin_FollowsTheReadmeTable\",\n    \"QuantizerTests.AmountBin_NeverGoesDown_AndReachesEveryBin_From0To600Dollars\",\n    \"QuantizerTests.LargeAmounts_DoNotWrapAroundToBin0\"\n   ],\n   ",
+    "new": "   \"id\": \"QNT-008-b\",\n   \"requirement\": \"SM-QNT-008\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 4,\n   \"failed_tests\": [\n    \"QuantizerTests.AmountBin_FollowsTheReadmeTable\"\n   ],\n   "
+   }
+  ]
+ },
+ {
+  "id": "VER-003-g",
+  "requirement": "SM-VER-003",
+  "what": "record: the baseline had a failure",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "\"failed_cases\": 0\n",
+    "new": "\"failed_cases\": 1\n"
+   }
+  ]
+ },
+ {
+  "id": "VER-005-a",
+  "requirement": "SM-VER-005",
+  "what": "matrix: the summary counts one met too few",
+  "edits": [
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "**Met: 80 of 91.**",
+    "new": "**Met: 79 of 91.**"
+   }
+  ]
  }
 ]

@@ -1010,6 +1010,9 @@ Design approved by Edwin on 2026-11-30.
   run by `tools/breaks/run_breaks.py`; `CoverageMatrixTests` checks it (SM-VER-003). The matrix has
   a "Fresh break" column. Design approved by Edwin.
 - The repository layout lists `tools/breaks`.
+- 91 breaks recorded: 82 at `73084b6` (every met requirement), and 9 for SM-VER-001, -003 and -005.
+  Three breaks that nothing caught are listed in `docs/verification/README.md`, with why; one of
+  them shows a gap in SM-HMM-010's test.
 
 **v0.24 (2026-11-30)**
 - Added §12.1 and the coverage matrix, `docs/verification/coverage-matrix.md`, checked by
