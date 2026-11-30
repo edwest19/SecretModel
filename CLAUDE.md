@@ -30,10 +30,12 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
 
 ## Layout
 
-- `src/SecretModel.Core`: tokenizer, quantizer, token validation, HMM, scorer, the profile and
+- `src/SecretModel.Core`: quantizer, token validation, HMM, scorer, the profile and
   history files, the `IModelStore` and `IHistoryStore` interfaces, the Home-mode `FileModelStore`
   and `FileHistoryStore`, the journal file reader, and Home-mode ingestion (`FolderJournalSource`,
   `JournalIngestor`, `FileAuditLog`). No ASP.NET, no Azure.
+- `src/SecretModel.Client`: the client tokenizer (README §4), the only code that takes the vault secret.
+  The server must never reference it (SM-OPS-003, `VaultSecretTests`).
 - `src/SecretModel.Api`: ASP.NET Core host (the Home-mode server, README §3.1), certificate authentication, the Azure Blob model store,
   history store, audit log and journal source.
 - `tests/SecretModel.Tests`: MSTest tests.

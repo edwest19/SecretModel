@@ -1,10 +1,11 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated. Moved from
+// SecretModel.Core to this client-only library on 2026-11-30 (Task 11, SM-OPS-003), unchanged otherwise.
 
 using System.Security.Cryptography;
 using System.Text;
 using SecretModel.Core.Text;
 
-namespace SecretModel.Core.Tokenization;
+namespace SecretModel.Client;
 
 /// <summary>
 /// Client-side tokenizer (README §4, SM-TOK). Turns identifying values into tokens of the form

@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.25 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.26 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
 
 # SecretModel
 
@@ -48,7 +48,8 @@ tests also need Azurite, which CI starts (§9.2).
 | Path | What it holds |
 |---|---|
 | `LICENSE` | The MIT license, which covers the whole repository. |
-| `src/SecretModel.Core` | Logic: tokenizer, quantizer, token validation, HMM, scoring, the profile and history files, the Home-mode model and history stores, the journal file reader, and Home-mode journal ingestion (folder source, ingestor, audit log). No ASP.NET or Azure dependencies. |
+| `src/SecretModel.Core` | Logic: quantizer, token validation, HMM, scoring, the profile and history files, the Home-mode model and history stores, the journal file reader, and Home-mode journal ingestion (folder source, ingestor, audit log). No ASP.NET or Azure dependencies. |
+| `src/SecretModel.Client` | The client tokenizer (§4), the only code that takes the vault secret. The server doesn't reference it (SM-OPS-003). |
 | `src/SecretModel.Api` | ASP.NET Core host: the Home-mode server and its client-certificate login (§3.1), and the Azure Blob model store, history store, audit log and journal source. |
 | `tests/SecretModel.Tests` | MSTest tests, one or more per requirement. |
 | `reference/python` | The Meta AI Python prototype, unmodified. See its `PROVENANCE.md`. |
@@ -69,7 +70,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.25
+**Version:** 0.26
 **Date:** 2026-11-30
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -369,7 +370,9 @@ automated test.
 
 ## 4. Client tokenizer (SM-TOK)
 
-Runs client-side. The vault secret never leaves the client.
+Runs client-side. The vault secret never leaves the client. The tokenizer is `ClientTokenizer` in
+`src/SecretModel.Client`, a library the server doesn't reference, so the only code that takes the
+secret is never deployed with the server (SM-OPS-003, verified by `VaultSecretTests`).
 
 | ID | Requirement |
 |---|---|
@@ -1004,6 +1007,12 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.26 (2026-11-30)**
+- §4: the tokenizer moved from `SecretModel.Core` to the new client-only library
+  `src/SecretModel.Client`, which the server doesn't reference; unchanged otherwise. SM-OPS-003 has
+  its tests, `VaultSecretTests`. Design approved by Edwin (Task 11, D4).
+- The repository layout lists `src/SecretModel.Client`.
 
 **v0.25 (2026-11-30)**
 - §12.1: the fresh run of deliberate breaks, `docs/verification/breaks.json` and `break-run.json`,

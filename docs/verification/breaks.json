@@ -173,7 +173,7 @@
   "what": "tokens keep 23 hex characters, not 24",
   "edits": [
    {
-    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "file": "src/SecretModel.Client/ClientTokenizer.cs",
     "old": "private const int TokenHexLength = 24;",
     "new": "private const int TokenHexLength = 23;"
    }
@@ -185,7 +185,7 @@
   "what": "each tokenizer adds random bytes to its key",
   "edits": [
    {
-    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "file": "src/SecretModel.Client/ClientTokenizer.cs",
     "old": "secret = (byte[])vaultSecret.Clone();",
     "new": "secret = [.. vaultSecret, .. Guid.NewGuid().ToByteArray()];"
    }
@@ -197,7 +197,7 @@
   "what": "the vault secret is ignored (a fixed key)",
   "edits": [
    {
-    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "file": "src/SecretModel.Client/ClientTokenizer.cs",
     "old": "HMACSHA256.HashData(secret, message)",
     "new": "HMACSHA256.HashData(new byte[32], message)"
    }
@@ -209,7 +209,7 @@
   "what": "the domain is left out of the HMAC input",
   "edits": [
    {
-    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "file": "src/SecretModel.Client/ClientTokenizer.cs",
     "old": "StrictUtf8.GetBytes($\"{domain}:{value}\")",
     "new": "StrictUtf8.GetBytes($\"{value}\")"
    }
@@ -221,7 +221,7 @@
   "what": "a 31-byte vault secret is accepted",
   "edits": [
    {
-    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "file": "src/SecretModel.Client/ClientTokenizer.cs",
     "old": "if (vaultSecret.Length < MinimumSecretLength)",
     "new": "if (vaultSecret.Length < MinimumSecretLength - 1)"
    }
@@ -233,7 +233,7 @@
   "what": "hyphens are kept in card values",
   "edits": [
    {
-    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "file": "src/SecretModel.Client/ClientTokenizer.cs",
     "old": "string compact = value.Replace(\" \", \"\", StringComparison.Ordinal)\n                              .Replace(\"-\", \"\", StringComparison.Ordinal);",
     "new": "string compact = value.Replace(\" \", \"\", StringComparison.Ordinal);"
    }
@@ -245,7 +245,7 @@
   "what": "tokens use upper-case hex",
   "edits": [
    {
-    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "file": "src/SecretModel.Client/ClientTokenizer.cs",
     "old": "Convert.ToHexStringLower(mac)",
     "new": "Convert.ToHexString(mac)"
    }

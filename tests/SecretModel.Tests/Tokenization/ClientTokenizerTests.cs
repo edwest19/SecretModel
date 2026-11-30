@@ -5,7 +5,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using SecretModel.Core.Tokenization;
+using SecretModel.Client;
 
 namespace SecretModel.Tests.Tokenization;
 
