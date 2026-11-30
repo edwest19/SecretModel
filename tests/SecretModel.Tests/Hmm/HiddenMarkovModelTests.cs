@@ -231,6 +231,10 @@ public sealed class HiddenMarkovModelTests
         Assert.ThrowsExactly<ArgumentException>(() => new HiddenMarkovModel([1, 0], a, new double[,] { { 1.0 } }), "b has 1 state, pi has 2");
         Assert.ThrowsExactly<ArgumentException>(() => new HiddenMarkovModel([], new double[0, 0], new double[0, 1]), "no states");
         _ = new HiddenMarkovModel([0.5, 0.5 + 5e-10], a, b); // within the 1e-9 tolerance
+
+        // Just outside the tolerance. Added 2026-11-30 (Task 11): the fresh break run found that
+        // loosening the tolerance to 1e-3 failed no test (HMM-010-a, docs/verification/README.md).
+        Assert.ThrowsExactly<ArgumentException>(() => new HiddenMarkovModel([0.5, 0.5 + 2e-9], a, b), "pi sums to 1 + 2e-9, outside the 1e-9 tolerance");
     }
 
     internal static HiddenMarkovModel Build(double[] pi, double[][] a, double[][] b)
