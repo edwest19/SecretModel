@@ -44,6 +44,7 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
 - `tools/SecretModel.AzureCheck`: checks the Azure-mode stores and journal source against a real storage account, run by
   Edwin on his PC (`docs/azure/storage-setup.md`).
 - `tools/SecretModel.ScoringStudy`: the measurement behind README §7.1; its output lives in `docs/studies/`.
+- `docs/verification`: the coverage matrix (README §12.1), checked by `CoverageMatrixTests`.
 - `reference/python`: the Meta AI prototype. **Read-only.** Never edit it; its attribution stays.
   `PROVENANCE.md` there lists every file's hash.
 
@@ -61,6 +62,9 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
 - Every requirement gets at least one test that can fail (SM-VER-001 to SM-VER-005).
 - A test is not counted until it has been seen failing with the behavior deliberately broken.
   Record how it was broken in the pull request.
+- Keep `docs/verification/coverage-matrix.md` current in the same pull request: a test added,
+  removed or recategorized, or a requirement added, fails `CoverageMatrixTests` until the matrix says
+  so. Mark a requirement `Met` only after its tests have been seen failing.
 - Never weaken, skip or delete a test to make it pass. Never change a known-answer test's expected
   values. Golden vectors come from `reference/python`, from published sources, or from an
   independent exhaustive computation in exact arithmetic (`tools/golden`), and are cited in the

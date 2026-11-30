@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.23 by Claude Opus 5.5, 2026-11-25 to 2026-11-29. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.24 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
 
 # SecretModel
 
@@ -19,6 +19,8 @@ with its audit log (§8.2), the Azure-mode journal source (§8.3), the Azure-mod
 and audit log (§9.2), and the Home-mode server: its host and certificate login (§3.1), its scoring
 endpoint (§3.2) and its ingestion loop (§3.3); and the PowerShell harness, its script and its .NET
 tool (§11.1). A requirement counts as met only when its test has been seen passing *and* seen failing (§12).
+The coverage matrix, [`docs/verification/coverage-matrix.md`](docs/verification/coverage-matrix.md), says which
+requirements are met and which tests cover each one (§12.1).
 
 **License:** MIT, in [`LICENSE`](LICENSE). Copyright (c) 2026 Edwin West. The code, tests and
 documents were written by Claude (Anthropic) at Edwin's direction, as each file's header says. The
@@ -60,13 +62,14 @@ tests also need Azurite, which CI starts (§9.2).
 | `tools/SecretModel.ScoringStudy` | The measurement behind §7.1. |
 | `tools/azurite` | Azurite, Microsoft's Blob Storage emulator, pinned for the tests only (§9.2). |
 | `docs/studies` | Full output of each measurement that decided a setting. |
+| `docs/verification` | The coverage matrix: each requirement, its tests and whether it is met (§12.1). |
 
 ---
 
 # Requirements Specification
 
-**Version:** 0.23
-**Date:** 2026-11-29
+**Version:** 0.24
+**Date:** 2026-11-30
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
 
@@ -86,7 +89,8 @@ model retraining scheduling, multi-region failover.
 
 Every requirement has a stable ID. Every requirement must have at least one automated test that
 can fail. A requirement with no failing-capable test is not satisfied, regardless of whether the
-code appears to implement it.
+code appears to implement it. SM-VER-002 and SM-VER-004 are rules about the tests and CI
+themselves; §12.1 says how each is verified.
 
 **Explicit lesson from the prototype:** its CI asserted the string `"Raw PAN detected"` existed in
 the source. The assertion passed while the code containing that string was unreachable. Substring
@@ -932,6 +936,30 @@ elsewhere with PowerShell 7. So the tests need PowerShell installed; GitHub's ru
 | SM-VER-004 | CI MUST fail the build on any failing test. |
 | SM-VER-005 | No requirement may be marked satisfied before its test has been observed passing **and** observed failing per SM-VER-003. |
 
+### 12.1 How §12 is verified
+
+Design approved by Edwin on 2026-11-30.
+
+- **The coverage matrix** is [`docs/verification/coverage-matrix.md`](docs/verification/coverage-matrix.md):
+  one row per requirement in this README, in this README's order, with its status (`Met`,
+  `Met (Home mode)` or `Not met`), the kind of its tests, the test methods that carry its ID as a
+  `TestCategory`, and the pull requests that added them. Tests that carry no ID are listed too, each
+  with the section of this README it covers.
+- **`CoverageMatrixTests`** checks the matrix against this README and the test assembly (found by
+  reflection, as MSTest finds the tests) in every test run, so a test or requirement added without
+  updating the matrix fails the suite:
+  - SM-VER-001: every requirement has its row, each row lists exactly the tests that carry its ID,
+    every ID on a test is a requirement here, and every test without an ID is listed;
+  - SM-VER-005: a row marked met has tests, a kind and the pull requests that recorded those tests
+    failing; a row not met says why; the summary line counts the rows.
+- **SM-VER-003:** each pull request that added tests records in its description how every one was
+  seen failing. A fresh run of deliberate breaks, recorded in the repository, is coming in Task 11.
+- **SM-VER-002** can't be decided by a test: whether an assertion only checks for text in the
+  source is a judgment. The independent review (Task 12) reads the tests and records its finding in
+  the matrix. Until then SM-VER-002 is not met.
+- **SM-VER-004** is shown by a pull request made to fail on purpose, with one test that always
+  fails, and closed without merging. The matrix cites its CI run.
+
 ---
 
 ## 13. Open decisions
@@ -968,6 +996,14 @@ elsewhere with PowerShell 7. So the tests need PowerShell installed; GitHub's ru
 ---
 
 ## 15. Revision history
+
+**v0.24 (2026-11-30)**
+- Added §12.1 and the coverage matrix, `docs/verification/coverage-matrix.md`, checked by
+  `CoverageMatrixTests` (SM-VER-001, SM-VER-005). Design approved by Edwin.
+- §0.1: SM-VER-002 and SM-VER-004 are verified as §12.1 says.
+- SM-PS-004 is marked not met in the matrix: the server's tests cover its answers, but the harness has
+  no negative suite yet. Edwin's decision.
+- The repository layout lists `docs/verification`.
 
 **v0.23 (2026-11-29)**
 - Resolved OPEN-6: the MIT license, in `LICENSE`, covering the whole repository, `reference/python`
