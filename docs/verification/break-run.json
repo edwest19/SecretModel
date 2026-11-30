@@ -35,6 +35,18 @@
     "total_cases": 1062,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "date": "2026-11-30",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1064,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -64,20 +76,6 @@
     "ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers"
    ],
    "seconds": 53
-  },
-  {
-   "id": "TOK-001-a",
-   "requirement": "SM-TOK-001",
-   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
-   "build_exit": 0,
-   "total_cases": 1059,
-   "failed_cases": 3,
-   "failed_tests": [
-    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
-    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors",
-    "TokenValidatorTests.TokensFromTheTokenizer_AreValid"
-   ],
-   "seconds": 52
   },
   {
    "id": "HMM-001-a",
@@ -398,87 +396,6 @@
     "ServerTests.WrongMethodOnHealth_Is405"
    ],
    "seconds": 42
-  },
-  {
-   "id": "TOK-002-a",
-   "requirement": "SM-TOK-002",
-   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
-   "build_exit": 0,
-   "total_cases": 1059,
-   "failed_cases": 3,
-   "failed_tests": [
-    "ClientTokenizerTests.SameSecretAndInput_GiveTheSameToken_AcrossInstances",
-    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
-    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
-   ],
-   "seconds": 48
-  },
-  {
-   "id": "TOK-003-a",
-   "requirement": "SM-TOK-003",
-   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
-   "build_exit": 0,
-   "total_cases": 1059,
-   "failed_cases": 3,
-   "failed_tests": [
-    "ClientTokenizerTests.DifferentSecret_GivesADifferentToken",
-    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
-    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
-   ],
-   "seconds": 48
-  },
-  {
-   "id": "TOK-004-a",
-   "requirement": "SM-TOK-004",
-   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
-   "build_exit": 0,
-   "total_cases": 1059,
-   "failed_cases": 3,
-   "failed_tests": [
-    "ClientTokenizerTests.SameInputInDifferentDomains_GivesDifferentHashes",
-    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
-    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
-   ],
-   "seconds": 47
-  },
-  {
-   "id": "TOK-005-a",
-   "requirement": "SM-TOK-005",
-   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
-   "build_exit": 0,
-   "total_cases": 1059,
-   "failed_cases": 1,
-   "failed_tests": [
-    "ClientTokenizerTests.SecretShorterThan32Bytes_IsRejected"
-   ],
-   "seconds": 49
-  },
-  {
-   "id": "TOK-006-a",
-   "requirement": "SM-TOK-006",
-   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
-   "build_exit": 0,
-   "total_cases": 1059,
-   "failed_cases": 3,
-   "failed_tests": [
-    "ClientTokenizerTests.CardSpacesAndHyphens_AreRemovedBeforeHashing",
-    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
-   ],
-   "seconds": 45
-  },
-  {
-   "id": "TOK-007-a",
-   "requirement": "SM-TOK-007",
-   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
-   "build_exit": 0,
-   "total_cases": 1059,
-   "failed_cases": 3,
-   "failed_tests": [
-    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
-    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors",
-    "TokenValidatorTests.TokensFromTheTokenizer_AreValid"
-   ],
-   "seconds": 50
   },
   {
    "id": "TOK-008-a",
@@ -1674,6 +1591,144 @@
    "failed_cases": 1,
    "failed_tests": [
     "HiddenMarkovModelTests.InvalidParameters_AreRejected"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "TOK-001-a",
+   "requirement": "SM-TOK-001",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors",
+    "TokenValidatorTests.TokensFromTheTokenizer_AreValid"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "TOK-002-a",
+   "requirement": "SM-TOK-002",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.SameSecretAndInput_GiveTheSameToken_AcrossInstances",
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "TOK-003-a",
+   "requirement": "SM-TOK-003",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.DifferentSecret_GivesADifferentToken",
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "TOK-004-a",
+   "requirement": "SM-TOK-004",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.SameInputInDifferentDomains_GivesDifferentHashes",
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "TOK-005-a",
+   "requirement": "SM-TOK-005",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 1,
+   "failed_tests": [
+    "ClientTokenizerTests.SecretShorterThan32Bytes_IsRejected"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "TOK-006-a",
+   "requirement": "SM-TOK-006",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.CardSpacesAndHyphens_AreRemovedBeforeHashing",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "TOK-007-a",
+   "requirement": "SM-TOK-007",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors",
+    "TokenValidatorTests.TokensFromTheTokenizer_AreValid"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "OPS-003-a",
+   "requirement": "SM-OPS-003",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 1,
+   "failed_tests": [
+    "VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "OPS-003-b",
+   "requirement": "SM-OPS-003",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 1,
+   "failed_tests": [
+    "VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "OPS-003-c",
+   "requirement": "SM-OPS-003",
+   "commit": "523c9ad10504a7be1ac0307b77e1e98bc4123777",
+   "build_exit": 0,
+   "total_cases": 1064,
+   "failed_cases": 8,
+   "failed_tests": [
+    "BlobAuditLogTests.Append_AddsOneLinePerEntry_InOneBlobNamedFromTheClientHashOnly",
+    "BlobHistoryStoreTests.Put_WritesOneBlob_NamedFromTheKeyOnly",
+    "BlobModelStoreTests.Put_WritesOneBlob_NamedFromTheKeyOnly",
+    "FileAuditLogTests.Append_AddsOneLinePerEntry_AtThePathFromTheClientHashOnly",
+    "FileHistoryStoreTests.Put_WritesTheHistoryFile_AtThePathFromTheKeyOnly",
+    "FileModelStoreTests.Put_WritesTheProfileFile_AtThePathFromTheKeyOnly",
+    "ProfileKeyTests.RelativePath_IsTheClientHashThenTheCustomerThenTheCard",
+    "VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash"
    ],
    "seconds": 49
   }

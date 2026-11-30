@@ -3,8 +3,8 @@
 // Tests for README SM-PRIV-001 and SM-PRIV-002. Card numbers here are published test numbers.
 
 using System.Text;
+using SecretModel.Client;
 using SecretModel.Core.Privacy;
-using SecretModel.Core.Tokenization;
 
 namespace SecretModel.Tests.Privacy;
 
