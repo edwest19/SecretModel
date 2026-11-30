@@ -1,20 +1,23 @@
 # Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29, from the design approved by
-# Edwin West on 2026-11-29 (Task 10). AI-generated.
+# Edwin West on 2026-11-29 (Task 10). AI-generated. The negative suite added on 2026-11-30 (Task 11, D6b).
 #
 # The SecretModel harness (README section 11.1). Runs on Windows PowerShell 5.1 and on PowerShell 7.
 #   1. Makes the synthetic journal with the harness tool (SM-PS-001).
 #   2. Places it in the client's journal folder and waits for the server to ingest it (SM-PS-002).
 #   3. Scores the purchases with the client's certificate and checks the verdicts (SM-PS-003).
-#   4. Prints a pass/fail summary and exits 0 when every check passed, 1 when a check failed, and 2
+#   4. Sends the negative suite: requests the server must refuse, and another client's request for
+#      the client's card, which must get the cold start (SM-PS-004).
+#   5. Prints a pass/fail summary and exits 0 when every check passed, 1 when a check failed, and 2
 #      when the harness couldn't run (SM-PS-005).
-# The client's .pfx password comes from SECRETMODEL_CERT_PASSWORD, never from a parameter.
+# The .pfx password, the same for both clients, comes from SECRETMODEL_CERT_PASSWORD, never from a parameter.
 #
 # Example, against the Home-mode server (README section 3.4):
-#   .\tools\SecretModel.Harness\Invoke-Harness.ps1 -ServerUrl https://localhost:7443 -ClientPfx C:\Users\edwes\SecretModelTest\certs\client-a.pfx -ServerThumbprint <SHA-256> -JournalFolder C:\Users\edwes\SecretModelTest\journal\client-a
+#   .\tools\SecretModel.Harness\Invoke-Harness.ps1 -ServerUrl https://localhost:7443 -ClientPfx C:\Users\edwes\SecretModelTest\certs\client-a.pfx -OtherClientPfx C:\Users\edwes\SecretModelTest\certs\client-b.pfx -ServerThumbprint <SHA-256> -JournalFolder C:\Users\edwes\SecretModelTest\journal\client-a
 
 param(
     [string]$ServerUrl = '',
     [string]$ClientPfx = '',
+    [string]$OtherClientPfx = '',
     [string]$ServerThumbprint = '',
     [string]$JournalFolder = '',
     [string]$Cards = '20',
@@ -33,6 +36,7 @@ $invariant = [System.Globalization.CultureInfo]::InvariantCulture
 $missing = @()
 if (-not $ServerUrl) { $missing += '-ServerUrl' }
 if (-not $ClientPfx) { $missing += '-ClientPfx' }
+if (-not $OtherClientPfx) { $missing += '-OtherClientPfx' }
 if (-not $ServerThumbprint) { $missing += '-ServerThumbprint' }
 if (-not $JournalFolder) { $missing += '-JournalFolder' }
 if ($args.Count -gt 0) {
@@ -52,12 +56,17 @@ if (-not (Test-Path -LiteralPath $ClientPfx -PathType Leaf)) {
     Write-Output "Can't run: -ClientPfx isn't a file."
     exit 2
 }
+if (-not (Test-Path -LiteralPath $OtherClientPfx -PathType Leaf)) {
+    Write-Output "Can't run: -OtherClientPfx isn't a file."
+    exit 2
+}
 if (-not (Test-Path -LiteralPath $JournalFolder -PathType Container)) {
     Write-Output "Can't run: -JournalFolder isn't a folder."
     exit 2
 }
 # .NET calls resolve a relative path against the process's folder, not PowerShell's location.
 $ClientPfx = (Resolve-Path -LiteralPath $ClientPfx).ProviderPath
+$OtherClientPfx = (Resolve-Path -LiteralPath $OtherClientPfx).ProviderPath
 $JournalFolder = (Resolve-Path -LiteralPath $JournalFolder).ProviderPath
 if (-not $env:SECRETMODEL_CERT_PASSWORD) {
     Write-Output "Can't run: set SECRETMODEL_CERT_PASSWORD first. It is the password of the client's .pfx file."
@@ -77,6 +86,12 @@ function Get-CopyCount([string]$folder, [string]$stem, [string]$hash) {
 
 function Get-Total($kind) {
     return [long]$kind.legit + [long]$kind.review + [long]$kind.fraud_suspected + [long]$kind.failed
+}
+
+# What a negative request got: its status, or 'no answer' (docs/formats/harness-negative-v1.md).
+function Get-Got($answer) {
+    if ($null -eq $answer.status) { return 'no answer' }
+    return [string]::Format($invariant, '{0}', $answer.status)
 }
 
 function Get-Share([long]$part, [long]$whole) {
@@ -185,17 +200,39 @@ try {
             @{ Ok = ((Get-Total $u) -eq 1 -and [long]$u.review -eq 1 -and [long]$u.cold_start -eq 1); Text = 'the card in no journal got REVIEW with cold_start_no_history' }
         )
 
-        # 4. The summary (SM-PS-005). The journal check above is the first of the five.
+        # 4. The negative suite (SM-PS-004). The tool reports what came back; the checks are here.
+        $negativeText = & dotnet $dll negative --url $ServerUrl --client-pfx $ClientPfx --other-client-pfx $OtherClientPfx --server-thumbprint $ServerThumbprint --cards $Cards --seed $Seed --history $History
+        if ($LASTEXITCODE -ne 0) {
+            Write-Output "Can't run: the negative suite stopped (the harness tool says why, above)."
+            $code = 2
+            break
+        }
+        $n = ([string]$negativeText) | ConvertFrom-Json
+        $o = $n.other_client
+        $otherGot = Get-Got $o
+        if ($null -ne $o.verdict) { $otherGot += ' ' + $o.verdict }
+        if ($o.cold_start) { $otherGot += ' with cold_start_no_history' }
+        $checks += @(
+            @{ Ok = ($n.no_certificate.status -eq 401); Text = 'no certificate got 401: ' + (Get-Got $n.no_certificate) },
+            @{ Ok = ($n.unlisted_certificate.status -eq 403); Text = 'an unlisted certificate got 403: ' + (Get-Got $n.unlisted_certificate) },
+            @{ Ok = ($n.forged_header.status -eq 401); Text = 'a forged X-ARR-ClientCert alone got 401 (Home mode): ' + (Get-Got $n.forged_header) },
+            @{ Ok = ($n.card_number.status -eq 400 -and -not $n.card_number.echoed); Text = 'a card number got 400 and was not repeated: ' + (Get-Got $n.card_number) + $(if ($n.card_number.echoed) { ', repeated' } else { '' }) },
+            @{ Ok = ($n.token_prefixed_card_number.status -eq 400 -and -not $n.token_prefixed_card_number.echoed); Text = 'a tok_-prefixed card number got 400 and was not repeated: ' + (Get-Got $n.token_prefixed_card_number) + $(if ($n.token_prefixed_card_number.echoed) { ', repeated' } else { '' }) },
+            @{ Ok = ($o.status -eq 200 -and $o.verdict -eq 'REVIEW' -and $o.cold_start); Text = "another client's request for this card got REVIEW with cold_start_no_history: " + $otherGot }
+        )
+
+        # 5. The summary (SM-PS-005). The journal check above is the first.
+        $total = $checks.Count + 1
         $bad = 0
         foreach ($check in $checks) {
             if ($check.Ok) { Write-Output ('PASS  ' + $check.Text) }
             else { Write-Output ('FAIL  ' + $check.Text); $bad++ }
         }
         if ($bad -eq 0) {
-            Write-Output 'RESULT: PASS (5 of 5 checks)'
+            Write-Output ([string]::Format($invariant, 'RESULT: PASS ({0} of {0} checks)', $total))
         }
         else {
-            Write-Output ([string]::Format($invariant, 'RESULT: FAIL ({0} of 5 checks failed)', $bad))
+            Write-Output ([string]::Format($invariant, 'RESULT: FAIL ({0} of {1} checks failed)', $bad, $total))
             $code = 1
         }
     } while ($false)

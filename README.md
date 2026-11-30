@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.27 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.28 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
 
 # SecretModel
 
@@ -70,7 +70,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.27
+**Version:** 0.28
 **Date:** 2026-11-30
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -813,14 +813,17 @@ the script `Invoke-Harness.ps1`, and a .NET tool beside it that makes the synthe
 the server. The script runs on Windows PowerShell 5.1 and on PowerShell 7, so Edwin's PC needs
 nothing installed.
 
-**Running it** (SM-PS-002, -003, -005), from the repository's folder:
+**Running it** (SM-PS-002 to -005), from the repository's folder:
 
 ```
-.\tools\SecretModel.Harness\Invoke-Harness.ps1 -ServerUrl https://localhost:7443 -ClientPfx <client .pfx> -ServerThumbprint <server SHA-256> -JournalFolder <journal folder>\<client id>
+.\tools\SecretModel.Harness\Invoke-Harness.ps1 -ServerUrl https://localhost:7443 -ClientPfx <client .pfx> -OtherClientPfx <other client .pfx> -ServerThumbprint <server SHA-256> -JournalFolder <journal folder>\<client id>
 ```
 
 - The client's `.pfx` password comes from `SECRETMODEL_CERT_PASSWORD`, the variable `TestCerts` and
   the server use (§3.1). It is never a parameter.
+- `-OtherClientPfx` is a second client's `.pfx` (added 2026-11-30, required), with the same password.
+  It must be on the server's allowlist too: the negative suite checks that it can't reach the first
+  client's card (SM-PS-004). `TestCerts` makes `client-a` and `client-b`.
 - `-ServerThumbprint` is the server certificate's SHA-256 thumbprint, as `TestCerts` prints it. The
   harness accepts only that certificate; the test authority is never trusted.
 - `-JournalFolder` is the client's own folder in the server's journal folder (§3.3).
@@ -848,7 +851,23 @@ nothing installed.
    (`docs/formats/score-response-v1.md`) and prints the counts in the locked format of
    `docs/formats/harness-counts-v1.md`. If the server can't be reached, or its certificate isn't the
    pinned one, nothing is counted and the harness can't run.
-4. **The checks**, which have no settings, like the server's thresholds:
+4. **The negative suite** (SM-PS-004, added 2026-11-30): the tool's `negative` command sends six
+   requests, each over its own connection, and prints what came back in the locked format of
+   `docs/formats/harness-negative-v1.md`. The body is the first purchase to score, a habitual one on
+   the journal's first card, except where it says otherwise:
+   - with no client certificate;
+   - with a self-signed certificate on no allowlist, which the tool makes for the run (no file is
+     written);
+   - with no certificate in the handshake and the client's own certificate in an `X-ARR-ClientCert`
+     header;
+   - with the client's certificate and the published test card number `4111111111111111` as the card
+     token, and again as `tok_4111111111111111`;
+   - with the other client's certificate, for the client's card.
+
+   A request that gets no HTTP answer, such as a server that closes the connection during the TLS
+   handshake, is reported as such. If the server can't be reached at all, nothing is reported and
+   the harness can't run.
+5. **The checks**, which have no settings, like the server's thresholds:
 
    | Check | Passes when |
    |---|---|
@@ -857,19 +876,26 @@ nothing installed.
    | Habitual purchases | At least 90 % got `LEGIT`. |
    | Takeover purchases | At least 90 % got `FRAUD_SUSPECTED`. |
    | The card in no journal | It got `REVIEW` with `cold_start_no_history`. |
+   | No certificate | `401`. |
+   | An unlisted certificate | `403`. |
+   | A forged `X-ARR-ClientCert` alone | `401`, Home mode's answer (SM-AUTH-009). |
+   | A card number | `400`, and the answer's body and headers don't hold it. |
+   | A `tok_`-prefixed card number | `400`, and the answer's body and headers don't hold it. |
+   | Another client's request for this card | `200` with `REVIEW` and `cold_start_no_history`. |
 
    The 90 % is a margin Edwin approved below what was measured on 2026-11-29 over the scoring
    study's 20 shoppers, with the server's scorer and defaults: 97.0 % of habitual purchases got
    `LEGIT` (93 % for the lowest single shopper) and 99.7 % of takeover purchases got
    `FRAUD_SUSPECTED` (95 % for the lowest).
-5. **The summary** (SM-PS-005): one `PASS` or `FAIL` line per check, then `RESULT: PASS` or
-   `RESULT: FAIL`. The exit code is 0 when every check passed, 1 when a check failed, and 2 when the
+6. **The summary** (SM-PS-005): one `PASS` or `FAIL` line per check, then `RESULT: PASS` or
+   `RESULT: FAIL`, out of 11 checks. The exit code is 0 when every check passed, 1 when a check failed, and 2 when the
    harness couldn't run: a setting missing or wrong, the password not set, the tool not built, or
    the server not reached.
 
 **Azure** (SM-PS-006): `-ServerUrl` can name any `https` address, but putting a journal into Azure
 by SFTP (§8.3) is not built while Azure is paused. So SM-PS-006 is met for Home mode only, and it is
-not counted as met.
+not counted as met. The negative suite expects Home mode's `401` for a forged `X-ARR-ClientCert`;
+Azure mode's answer would be `403` (SM-AUTH-004).
 
 **One run in Claude's Linux workspace** (2026-11-29, PowerShell 7.6.10, the real Home-mode server
 started with `dotnet run`, default settings): the journal was archived after 290 s, the server's
@@ -933,7 +959,8 @@ used: measured on 2026-11-29 over the scoring study's 20 shoppers with the serve
 defaults, they came out 16.5 % and 50.8 % `LEGIT`, which shows the model's limits rather than a pass
 or a fail.
 
-**Tests:** `HarnessDataTests`, `HarnessCommandTests`, `HarnessScoreTests` and `HarnessScriptTests`.
+**Tests:** `HarnessDataTests`, `HarnessCommandTests`, `HarnessScoreTests`, `HarnessNegativeTests`
+and `HarnessScriptTests`.
 The script tests run the real script as its own process, against the real Home-mode server and
 against stand-ins that misbehave: on Windows with both Windows PowerShell 5.1 and PowerShell 7,
 elsewhere with PowerShell 7. So the tests need PowerShell installed; GitHub's runners have it.
@@ -1017,6 +1044,11 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.28 (2026-11-30)**
+- §11.1: the harness's negative suite (SM-PS-004): the tool's `negative` command, the new locked
+  format `docs/formats/harness-negative-v1.md`, six more checks (11 in all), and the required
+  `-OtherClientPfx`. Design approved by Edwin (Task 11, D6b). SM-PS-004 is met by the harness itself.
 
 **v0.27 (2026-11-30)**
 - §3.1: `ServerProcessTests` run the built server as its own process, as Edwin runs it. Design
