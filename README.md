@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.24 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.25 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
 
 # SecretModel
 
@@ -55,6 +55,7 @@ tests also need Azurite, which CI starts (§9.2).
 | `docs/formats` | Locked file formats, each with a known-answer test. |
 | `tools/golden` | Produces the tests' golden vectors: by running the Python reference, or by exhaustive exact computation. |
 | `tools/unicode` | Measures Python's lowercasing to produce `PythonLowercaseData.g.cs` (SM-TOK-008). |
+| `tools/breaks` | Runs the deliberate breaks and records what each made fail (§12.1). |
 | `tools/SecretModel.Synthetic` | Synthetic shoppers and injected anomalies, for tests, the study and the harness. |
 | `tools/SecretModel.Harness` | The PowerShell harness: the script `Invoke-Harness.ps1` and its .NET tool, which makes the synthetic data and sends it to the server (§11.1). |
 | `tools/SecretModel.TestCerts` | Makes test certificates for the Home-mode server with .NET's own APIs (§3.1). |
@@ -62,13 +63,13 @@ tests also need Azurite, which CI starts (§9.2).
 | `tools/SecretModel.ScoringStudy` | The measurement behind §7.1. |
 | `tools/azurite` | Azurite, Microsoft's Blob Storage emulator, pinned for the tests only (§9.2). |
 | `docs/studies` | Full output of each measurement that decided a setting. |
-| `docs/verification` | The coverage matrix: each requirement, its tests and whether it is met (§12.1). |
+| `docs/verification` | The coverage matrix: each requirement, its tests and whether it is met, and the record of deliberate breaks (§12.1). |
 
 ---
 
 # Requirements Specification
 
-**Version:** 0.24
+**Version:** 0.25
 **Date:** 2026-11-30
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -943,17 +944,24 @@ Design approved by Edwin on 2026-11-30.
 - **The coverage matrix** is [`docs/verification/coverage-matrix.md`](docs/verification/coverage-matrix.md):
   one row per requirement in this README, in this README's order, with its status (`Met`,
   `Met (Home mode)` or `Not met`), the kind of its tests, the test methods that carry its ID as a
-  `TestCategory`, and the pull requests that added them. Tests that carry no ID are listed too, each
-  with the section of this README it covers.
+  `TestCategory`, the pull requests that added them, and its fresh breaks. Tests that carry no ID are
+  listed too, each with the section of this README it covers.
 - **`CoverageMatrixTests`** checks the matrix against this README and the test assembly (found by
   reflection, as MSTest finds the tests) in every test run, so a test or requirement added without
   updating the matrix fails the suite:
   - SM-VER-001: every requirement has its row, each row lists exactly the tests that carry its ID,
     every ID on a test is a requirement here, and every test without an ID is listed;
   - SM-VER-005: a row marked met has tests, a kind and the pull requests that recorded those tests
-    failing; a row not met says why; the summary line counts the rows.
+    failing; a row not met says why; the summary line counts the rows;
+  - SM-VER-003: every recorded break is in the break list, built, and failed a test that still exists;
+    each row lists exactly its recorded breaks; and a row marked met has one that failed one of its
+    own tests.
 - **SM-VER-003:** each pull request that added tests records in its description how every one was
-  seen failing. A fresh run of deliberate breaks, recorded in the repository, is coming in Task 11.
+  seen failing. The fresh run breaks every met requirement again, all at one commit, and keeps what
+  happened in the repository: `docs/verification/breaks.json` (each break's exact edit) and
+  `break-run.json` (what each one made fail), run by `tools/breaks/run_breaks.py`
+  ([`docs/verification/README.md`](docs/verification/README.md)). A pull request that adds a
+  requirement or tests adds its breaks there too.
 - **SM-VER-002** can't be decided by a test: whether an assertion only checks for text in the
   source is a judgment. The independent review (Task 12) reads the tests and records its finding in
   the matrix. Until then SM-VER-002 is not met.
@@ -996,6 +1004,12 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.25 (2026-11-30)**
+- §12.1: the fresh run of deliberate breaks, `docs/verification/breaks.json` and `break-run.json`,
+  run by `tools/breaks/run_breaks.py`; `CoverageMatrixTests` checks it (SM-VER-003). The matrix has
+  a "Fresh break" column. Design approved by Edwin.
+- The repository layout lists `tools/breaks`.
 
 **v0.24 (2026-11-30)**
 - Added §12.1 and the coverage matrix, `docs/verification/coverage-matrix.md`, checked by
