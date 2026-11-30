@@ -127,7 +127,7 @@ suite until this file says so.
 | SM-VER-001 | Met | behavior | `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId`<br>`CoverageMatrixTests.EveryRequirementInTheReadme_HasOneRow_InTheReadmesOrder`<br>`CoverageMatrixTests.EveryTestCategory_IsARequirementInTheReadme`<br>`CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` | #24 | VER-001-a |  |
 | SM-VER-002 | Not met |  |  |  |  | Checked by the independent review (Task 12), §12.1. |
 | SM-VER-003 | Met | behavior | `CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests`<br>`CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest`<br>`CoverageMatrixTests.EveryTestNamedInTheRecord_StillExists` | #25 | VER-003-a, VER-003-b, VER-003-c, VER-003-d, VER-003-e, VER-003-f, VER-003-g |  |
-| SM-VER-004 | Not met |  |  |  |  | Shown by a pull request made to fail on purpose (Task 11), §12.1. |
+| SM-VER-004 | Not met |  | `CiFailsOnPurpose.ThisTestFailsOnPurpose` |  |  | On this branch only, which is never merged: the test that fails on purpose (§12.1). |
 | SM-VER-005 | Met | behavior | `CoverageMatrixTests.AMetRequirement_HasTestsAKind_AndThePullRequestsThatAddedThem`<br>`CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues`<br>`CoverageMatrixTests.TheSummary_CountsTheRows` | #24 | VER-005-a |  |
 
 ## Tests with no requirement ID
