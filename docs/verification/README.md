@@ -77,12 +77,12 @@ every scoring on purpose), and the 82 breaks at `73084b6` took 80 minutes in all
 ## Breaks nothing caught
 
 A break that no test catches shows a missing test, or code that can't matter. It isn't kept in
-`breaks.json`, since it shows nothing about its requirement; it is listed here instead. Each was run
-at `73084b6` on 2026-11-30, and the whole suite passed with it in place.
+`breaks.json` while nothing catches it, since it shows nothing about its requirement; it is listed
+here instead. Each was run at `73084b6` on 2026-11-30, and the whole suite passed with it in place.
 
 | Break | What was broken | Why nothing caught it |
 |---|---|---|
-| HMM-010-a | parameter rows may be 1e-3 away from summing to 1 (the tolerance is 1e-9) | A gap in SM-HMM-010's test: it accepts a row 5e-10 off and rejects rows 0.1 and 0.2 off, but no row just outside 1e-9. HMM-010-b (a negative value accepted) is caught. |
+| HMM-010-a | parameter rows may be 1e-3 away from summing to 1 (the tolerance is 1e-9) | A gap in SM-HMM-010's test: it accepted a row 5e-10 off and rejected rows 0.1 and 0.2 off, but had no row just outside 1e-9. **Fixed by PR #26:** the test now rejects a row 2e-9 off, HMM-010-a failed it at `5b8a7d8`, and HMM-010-a is now in `breaks.json` and the record. |
 | PS-001-a | the journal's hours shifted by one within each time bucket | Code that can't change SM-PS-001's behavior: the symbol depends only on the bucket. The exact hour rule isn't tested. PS-001-b (anomalies in the journal) is caught. |
 | PS-006-a | the harness tool's `ClientCertificates` emptied | Code that can't matter: the tool's certificate selection callback always gives the client certificate, so `ClientCertificates` has no effect. PS-006-b (the callback gives none) is caught. |
 

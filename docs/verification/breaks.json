@@ -492,6 +492,18 @@
   ]
  },
  {
+  "id": "HMM-010-a",
+  "requirement": "SM-HMM-010",
+  "what": "parameter rows may be 1e-3 away from summing to 1",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "            if (Math.Abs(sum - 1.0) > RowSumTolerance)\n            {\n                throw new ArgumentException($\"{name} row",
+    "new": "            if (Math.Abs(sum - 1.0) > 1e-3)\n            {\n                throw new ArgumentException($\"{name} row"
+   }
+  ]
+ },
+ {
   "id": "HMM-010-b",
   "requirement": "SM-HMM-010",
   "what": "a negative parameter is accepted",
