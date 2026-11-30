@@ -876,6 +876,18 @@
   ]
  },
  {
+  "id": "STOR-005-b",
+  "requirement": "SM-STOR-005",
+  "what": "the server's tail fraction depends on when its process started, so a restart changes scores",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "private static readonly ScoringOptions Options = new();",
+    "new": "private static readonly ScoringOptions Options = new() { TailFraction = 0.05 + DateTime.UtcNow.Ticks % 1000 * 1e-6 };"
+   }
+  ]
+ },
+ {
   "id": "STOR-006-a",
   "requirement": "SM-STOR-006",
   "what": "the profile path leaves out the client",
@@ -932,6 +944,18 @@
     "file": "tools/SecretModel.TestCerts/Program.cs",
     "old": "if (Directory.Exists(Path.Combine(d.FullName, \".git\")) || File.Exists(Path.Combine(d.FullName, \".git\")))",
     "new": "if (Environment.ProcessId < 0)"
+   }
+  ]
+ },
+ {
+  "id": "OPS-002-b",
+  "requirement": "SM-OPS-002",
+  "what": "the wrong-password message shows the password it tried",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerSettings.cs",
+    "old": "could not be read with the password in {PasswordVariable}.\"",
+    "new": "could not be read with the password {password} from {PasswordVariable}.\""
    }
   ]
  },
