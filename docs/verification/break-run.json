@@ -1,0 +1,1657 @@
+{
+ "runs": [
+  {
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "date": "2026-11-30",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1059,
+    "failed_cases": 0
+   }
+  },
+  {
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "date": "2026-11-30",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1062,
+    "failed_cases": 0
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "id": "PRIV-001-a",
+   "requirement": "SM-PRIV-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "JournalFileTests.Read_ALineThatBreaksARule_IsQuarantinedWithItsLineNumberAndReason",
+    "ProfileKeyTests.BadCardToken_IsRejected_WithoutRepeatingIt",
+    "ReadTransactionTests.ReadTransaction_APropertyThatBreaksItsRule_GivesItsReason",
+    "TokenValidatorTests.MalformedValues_AreRejected"
+   ],
+   "seconds": 55
+  },
+  {
+   "id": "PRIV-006-a",
+   "requirement": "SM-PRIV-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers"
+   ],
+   "seconds": 53
+  },
+  {
+   "id": "TOK-001-a",
+   "requirement": "SM-TOK-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors",
+    "TokenValidatorTests.TokensFromTheTokenizer_AreValid"
+   ],
+   "seconds": 52
+  },
+  {
+   "id": "HMM-001-a",
+   "requirement": "SM-HMM-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 9,
+   "failed_tests": [
+    "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+    "ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences",
+    "ConditionalLikelihoodTests.FirstStep_IsTheMarginalProbabilityOfTheFirstSymbol",
+    "ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture",
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW",
+    "HiddenMarkovModelTests.Forward_MatchesExhaustiveExactEnumeration",
+    "HiddenMarkovModelTests.ImpossibleSequence_HasLogLikelihoodNegativeInfinity_NotNaN",
+    "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration",
+    "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "SCORE-001-a",
+   "requirement": "SM-SCORE-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "PRIV-002-a",
+   "requirement": "SM-PRIV-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 11,
+   "failed_tests": [
+    "JournalFileTests.Read_APossibleCardNumberInAJsonLine_RejectsTheWholeFile",
+    "JournalFileTests.Read_APossibleCardNumberInALineThatIsNotValidJson_RejectsTheWholeFile",
+    "JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid",
+    "JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid",
+    "TokenValidatorTests.ValuesThatMayCarryACardNumber_AreFlagged"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "PRIV-003-a",
+   "requirement": "SM-PRIV-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 42,
+   "failed_tests": [
+    "BlobHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateBlobWithItsOwnVersion",
+    "BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically",
+    "BlobModelStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "BlobModelStoreTests.NoInProcessState_EachInstanceSeesTheOthersWrites",
+    "BlobModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "BlobModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "BlobModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "BlobModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneBlob",
+    "BlobModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "CardProfileFileTests.Write_MatchesTheDocumentedBytes",
+    "FileHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateFileWithItsOwnVersionAndLock",
+    "FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically",
+    "FileModelStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "FileModelStoreTests.NoInProcessState_EachStoreSeesTheOthersWrites",
+    "FileModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "FileModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "FileModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "FileModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneFile",
+    "FileModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory",
+    "JournalIngestorTests.ReprocessingAFile_ChangesNoModelState",
+    "JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays",
+    "JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved",
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds"
+   ],
+   "seconds": 52
+  },
+  {
+   "id": "PRIV-004-a",
+   "requirement": "SM-PRIV-004",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 13,
+   "failed_tests": [
+    "ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule",
+    "ServerScoreTests.ACardNumber_Is400_AndNeverRepeated"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "PRIV-005-a",
+   "requirement": "SM-PRIV-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 9,
+   "failed_tests": [
+    "LogGuardTests.AnEntryHoldingAPossibleCardNumber_IsWithheld_AtEveryLevel",
+    "LogGuardTests.AnExceptionWhoseEntryHoldsACardNumber_IsWithheldWhole",
+    "ServerScoreTests.EveryLogEntryOfTheServer_PassesTheGuard",
+    "ServerScoreTests.TheConsole_GetsOnlyGuardedEntries"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "AUTH-001-a",
+   "requirement": "SM-AUTH-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 24,
+   "failed_tests": [
+    "ServerTests.AbsentOrUnrecognizedMode_StartsInHomeMode_WhichNeverReadsTheHeader",
+    "ServerTests.AcceptedCertificate_IsTheClientNamedByItsCommonName",
+    "ServerTests.CertificatesFromTheTool_WorkWithTheServer",
+    "ServerTests.ClientId_NeverComesFromAHeaderOrTheQuery",
+    "ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate",
+    "ServerTests.ForgedHeader_DoesNotChangeTheClient",
+    "ServerTests.ForgedHeader_DoesNotHelpARejectedHandshakeCertificate",
+    "ServerTests.LocalhostAddress_IsServed",
+    "ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest",
+    "ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged"
+   ],
+   "seconds": 51
+  },
+  {
+   "id": "AUTH-002-a",
+   "requirement": "SM-AUTH-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 5,
+   "failed_tests": [
+    "ClientCertificateValidatorTests.Check_RefusesACertificateTheAuthorityDidNotIssue",
+    "ClientCertificateValidatorTests.Check_RefusesTheAuthorityItself_EvenWhenItsNameIsAClientId",
+    "ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "AUTH-003-a",
+   "requirement": "SM-AUTH-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerTests.ClientId_NeverComesFromAHeaderOrTheQuery"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "AUTH-005-a",
+   "requirement": "SM-AUTH-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 15,
+   "failed_tests": [
+    "ServerScoreTests.Scoring_NeedsACertificate",
+    "ServerTests.AbsentOrUnrecognizedMode_StartsInHomeMode_WhichNeverReadsTheHeader",
+    "ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate",
+    "ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "AUTH-006-a",
+   "requirement": "SM-AUTH-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "AUTH-008-a",
+   "requirement": "SM-AUTH-008",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 63,
+   "failed_tests": [
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerScoreTests.ABodyOver4096Bytes_Is413",
+    "ServerScoreTests.ABodyOver4096Bytes_Is413_EvenWithoutALength",
+    "ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule",
+    "ServerScoreTests.ACardNumber_Is400_AndNeverRepeated",
+    "ServerScoreTests.AContentTypeOtherThanJson_Is415",
+    "ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly",
+    "ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte",
+    "ServerScoreTests.GetOnTheScorePath_Is405",
+    "ServerScoreTests.JsonWithOrWithoutUtf8Charset_IsAccepted",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds",
+    "ServerTests.AbsentOrUnrecognizedMode_StartsInHomeMode_WhichNeverReadsTheHeader",
+    "ServerTests.AcceptedCertificate_IsTheClientNamedByItsCommonName",
+    "ServerTests.CertificatesFromTheTool_WorkWithTheServer",
+    "ServerTests.ClientId_NeverComesFromAHeaderOrTheQuery",
+    "ServerTests.DevelopmentEnvironment_IsNeverUsed_SoNoErrorShowsItsDetails",
+    "ServerTests.ForgedHeader_DoesNotChangeTheClient",
+    "ServerTests.ForgedHeader_DoesNotHelpARejectedHandshakeCertificate",
+    "ServerTests.LocalhostAddress_IsServed",
+    "ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged",
+    "ServerTests.UnknownPath_Is404_WithoutRepeatingIt"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "AUTH-009-a",
+   "requirement": "SM-AUTH-009",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 7,
+   "failed_tests": [
+    "ServerTests.AbsentOrUnrecognizedMode_StartsInHomeMode_WhichNeverReadsTheHeader",
+    "ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "AUTH-010-a",
+   "requirement": "SM-AUTH-010",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 137,
+   "failed_tests": [
+    "HarnessScoreTests.Score_AClientTheServerRefuses_CountsEveryAnswerAsFailed",
+    "HarnessScoreTests.Score_AServerCertificateThatIsntPinned_IsRefused_AndNothingIsCounted",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerIngestionTests.StoppingTheServer_DoesNotWaitForTheNextRun",
+    "ServerIngestionTests.TheServersLoop_WaitsFiveMinutesBetweenRuns",
+    "ServerScoreTests.ABodyOver4096Bytes_Is413",
+    "ServerScoreTests.ABodyOver4096Bytes_Is413_EvenWithoutALength",
+    "ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule",
+    "ServerScoreTests.ACardNumber_Is400_AndNeverRepeated",
+    "ServerScoreTests.AContentTypeOtherThanJson_Is415",
+    "ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly",
+    "ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte",
+    "ServerScoreTests.EveryLogEntryOfTheServer_PassesTheGuard",
+    "ServerScoreTests.GetOnTheScorePath_Is405",
+    "ServerScoreTests.JsonWithOrWithoutUtf8Charset_IsAccepted",
+    "ServerScoreTests.Scoring_NeedsACertificate",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerScoreTests.TheConsole_GetsOnlyGuardedEntries",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds",
+    "ServerSettingsTests.Load_AcceptsAThumbprintInLowercaseWithSpaces_AndTheServerMatchesIt",
+    "ServerSettingsTests.Load_AcceptsLocalhostOrAnIpAddress",
+    "ServerSettingsTests.Load_AcceptsSeparateFolders_EvenWhenOneNameStartsWithTheOther",
+    "ServerSettingsTests.Load_GivesTheModelFolderAsAFullPath",
+    "ServerSettingsTests.Load_ReadsEverySetting",
+    "ServerSettingsTests.Load_RefusesACertificateFileThatIsNotThere",
+    "ServerSettingsTests.Load_RefusesAJournalFolderThatIsNotThere",
+    "ServerSettingsTests.Load_RefusesAMissingFileSetting",
+    "ServerSettingsTests.Load_RefusesAModelFolderThatIsNotThere",
+    "ServerSettingsTests.Load_RefusesAServerCertificateWithoutItsKey",
+    "ServerSettingsTests.Load_RefusesAnAllowlistEntryThatIsNotASha256Thumbprint",
+    "ServerSettingsTests.Load_RefusesAnAuthorityFileThatIsNotACertificate",
+    "ServerSettingsTests.Load_RefusesAnEmptyAllowlist",
+    "ServerSettingsTests.Load_RefusesAnyOtherAddress",
+    "ServerSettingsTests.Load_RefusesFoldersThatDifferOnlyInCase",
+    "ServerSettingsTests.Load_RefusesJournalAndModelFoldersThatOverlap",
+    "ServerSettingsTests.Load_RefusesTheWrongPassword_WithoutShowingIt",
+    "ServerSettingsTests.ParseMode_IsAzureOnlyForAzure",
+    "ServerTests.AbsentOrUnrecognizedMode_StartsInHomeMode_WhichNeverReadsTheHeader",
+    "ServerTests.AcceptedCertificate_IsTheClientNamedByItsCommonName",
+    "ServerTests.CertificatesFromTheTool_WorkWithTheServer",
+    "ServerTests.ClientId_NeverComesFromAHeaderOrTheQuery",
+    "ServerTests.DevelopmentEnvironment_IsNeverUsed_SoNoErrorShowsItsDetails",
+    "ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate",
+    "ServerTests.ForgedHeader_DoesNotChangeTheClient",
+    "ServerTests.ForgedHeader_DoesNotHelpARejectedHandshakeCertificate",
+    "ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse",
+    "ServerTests.LocalhostAddress_IsServed",
+    "ServerTests.MicrosoftLogs_AreOnlyWarningsOrWorse",
+    "ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest",
+    "ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged",
+    "ServerTests.UnknownPath_Is404_WithoutRepeatingIt",
+    "ServerTests.WrongMethodOnHealth_Is405"
+   ],
+   "seconds": 42
+  },
+  {
+   "id": "TOK-002-a",
+   "requirement": "SM-TOK-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.SameSecretAndInput_GiveTheSameToken_AcrossInstances",
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "TOK-003-a",
+   "requirement": "SM-TOK-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.DifferentSecret_GivesADifferentToken",
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "TOK-004-a",
+   "requirement": "SM-TOK-004",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.SameInputInDifferentDomains_GivesDifferentHashes",
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "TOK-005-a",
+   "requirement": "SM-TOK-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "ClientTokenizerTests.SecretShorterThan32Bytes_IsRejected"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "TOK-006-a",
+   "requirement": "SM-TOK-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.CardSpacesAndHyphens_AreRemovedBeforeHashing",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "TOK-007-a",
+   "requirement": "SM-TOK-007",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256",
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors",
+    "TokenValidatorTests.TokensFromTheTokenizer_AreValid"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "TOK-008-a",
+   "requirement": "SM-TOK-008",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 5,
+   "failed_tests": [
+    "ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors",
+    "ReferenceTextTests.FinalSigmaRule_MatchesPython_NextToEveryCodePoint",
+    "ReferenceTextTests.KnownCases",
+    "ReferenceTextTests.RandomMixedStrings_LowercaseAsPythonDoes"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "QNT-001-a",
+   "requirement": "SM-QNT-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "QuantizerTests.Pack_FollowsTheSpecFormula",
+    "QuantizerTests.Symbols_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "QNT-002-a",
+   "requirement": "SM-QNT-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 6,
+   "failed_tests": [
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "QuantizerTests.Pack_FollowsTheSpecFormula",
+    "QuantizerTests.Pack_IsABijectionOnto0To511",
+    "QuantizerTests.Symbols_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "QNT-003-a",
+   "requirement": "SM-QNT-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 5,
+   "failed_tests": [
+    "HarnessDataTests.Journal_FollowsEachSeedsSyntheticShopper",
+    "HarnessDataTests.ScoredPurchases_HabitualContinueTheShopper_TakeoversAreTakeovers",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "QuantizerTests.Symbols_MatchThePythonReferenceGoldenVectors",
+    "QuantizerTests.TimeBucket_Boundaries"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "QNT-004-a",
+   "requirement": "SM-QNT-004",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 5,
+   "failed_tests": [
+    "QuantizerTests.Symbols_MatchThePythonReferenceGoldenVectors",
+    "QuantizerTests.UnknownCategory_MapsToGroup7"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "QNT-005-a",
+   "requirement": "SM-QNT-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "QuantizerTests.AmountBinOutside0To7_IsRejectedNotClamped",
+    "QuantizerTests.OtherFeaturesOutOfRange_AreRejected"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "QNT-006-a",
+   "requirement": "SM-QNT-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "QuantizerTests.Pack_FollowsTheSpecFormula",
+    "QuantizerTests.Symbols_MatchThePythonReferenceGoldenVectors"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "QNT-007-a",
+   "requirement": "SM-QNT-007",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "QuantizerTests.AmountBin_FollowsTheReadmeTable"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "QNT-008-a",
+   "requirement": "SM-QNT-008",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "QuantizerTests.AmountBin_FollowsTheReadmeTable"
+   ],
+   "seconds": 52
+  },
+  {
+   "id": "QNT-009-a",
+   "requirement": "SM-QNT-009",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "QuantizerTests.NegativeAmount_IsRejectedNotClamped"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "HMM-002-a",
+   "requirement": "SM-HMM-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 31,
+   "failed_tests": [
+    "CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows",
+    "FraudScorerTests.Confidence_IsTheHighestScoreTheProfileCanGive",
+    "FraudScorerTests.Discrimination_MeanAucOver20Shoppers_IsAtLeast080",
+    "FraudScorerTests.FraudScore_IsFiniteAndIn01_ForEverySymbol_UnderSeveralProfiles",
+    "FraudScorerTests.FraudScore_IsOneMinusTheBaselineTailOverAlpha",
+    "FraudScorerTests.HistoryLength_DecidesWhetherReviewAndFraudArePossible",
+    "FraudScorerTests.P95Latency_IsUnder200ms_ForAWarmProfile",
+    "FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange",
+    "FraudScorerTests.SameInputAndProfile_GiveIdenticalResults_AndRebuildingGivesTheSameProfile",
+    "FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper",
+    "FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi",
+    "HarnessScoreTests.Score_AClientTheServerRefuses_CountsEveryAnswerAsFailed",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases",
+    "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration",
+    "HiddenMarkovModelTests.RowsSumToOne_AfterEveryIteration",
+    "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero",
+    "HiddenMarkovModelTests.TenThousandSymbols_ScoreWithoutUnderflowOrNaN",
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds"
+   ],
+   "seconds": 138
+  },
+  {
+   "id": "HMM-003-a",
+   "requirement": "SM-HMM-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ConditionalLikelihoodTests.ViterbiFromAFilteredState_StartsFromOneTransitionOnward",
+    "HiddenMarkovModelTests.Viterbi_MatchesExhaustiveSearchOn729Paths",
+    "HiddenMarkovModelTests.Viterbi_MatchesTheWikipediaWorkedExample"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "HMM-004-a",
+   "requirement": "SM-HMM-004",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "SplitMix64Tests.Outputs_MatchThePublishedReference"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "HMM-005-a",
+   "requirement": "SM-HMM-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 8,
+   "failed_tests": [
+    "BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically",
+    "BlobModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneBlob",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically",
+    "FileModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneFile",
+    "HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model",
+    "HmmModelFileTests.RoundTrip_IsBitExact_ForAwkwardDoubles"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "HMM-006-a",
+   "requirement": "SM-HMM-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 71,
+   "failed_tests": [
+    "BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores",
+    "BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically",
+    "BlobModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "BlobModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneBlob",
+    "CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "CardProfileTests.FeatureBackoff_IsADistribution_ForEveryState",
+    "CardProfileTests.Model_IsTrainedOnTheOlderPartOnly",
+    "CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture",
+    "CardProfileTests.TooShortAHistory_IsRejected_AtTheDocumentedMinimum",
+    "CardProfileTests.UnseenCombinationOfHabitualFeatures_IsMorePlausibleThanUnusualFeatures",
+    "CardProfileTests.WithNothingHeldOut_EveryWindowOfTheHistoryIsInTheBaseline",
+    "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+    "FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically",
+    "FileModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "FileModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneFile",
+    "FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows",
+    "FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay",
+    "FraudScorerTests.Confidence_IsTheHighestScoreTheProfileCanGive",
+    "FraudScorerTests.Discrimination_MeanAucOver20Shoppers_IsAtLeast080",
+    "FraudScorerTests.FraudScore_IsFiniteAndIn01_ForEverySymbol_UnderSeveralProfiles",
+    "FraudScorerTests.FraudScore_IsOneMinusTheBaselineTailOverAlpha",
+    "FraudScorerTests.HistoryLength_DecidesWhetherReviewAndFraudArePossible",
+    "FraudScorerTests.P95Latency_IsUnder200ms_ForAWarmProfile",
+    "FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange",
+    "FraudScorerTests.SameInputAndProfile_GiveIdenticalResults_AndRebuildingGivesTheSameProfile",
+    "FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay",
+    "FraudScorerTests.Scoring_DoesNotChangeTheProfile",
+    "FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper",
+    "FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi",
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW",
+    "FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne",
+    "HarnessScoreTests.Score_AClientTheServerRefuses_CountsEveryAnswerAsFailed",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases",
+    "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration",
+    "HiddenMarkovModelTests.RowsSumToOne_AfterEveryIteration",
+    "HiddenMarkovModelTests.SameSeed_GivesBitIdenticalModels_AndTraining",
+    "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero",
+    "HiddenMarkovModelTests.TenThousandSymbols_ScoreWithoutUnderflowOrNaN",
+    "HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model",
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14",
+    "JournalIngestorTests.ADamagedStoredProfile_IsReported_AndTheFileStaysForRetry",
+    "JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory",
+    "JournalIngestorTests.ALinkToAnotherClientsFile_IsLeftAlone",
+    "JournalIngestorTests.Records_AreGroupedByCustomerAndCard_AndOrderedBySeq",
+    "JournalIngestorTests.ReprocessingAFile_ChangesNoModelState",
+    "JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays",
+    "JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved",
+    "JournalIngestorTests.WhenOnlyTheProfileCannotBeSaved_TheNextRunBuildsIt",
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds"
+   ],
+   "seconds": 136
+  },
+  {
+   "id": "HMM-007-a",
+   "requirement": "SM-HMM-007",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 74,
+   "failed_tests": [
+    "BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores",
+    "BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically",
+    "BlobModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "BlobModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneBlob",
+    "CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "CardProfileTests.FeatureBackoff_IsADistribution_ForEveryState",
+    "CardProfileTests.Model_IsTrainedOnTheOlderPartOnly",
+    "CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture",
+    "CardProfileTests.TooShortAHistory_IsRejected_AtTheDocumentedMinimum",
+    "CardProfileTests.UnseenCombinationOfHabitualFeatures_IsMorePlausibleThanUnusualFeatures",
+    "CardProfileTests.WithNothingHeldOut_EveryWindowOfTheHistoryIsInTheBaseline",
+    "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+    "ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences",
+    "ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture",
+    "FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically",
+    "FileModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "FileModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneFile",
+    "FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows",
+    "FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay",
+    "FraudScorerTests.Confidence_IsTheHighestScoreTheProfileCanGive",
+    "FraudScorerTests.Discrimination_MeanAucOver20Shoppers_IsAtLeast080",
+    "FraudScorerTests.FraudScore_IsFiniteAndIn01_ForEverySymbol_UnderSeveralProfiles",
+    "FraudScorerTests.FraudScore_IsOneMinusTheBaselineTailOverAlpha",
+    "FraudScorerTests.HistoryLength_DecidesWhetherReviewAndFraudArePossible",
+    "FraudScorerTests.P95Latency_IsUnder200ms_ForAWarmProfile",
+    "FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange",
+    "FraudScorerTests.SameInputAndProfile_GiveIdenticalResults_AndRebuildingGivesTheSameProfile",
+    "FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay",
+    "FraudScorerTests.Scoring_DoesNotChangeTheProfile",
+    "FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper",
+    "FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi",
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW",
+    "FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne",
+    "HarnessScoreTests.Score_AClientTheServerRefuses_CountsEveryAnswerAsFailed",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases",
+    "HiddenMarkovModelTests.Forward_MatchesExhaustiveExactEnumeration",
+    "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration",
+    "HiddenMarkovModelTests.RowsSumToOne_AfterEveryIteration",
+    "HiddenMarkovModelTests.SameSeed_GivesBitIdenticalModels_AndTraining",
+    "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero",
+    "HiddenMarkovModelTests.TenThousandSymbols_ScoreWithoutUnderflowOrNaN",
+    "HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model",
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14",
+    "JournalIngestorTests.ADamagedStoredProfile_IsReported_AndTheFileStaysForRetry",
+    "JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory",
+    "JournalIngestorTests.ALinkToAnotherClientsFile_IsLeftAlone",
+    "JournalIngestorTests.Records_AreGroupedByCustomerAndCard_AndOrderedBySeq",
+    "JournalIngestorTests.ReprocessingAFile_ChangesNoModelState",
+    "JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays",
+    "JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved",
+    "JournalIngestorTests.WhenOnlyTheProfileCannotBeSaved_TheNextRunBuildsIt",
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds"
+   ],
+   "seconds": 138
+  },
+  {
+   "id": "HMM-008-a",
+   "requirement": "SM-HMM-008",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture",
+    "ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences",
+    "HiddenMarkovModelTests.Defaults_Are5StatesAnd512Symbols_AndBothAreConfigurable"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "HMM-009-a",
+   "requirement": "SM-HMM-009",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "HMM-011-a",
+   "requirement": "SM-HMM-011",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "HMM-012-a",
+   "requirement": "SM-HMM-012",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+    "ConditionalLikelihoodTests.ViterbiFromAFilteredState_StartsFromOneTransitionOnward",
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "SCORE-002-a",
+   "requirement": "SM-SCORE-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "SCORE-003-a",
+   "requirement": "SM-SCORE-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay",
+    "FraudScorerTests.Discrimination_MeanAucOver20Shoppers_IsAtLeast080",
+    "FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "SCORE-004-a",
+   "requirement": "SM-SCORE-004",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 6,
+   "failed_tests": [
+    "CardProfileTests.UnseenCombinationOfHabitualFeatures_IsMorePlausibleThanUnusualFeatures",
+    "FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows",
+    "FraudScorerTests.Discrimination_MeanAucOver20Shoppers_IsAtLeast080",
+    "FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper",
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "SCORE-005-a",
+   "requirement": "SM-SCORE-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 6,
+   "failed_tests": [
+    "FraudScorerTests.ColdStart_IsReview_WithZeroConfidence_AndItsFactor",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "SCORE-006-a",
+   "requirement": "SM-SCORE-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "FraudScorerTests.DefaultThresholds"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "SCORE-007-a",
+   "requirement": "SM-SCORE-007",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 11,
+   "failed_tests": [
+    "BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically",
+    "FraudScorerTests.Confidence_IsTheHighestScoreTheProfileCanGive",
+    "FraudScorerTests.FraudScore_IsOneMinusTheBaselineTailOverAlpha",
+    "FraudScorerTests.SameInputAndProfile_GiveIdenticalResults_AndRebuildingGivesTheSameProfile",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "SCORE-008-a",
+   "requirement": "SM-SCORE-008",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "FraudScorerTests.FraudScore_IsFiniteAndIn01_ForEverySymbol_UnderSeveralProfiles",
+    "FraudScorerTests.FraudScore_IsOneMinusTheBaselineTailOverAlpha"
+   ],
+   "seconds": 44
+  },
+  {
+   "id": "SCORE-009-a",
+   "requirement": "SM-SCORE-009",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "SCORE-010-a",
+   "requirement": "SM-SCORE-010",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "FraudScorerTests.P95Latency_IsUnder200ms_ForAWarmProfile",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds"
+   ],
+   "seconds": 652
+  },
+  {
+   "id": "SCORE-011-a",
+   "requirement": "SM-SCORE-011",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows",
+    "FraudScorerTests.BaselineTail_CountsTiesAsAtMostAsLikely",
+    "FraudScorerTests.Confidence_IsTheHighestScoreTheProfileCanGive",
+    "FraudScorerTests.FraudScore_IsOneMinusTheBaselineTailOverAlpha"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "SCORE-012-a",
+   "requirement": "SM-SCORE-012",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "CardProfileTests.Model_IsTrainedOnTheOlderPartOnly",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "SCORE-013-a",
+   "requirement": "SM-SCORE-013",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 5,
+   "failed_tests": [
+    "CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture",
+    "CardProfileTests.UnseenCombinationOfHabitualFeatures_IsMorePlausibleThanUnusualFeatures",
+    "FraudScorerTests.Discrimination_MeanAucOver20Shoppers_IsAtLeast080",
+    "FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "SCORE-014-a",
+   "requirement": "SM-SCORE-014",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows",
+    "FraudScorerTests.Confidence_IsTheHighestScoreTheProfileCanGive",
+    "FraudScorerTests.HistoryLength_DecidesWhetherReviewAndFraudArePossible"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "SCORE-015-a",
+   "requirement": "SM-SCORE-015",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "FraudScorerTests.Scoring_DoesNotChangeTheProfile",
+    "FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi",
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW",
+    "FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "JRNL-001-a",
+   "requirement": "SM-JRNL-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "JournalFileTests.Read_CountsLinesAsDocumented",
+    "JournalFileTests.Read_CrlfLineEndings_ReadTheSameAsLf"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "JRNL-002-a",
+   "requirement": "SM-JRNL-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 128,
+   "failed_tests": [
+    "BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores",
+    "BlobJournalSourceTests.Ingestor_ArchivesTheDocumentedJournal_WithTheDocumentedAuditLine",
+    "BlobJournalSourceTests.Ingestor_KeepsAFileForRetry_WhenACardCannotBeSaved_AndArchivesItOnTheNextRun",
+    "BlobJournalSourceTests.Ingestor_TakesTheClientFromTheFolder_AndKeepsClientsApart",
+    "JournalFileTests.Read_ABlankLine_IsQuarantined",
+    "JournalFileTests.Read_ABrokenLineWhoseEscapesHoldNoLongRun_IsOnlyQuarantined",
+    "JournalFileTests.Read_AByteOrderMark_MakesLine1NotJson",
+    "JournalFileTests.Read_ALastLineWithoutANewline_IsRead",
+    "JournalFileTests.Read_ALineThatBreaksARule_IsQuarantinedWithItsLineNumberAndReason",
+    "JournalFileTests.Read_ALineThatIsNotAnObject_IsQuarantined",
+    "JournalFileTests.Read_ALineThatIsNotJson_IsQuarantined",
+    "JournalFileTests.Read_AMissingProperty_IsQuarantined",
+    "JournalFileTests.Read_ARepeatedProperty_IsQuarantined",
+    "JournalFileTests.Read_AnUnknownProperty_IsQuarantined",
+    "JournalFileTests.Read_CrlfLineEndings_ReadTheSameAsLf",
+    "JournalFileTests.Read_InvalidUtf8OutsideAString_IsQuarantinedAsInvalidText",
+    "JournalFileTests.Read_InvalidUtf8_IsQuarantinedAsInvalidText",
+    "JournalFileTests.Read_TheDocumentedExample_GivesTheDocumentedResult",
+    "JournalFileTests.Read_TheFirstBrokenRule_IsTheReason",
+    "JournalFileTests.Read_TwelveDigitsInARow_DoNotRejectTheFile",
+    "JournalFileTests.Read_ValidNonAsciiUtf8_IsNotInvalidText",
+    "JournalFileTests.Read_WellFormedTokensInAJsonLine_AreExempt",
+    "JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent",
+    "JournalIngestorTests.TheDocumentedJournal_IsArchived_WithTheDocumentedAuditLine",
+    "JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "JRNL-003-a",
+   "requirement": "SM-JRNL-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "JournalIngestorTests.ReprocessingAFile_ChangesNoModelState",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "JRNL-004-a",
+   "requirement": "SM-JRNL-004",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory",
+    "JournalIngestorTests.Records_AreGroupedByCustomerAndCard_AndOrderedBySeq"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "JRNL-005-a",
+   "requirement": "SM-JRNL-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "BlobJournalSourceTests.Ingestor_QuarantinesARejectedFileUnchanged_AndAFileWithABadNameAsItsSha256",
+    "JournalIngestorTests.ARejectedFile_MovesToQuarantineUnchanged_AndNothingFromItIsUsed",
+    "JournalIngestorTests.AnArchiveOrQuarantineThatIsALink_StopsTheRun_AndNothingReachesTheOtherClient",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm"
+   ],
+   "seconds": 60
+  },
+  {
+   "id": "JRNL-006-a",
+   "requirement": "SM-JRNL-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 9,
+   "failed_tests": [
+    "BlobJournalSourceTests.Ingestor_KeepsAFileForRetry_WhenACardCannotBeSaved_AndArchivesItOnTheNextRun",
+    "JournalIngestorTests.ADamagedStoredHistory_IsReported_AndTheFileStaysForRetry",
+    "JournalIngestorTests.ADamagedStoredProfile_IsReported_AndTheFileStaysForRetry",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved",
+    "JournalIngestorTests.WhenOnlyTheProfileCannotBeSaved_TheNextRunBuildsIt"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "JRNL-007-a",
+   "requirement": "SM-JRNL-007",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14",
+    "JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "JRNL-008-a",
+   "requirement": "SM-JRNL-008",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 35,
+   "failed_tests": [
+    "BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores",
+    "BlobJournalSourceTests.Ingestor_ArchivesTheDocumentedJournal_WithTheDocumentedAuditLine",
+    "BlobJournalSourceTests.Ingestor_KeepsAFileForRetry_WhenACardCannotBeSaved_AndArchivesItOnTheNextRun",
+    "BlobJournalSourceTests.Ingestor_QuarantinesARejectedFileUnchanged_AndAFileWithABadNameAsItsSha256",
+    "BlobJournalSourceTests.Ingestor_TakesTheClientFromTheFolder_AndKeepsClientsApart",
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14",
+    "JournalIngestorTests.ADamagedStoredHistory_IsReported_AndTheFileStaysForRetry",
+    "JournalIngestorTests.ADamagedStoredProfile_IsReported_AndTheFileStaysForRetry",
+    "JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName",
+    "JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory",
+    "JournalIngestorTests.ARejectedFile_MovesToQuarantineUnchanged_AndNothingFromItIsUsed",
+    "JournalIngestorTests.LinesThatDisagreeAboutASeq_AreAllSeqConflicts_AndARepeatCountsOnce",
+    "JournalIngestorTests.Records_AreGroupedByCustomerAndCard_AndOrderedBySeq",
+    "JournalIngestorTests.ReprocessingAFile_ChangesNoModelState",
+    "JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent",
+    "JournalIngestorTests.TheDocumentedJournal_IsArchived_WithTheDocumentedAuditLine",
+    "JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays",
+    "JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved",
+    "JournalIngestorTests.WhenOnlyTheProfileCannotBeSaved_TheNextRunBuildsIt",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "STOR-001-a",
+   "requirement": "SM-STOR-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "BlobHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateBlobWithItsOwnVersion",
+    "BlobModelStoreTests.Put_WritesOneBlob_NamedFromTheKeyOnly",
+    "ProfileKeyTests.RelativePath_IsTheClientHashThenTheCustomerThenTheCard",
+    "ProfileKeyTests.RelativePath_NeverHoldsTheClientId"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "STOR-002-a",
+   "requirement": "SM-STOR-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 8,
+   "failed_tests": [
+    "FileHistoryStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "FileHistoryStoreTests.Put_ToCreate_FailsWhenAHistoryIsAlreadyStored_AndLeavesItUnchanged",
+    "FileHistoryStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerHistoryUnchanged",
+    "FileHistoryStoreTests.Put_WithAVersion_FailsWhenNothingIsStored",
+    "FileModelStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "FileModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "FileModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "FileModelStoreTests.Put_WithAVersion_FailsWhenNothingIsStored"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "STOR-003-a",
+   "requirement": "SM-STOR-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 9,
+   "failed_tests": [
+    "BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically",
+    "BlobModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneBlob",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "CardProfileFileTests.Write_MatchesTheDocumentedBytes",
+    "FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically",
+    "FileModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneFile",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "STOR-004-a",
+   "requirement": "SM-STOR-004",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "BlobModelStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "BlobModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "BlobModelStoreTests.Put_WithAVersion_FailsWhenNothingIsStored"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "STOR-005-a",
+   "requirement": "SM-STOR-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "STOR-006-a",
+   "requirement": "SM-STOR-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 5,
+   "failed_tests": [
+    "BlobHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateBlobWithItsOwnVersion",
+    "BlobModelStoreTests.Put_WritesOneBlob_NamedFromTheKeyOnly",
+    "BlobModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "ProfileKeyTests.DifferentClients_WithTheSameTokens_GetDifferentPaths",
+    "ProfileKeyTests.RelativePath_IsTheClientHashThenTheCustomerThenTheCard"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "STOR-007-a",
+   "requirement": "SM-STOR-007",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 41,
+   "failed_tests": [
+    "BlobHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateBlobWithItsOwnVersion",
+    "BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically",
+    "BlobModelStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "BlobModelStoreTests.NoInProcessState_EachInstanceSeesTheOthersWrites",
+    "BlobModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "BlobModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "BlobModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "BlobModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneBlob",
+    "BlobModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "CardProfileFileTests.Write_MatchesTheDocumentedBytes",
+    "FileHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateFileWithItsOwnVersionAndLock",
+    "FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically",
+    "FileModelStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "FileModelStoreTests.NoInProcessState_EachStoreSeesTheOthersWrites",
+    "FileModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "FileModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "FileModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "FileModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneFile",
+    "FileModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory",
+    "JournalIngestorTests.ReprocessingAFile_ChangesNoModelState",
+    "JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays",
+    "JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved",
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "STOR-008-a",
+   "requirement": "SM-STOR-008",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 43,
+   "failed_tests": [
+    "BlobHistoryStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "BlobHistoryStoreTests.NoInProcessState_EachInstanceSeesTheOthersWrites",
+    "BlobHistoryStoreTests.Put_ToCreate_FailsWhenAHistoryIsAlreadyStored_AndLeavesItUnchanged",
+    "BlobHistoryStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerHistoryUnchanged",
+    "BlobHistoryStoreTests.Put_WritesOneBlob_NamedFromTheKeyOnly",
+    "BlobHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateBlobWithItsOwnVersion",
+    "BlobHistoryStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersHistory",
+    "BlobJournalSourceTests.Ingestor_ArchivesTheDocumentedJournal_WithTheDocumentedAuditLine",
+    "BlobJournalSourceTests.Ingestor_KeepsAFileForRetry_WhenACardCannotBeSaved_AndArchivesItOnTheNextRun",
+    "BlobJournalSourceTests.Ingestor_TakesTheClientFromTheFolder_AndKeepsClientsApart",
+    "CardHistoryFileTests.WriteThenRead_GivesTheSameHistory_AndTheSameBytes",
+    "CardHistoryFileTests.Write_MatchesTheDocumentedBytes",
+    "FileHistoryStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "FileHistoryStoreTests.NoInProcessState_EachStoreSeesTheOthersWrites",
+    "FileHistoryStoreTests.Put_ToCreate_FailsWhenAHistoryIsAlreadyStored_AndLeavesItUnchanged",
+    "FileHistoryStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerHistoryUnchanged",
+    "FileHistoryStoreTests.Put_WritesTheHistoryFile_AtThePathFromTheKeyOnly",
+    "FileHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateFileWithItsOwnVersionAndLock",
+    "FileHistoryStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersHistory",
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14",
+    "JournalIngestorTests.ADamagedStoredProfile_IsReported_AndTheFileStaysForRetry",
+    "JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory",
+    "JournalIngestorTests.LinesThatDisagreeAboutASeq_AreAllSeqConflicts_AndARepeatCountsOnce",
+    "JournalIngestorTests.Records_AreGroupedByCustomerAndCard_AndOrderedBySeq",
+    "JournalIngestorTests.ReprocessingAFile_ChangesNoModelState",
+    "JournalIngestorTests.TheDocumentedJournal_IsArchived_WithTheDocumentedAuditLine",
+    "JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays",
+    "JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved",
+    "JournalIngestorTests.WhenOnlyTheProfileCannotBeSaved_TheNextRunBuildsIt"
+   ],
+   "seconds": 44
+  },
+  {
+   "id": "OPS-001-a",
+   "requirement": "SM-OPS-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "OPS-002-a",
+   "requirement": "SM-OPS-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "CertificateSetTests.Problem_RefusesAFolderInsideAGitRepository"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "PS-002-a",
+   "requirement": "SM-PS-002",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HarnessScriptTests.AJournalTheServerQuarantines_Fails_Exit1"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "PS-003-a",
+   "requirement": "SM-PS-003",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "PS-005-a",
+   "requirement": "SM-PS-005",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 9,
+   "failed_tests": [
+    "HarnessScriptTests.AJournalNobodyIngests_FailsAtTheTimeLimit_Exit1_AndIsLeftForTheServer",
+    "HarnessScriptTests.AJournalThatVanishes_IsNotTakenAsIngested_EvenWithAnEarlierArchivedCopy",
+    "HarnessScriptTests.AJournalTheServerQuarantines_Fails_Exit1",
+    "HarnessScriptTests.AServerThatFailsEveryRequest_FailsTheAnswersCheck_Exit1",
+    "HarnessScriptTests.AServerThatIsntThere_Exit2_AfterTheJournalIsIngested",
+    "HarnessScriptTests.AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1",
+    "HarnessScriptTests.AServerThatSaysReviewForEverything_FailsTheHabitualTakeoverAndUnknownCardChecks_Exit1",
+    "HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "QNT-008-b",
+   "requirement": "SM-QNT-008",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 4,
+   "failed_tests": [
+    "QuantizerTests.AmountBin_FollowsTheReadmeTable",
+    "QuantizerTests.AmountBin_NeverGoesDown_AndReachesEveryBin_From0To600Dollars",
+    "QuantizerTests.LargeAmounts_DoNotWrapAroundToBin0"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "HMM-010-b",
+   "requirement": "SM-HMM-010",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HiddenMarkovModelTests.InvalidParameters_AreRejected",
+    "HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "PS-001-b",
+   "requirement": "SM-PS-001",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 3,
+   "failed_tests": [
+    "HarnessDataTests.Journal_FollowsEachSeedsSyntheticShopper",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "PS-006-b",
+   "requirement": "SM-PS-006",
+   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
+   "build_exit": 0,
+   "total_cases": 1059,
+   "failed_cases": 5,
+   "failed_tests": [
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AServerThatFailsEveryRequest_FailsTheAnswersCheck_Exit1",
+    "HarnessScriptTests.AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1",
+    "HarnessScriptTests.AServerThatSaysReviewForEverything_FailsTheHabitualTakeoverAndUnknownCardChecks_Exit1",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "VER-001-a",
+   "requirement": "SM-VER-001",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryRequirementInTheReadme_HasOneRow_InTheReadmesOrder"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "VER-003-a",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 2,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests",
+    "CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "VER-003-b",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "VER-003-c",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryTestNamedInTheRecord_StillExists"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "VER-003-d",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest"
+   ],
+   "seconds": 49
+  },
+  {
+   "id": "VER-003-e",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest"
+   ],
+   "seconds": 48
+  },
+  {
+   "id": "VER-003-f",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "VER-003-g",
+   "requirement": "SM-VER-003",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "VER-005-a",
+   "requirement": "SM-VER-005",
+   "commit": "07ae69ec2d75afa55d90614679c6d37a7cd3df44",
+   "build_exit": 0,
+   "total_cases": 1062,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.TheSummary_CountsTheRows"
+   ],
+   "seconds": 47
+  }
+ ]
+}

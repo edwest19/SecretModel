@@ -1,0 +1,1094 @@
+[
+ {
+  "id": "PRIV-001-a",
+  "requirement": "SM-PRIV-001",
+  "what": "the token pattern ends with $ (allows a trailing newline), not \\z",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Privacy/TokenValidator.cs",
+    "old": "[0-9a-f]{24}\\z\"",
+    "new": "[0-9a-f]{24}$\""
+   }
+  ]
+ },
+ {
+  "id": "PRIV-002-a",
+  "requirement": "SM-PRIV-002",
+  "what": "a run of 13 digits isn't treated as a possible card number (14 needed)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Privacy/TokenValidator.cs",
+    "old": "MinimumDigitRun = 13;",
+    "new": "MinimumDigitRun = 14;"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-003-a",
+  "requirement": "SM-PRIV-003",
+  "what": "the profile file also stores a client name",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfileFile.cs",
+    "old": "writer.WriteNumber(\"history\", profile.HistoryLength);",
+    "new": "writer.WriteNumber(\"history\", profile.HistoryLength);\n            writer.WriteString(\"client\", \"client-a\");"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-004-a",
+  "requirement": "SM-PRIV-004",
+  "what": "a 400 answer repeats the request body in its reason",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "string reason = read.HasLongDigitRun ? \"PossibleCardNumber\" : read.Reason!.Value.ToString();",
+    "new": "string reason = (read.HasLongDigitRun ? \"PossibleCardNumber\" : read.Reason!.Value.ToString()) + \" \" + System.Text.Encoding.UTF8.GetString(body).Replace(\"\\\"\", \"'\", StringComparison.Ordinal);"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-005-a",
+  "requirement": "SM-PRIV-005",
+  "what": "the log guard lets a line with a 13-digit run through",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/LogGuard.cs",
+    "old": "if (TokenValidator.HasLongDigitRun(text))",
+    "new": "if (TokenValidator.HasLongDigitRun(text) && Environment.ProcessId < 0)"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-006-a",
+  "requirement": "SM-PRIV-006",
+  "what": "a constant named CvvLength is added to src/",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Privacy/TokenValidator.cs",
+    "old": "public const int MinimumDigitRun = 13;",
+    "new": "public const int MinimumDigitRun = 13;\n\n    public const int CvvLength = 3;"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-001-a",
+  "requirement": "SM-AUTH-001",
+  "what": "a GET to any path skips the certificate check",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "if (context.Request.Path == HealthPath)",
+    "new": "if (context.Request.Path == HealthPath || context.Request.Method == \"GET\")"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-002-a",
+  "requirement": "SM-AUTH-002",
+  "what": "the issuer check is skipped",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ClientCertificateValidator.cs",
+    "old": "if (!IssuedByTheAuthority(certificate, now))",
+    "new": "if (!IssuedByTheAuthority(certificate, now) && Environment.ProcessId < 0)"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-003-a",
+  "requirement": "SM-AUTH-003",
+  "what": "an X-Client-Id header names the client",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "context.Features.Set(new ClientIdentity(check.ClientId!));",
+    "new": "context.Features.Set(new ClientIdentity(context.Request.Headers[\"X-Client-Id\"].FirstOrDefault() ?? check.ClientId!));"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-005-a",
+  "requirement": "SM-AUTH-005",
+  "what": "no certificate gets 403, not 401",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "StatusCodes.Status401Unauthorized, \"certificate_required\"",
+    "new": "StatusCodes.Status403Forbidden, \"certificate_required\""
+   }
+  ]
+ },
+ {
+  "id": "AUTH-006-a",
+  "requirement": "SM-AUTH-006",
+  "what": "scoring always reads client-a's profiles",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "string clientId = context.Features.GetRequiredFeature<ClientIdentity>().ClientId;",
+    "new": "string clientId = \"client-a\";"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-008-a",
+  "requirement": "SM-AUTH-008",
+  "what": "Kestrel never asks for a client certificate",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "ClientCertificateMode = ClientCertificateMode.AllowCertificate,",
+    "new": "ClientCertificateMode = ClientCertificateMode.NoCertificate,"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-009-a",
+  "requirement": "SM-AUTH-009",
+  "what": "Home mode reads a certificate from X-ARR-ClientCert when the handshake had none",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "X509Certificate2? certificate = context.Connection.ClientCertificate;",
+    "new": "X509Certificate2? certificate = context.Connection.ClientCertificate ?? (context.Request.Headers.TryGetValue(\"X-ARR-ClientCert\", out var forged) ? X509CertificateLoader.LoadCertificate(Convert.FromBase64String(forged.ToString())) : null);"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-010-a",
+  "requirement": "SM-AUTH-010",
+  "what": "an absent or unrecognized mode is Azure mode",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerSettings.cs",
+    "old": "string.Equals(value?.Trim(), \"Azure\", StringComparison.OrdinalIgnoreCase) ? RunMode.Azure : RunMode.Home;",
+    "new": "string.Equals(value?.Trim(), \"Home\", StringComparison.OrdinalIgnoreCase) ? RunMode.Home : RunMode.Azure;"
+   }
+  ]
+ },
+ {
+  "id": "TOK-001-a",
+  "requirement": "SM-TOK-001",
+  "what": "tokens keep 23 hex characters, not 24",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "old": "private const int TokenHexLength = 24;",
+    "new": "private const int TokenHexLength = 23;"
+   }
+  ]
+ },
+ {
+  "id": "TOK-002-a",
+  "requirement": "SM-TOK-002",
+  "what": "each tokenizer adds random bytes to its key",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "old": "secret = (byte[])vaultSecret.Clone();",
+    "new": "secret = [.. vaultSecret, .. Guid.NewGuid().ToByteArray()];"
+   }
+  ]
+ },
+ {
+  "id": "TOK-003-a",
+  "requirement": "SM-TOK-003",
+  "what": "the vault secret is ignored (a fixed key)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "old": "HMACSHA256.HashData(secret, message)",
+    "new": "HMACSHA256.HashData(new byte[32], message)"
+   }
+  ]
+ },
+ {
+  "id": "TOK-004-a",
+  "requirement": "SM-TOK-004",
+  "what": "the domain is left out of the HMAC input",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "old": "StrictUtf8.GetBytes($\"{domain}:{value}\")",
+    "new": "StrictUtf8.GetBytes($\"{value}\")"
+   }
+  ]
+ },
+ {
+  "id": "TOK-005-a",
+  "requirement": "SM-TOK-005",
+  "what": "a 31-byte vault secret is accepted",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "old": "if (vaultSecret.Length < MinimumSecretLength)",
+    "new": "if (vaultSecret.Length < MinimumSecretLength - 1)"
+   }
+  ]
+ },
+ {
+  "id": "TOK-006-a",
+  "requirement": "SM-TOK-006",
+  "what": "hyphens are kept in card values",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "old": "string compact = value.Replace(\" \", \"\", StringComparison.Ordinal)\n                              .Replace(\"-\", \"\", StringComparison.Ordinal);",
+    "new": "string compact = value.Replace(\" \", \"\", StringComparison.Ordinal);"
+   }
+  ]
+ },
+ {
+  "id": "TOK-007-a",
+  "requirement": "SM-TOK-007",
+  "what": "tokens use upper-case hex",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Tokenization/ClientTokenizer.cs",
+    "old": "Convert.ToHexStringLower(mac)",
+    "new": "Convert.ToHexString(mac)"
+   }
+  ]
+ },
+ {
+  "id": "TOK-008-a",
+  "requirement": "SM-TOK-008",
+  "what": "a capital sigma always becomes the small sigma (no final-sigma rule)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Text/ReferenceText.cs",
+    "old": "IsFinalSigma(codePoints, i) ? FinalSigma : SmallSigma",
+    "new": "IsFinalSigma(codePoints, i) && Environment.ProcessId < 0 ? FinalSigma : SmallSigma"
+   }
+  ]
+ },
+ {
+  "id": "QNT-001-a",
+  "requirement": "SM-QNT-001",
+  "what": "the amount bin and merchant group swap places in the symbol",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "((amountBin * MccGroupCount + mccGroup) * TimeBucketCount",
+    "new": "((mccGroup * AmountBinCount + amountBin) * TimeBucketCount"
+   }
+  ]
+ },
+ {
+  "id": "QNT-002-a",
+  "requirement": "SM-QNT-002",
+  "what": "the online flag is ignored",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "* 2 + (isOnline ? 1 : 0);",
+    "new": "* 2 + (isOnline ? 0 : 0);"
+   }
+  ]
+ },
+ {
+  "id": "QNT-003-a",
+  "requirement": "SM-QNT-003",
+  "what": "hour 6 falls in bucket 0",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "return hour < 6 ? 0",
+    "new": "return hour <= 6 ? 0"
+   }
+  ]
+ },
+ {
+  "id": "QNT-004-a",
+  "requirement": "SM-QNT-004",
+  "what": "an unrecognized category maps to group 0, not 7",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "out int group) ? group : OtherMccGroup;",
+    "new": "out int group) ? group : 0;"
+   }
+  ]
+ },
+ {
+  "id": "QNT-005-a",
+  "requirement": "SM-QNT-005",
+  "what": "a value one past the range is accepted",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "if (value < 0 || value >= count)",
+    "new": "if (value < 0 || value > count)"
+   }
+  ]
+ },
+ {
+  "id": "QNT-006-a",
+  "requirement": "SM-QNT-006",
+  "what": "the time bucket and online flag swap places in the symbol",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "((amountBin * MccGroupCount + mccGroup) * TimeBucketCount + timeBucket) * 2 + (isOnline ? 1 : 0);",
+    "new": "((amountBin * MccGroupCount + mccGroup) * 2 + (isOnline ? 1 : 0)) * TimeBucketCount + timeBucket;"
+   }
+  ]
+ },
+ {
+  "id": "QNT-007-a",
+  "requirement": "SM-QNT-007",
+  "what": "the $25 limit becomes $20",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "[500, 1_000, 2_500, 5_000,",
+    "new": "[500, 1_000, 2_000, 5_000,"
+   }
+  ]
+ },
+ {
+  "id": "QNT-008-a",
+  "requirement": "SM-QNT-008",
+  "what": "amounts of $10,000 or more get bin 0",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "        return bin;\n    }\n\n    /// <summary>",
+    "new": "        return amountCents >= 1_000_000 ? 0 : bin;\n    }\n\n    /// <summary>"
+   }
+  ]
+ },
+ {
+  "id": "QNT-008-b",
+  "requirement": "SM-QNT-008",
+  "what": "$500 and above get bin 0 (the prototype's wrap-around)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "        return bin;\n    }\n\n    /// <summary>",
+    "new": "        return amountCents >= 50_000 ? 0 : bin;\n    }\n\n    /// <summary>"
+   }
+  ]
+ },
+ {
+  "id": "QNT-009-a",
+  "requirement": "SM-QNT-009",
+  "what": "-1 cent is accepted as bin 0",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Features/Quantizer.cs",
+    "old": "if (amountCents < 0)",
+    "new": "if (amountCents < -1)"
+   }
+  ]
+ },
+ {
+  "id": "HMM-001-a",
+  "requirement": "SM-HMM-001",
+  "what": "the forward pass starts from a uniform distribution, not pi",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "sum = start[j];",
+    "new": "sum = 1.0 / n;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-002-a",
+  "requirement": "SM-HMM-002",
+  "what": "the backward pass isn't scaled",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "beta[t * n + i] = sum / scale[t + 1];",
+    "new": "beta[t * n + i] = sum;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-003-a",
+  "requirement": "SM-HMM-003",
+  "what": "Viterbi keeps the worst predecessor",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "if (score > bestScore)",
+    "new": "if (score < bestScore)"
+   }
+  ]
+ },
+ {
+  "id": "HMM-004-a",
+  "requirement": "SM-HMM-004",
+  "what": "a SplitMix64 constant is changed",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/SplitMix64.cs",
+    "old": "0x9E3779B97F4A7C15UL",
+    "new": "0x9E3779B97F4A7C16UL"
+   }
+  ]
+ },
+ {
+  "id": "HMM-005-a",
+  "requirement": "SM-HMM-005",
+  "what": "the model writer rounds to 15 decimals",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HmmModelFile.cs",
+    "old": "writer.WriteNumberValue(v);",
+    "new": "writer.WriteNumberValue(Math.Round(v, 15));"
+   }
+  ]
+ },
+ {
+  "id": "HMM-006-a",
+  "requirement": "SM-HMM-006",
+  "what": "re-estimated rows are divided by 1.001 times their sum",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "? counts[r * columns + c] / sum :",
+    "new": "? counts[r * columns + c] / (sum * 1.001) :"
+   }
+  ]
+ },
+ {
+  "id": "HMM-007-a",
+  "requirement": "SM-HMM-007",
+  "what": "the forward pass isn't scaled",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "alpha[t * n + j] /= c;",
+    "new": "alpha[t * n + j] /= (Environment.ProcessId < 0 ? c : 1.0);"
+   }
+  ]
+ },
+ {
+  "id": "HMM-008-a",
+  "requirement": "SM-HMM-008",
+  "what": "the default state count is 4",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "public const int DefaultStateCount = 5;",
+    "new": "public const int DefaultStateCount = 4;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-009-a",
+  "requirement": "SM-HMM-009",
+  "what": "the initial-state counts come from the second step",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "if (t == 0)\n                    {\n                        piCount[i] += gamma;",
+    "new": "if (t == 1)\n                    {\n                        piCount[i] += gamma;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-010-b",
+  "requirement": "SM-HMM-010",
+  "what": "a negative parameter is accepted",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "if (!double.IsFinite(v) || v < 0)",
+    "new": "if (!double.IsFinite(v))"
+   }
+  ]
+ },
+ {
+  "id": "HMM-011-a",
+  "requirement": "SM-HMM-011",
+  "what": "the model reader accepts its properties in any order",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HmmModelFile.cs",
+    "old": "if (!names.SequenceEqual(PropertyOrder))",
+    "new": "if (!names.Order().SequenceEqual(PropertyOrder.Order()))"
+   }
+  ]
+ },
+ {
+  "id": "HMM-012-a",
+  "requirement": "SM-HMM-012",
+  "what": "the state before a step isn't moved one transition on",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "start[j] = sum;",
+    "new": "start[j] = stateBefore[j] + 0 * sum;"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-001-a",
+  "requirement": "SM-SCORE-001",
+  "what": "the window is scored from pi, not conditioned on the history before it",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "model.StepLogLikelihoods(window, profile.StateBeforeWindowArray).Sum() / w;",
+    "new": "model.StepLogLikelihoods(window).Sum() / w;"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-002-a",
+  "requirement": "SM-SCORE-002",
+  "what": "the window's log-likelihood isn't divided by W",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "model.StepLogLikelihoods(window, profile.StateBeforeWindowArray).Sum() / w;",
+    "new": "model.StepLogLikelihoods(window, profile.StateBeforeWindowArray).Sum();"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-003-a",
+  "requirement": "SM-SCORE-003",
+  "what": "baseline windows are one step shorter than W",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "for (int t = end - w + 1; t <= end; t++)",
+    "new": "for (int t = end - w + 2; t <= end; t++)"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-004-a",
+  "requirement": "SM-SCORE-004",
+  "what": "the window's likelihood is negated (scores run the wrong way)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "double perSymbol = model.",
+    "new": "double perSymbol = -model."
+   }
+  ]
+ },
+ {
+  "id": "SCORE-005-a",
+  "requirement": "SM-SCORE-005",
+  "what": "a cold start scores 0 (LEGIT)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "return new ScoreResult(neutral, Classify(neutral, options), 0, [ColdStart]",
+    "new": "return new ScoreResult(0, Classify(0, options), 0, [ColdStart]"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-006-a",
+  "requirement": "SM-SCORE-006",
+  "what": "a score of exactly 0.3 is LEGIT",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "fraudScore < options.LegitBelow ? Verdict.Legit",
+    "new": "fraudScore <= options.LegitBelow ? Verdict.Legit"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-007-a",
+  "requirement": "SM-SCORE-007",
+  "what": "a tiny random amount is added to each score",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "double fraudScore = Math.Clamp(1 - tail / options.TailFraction, 0, 1);",
+    "new": "double fraudScore = Math.Clamp(1 - tail / options.TailFraction + Random.Shared.NextDouble() * 1e-12, 0, 1);"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-008-a",
+  "requirement": "SM-SCORE-008",
+  "what": "the score isn't clamped to [0, 1]",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "double fraudScore = Math.Clamp(1 - tail / options.TailFraction, 0, 1);",
+    "new": "double fraudScore = 1 - tail / options.TailFraction;"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-009-a",
+  "requirement": "SM-SCORE-009",
+  "what": "the low end of the expected range is the 10th percentile",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "Percentile(profile.Baseline, 0.05)",
+    "new": "Percentile(profile.Baseline, 0.10)"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-010-a",
+  "requirement": "SM-SCORE-010",
+  "what": "one symbol in 8 takes 250 ms to score",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "        HiddenMarkovModel model = profile.Model;",
+    "new": "        if (symbol % 8 == 0)\n        {\n            Thread.Sleep(250);\n        }\n\n        HiddenMarkovModel model = profile.Model;"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-011-a",
+  "requirement": "SM-SCORE-011",
+  "what": "p leaves out the 1 + (counts baseline windows only)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "return (1.0 + lo) / (sortedBaseline.Count + 1.0);",
+    "new": "return lo / (sortedBaseline.Count + 1.0);"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-012-a",
+  "requirement": "SM-SCORE-012",
+  "what": "the model is trained on the held-out part too",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "start.Train([history[..trainLength]]",
+    "new": "start.Train([history]"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-013-a",
+  "requirement": "SM-SCORE-013",
+  "what": "the feature backoff and the uniform backoff swap",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "double[] q = options.Backoff == EmissionBackoff.Features",
+    "new": "double[] q = options.Backoff != EmissionBackoff.Features"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-014-a",
+  "requirement": "SM-SCORE-014",
+  "what": "confidence uses n, not n + 1",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "1 - 1 / ((profile.Baseline.Count + 1) * options.TailFraction)",
+    "new": "1 - 1 / (profile.Baseline.Count * options.TailFraction)"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-015-a",
+  "requirement": "SM-SCORE-015",
+  "what": "scoring writes the scored symbol into the profile's recent symbols",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "        int w = profile.WindowLength;",
+    "new": "        if (profile.RecentSymbols is int[] recentArray && recentArray.Length > 0)\n        {\n            recentArray[0] = symbol;\n        }\n\n        int w = profile.WindowLength;"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-001-a",
+  "requirement": "SM-JRNL-001",
+  "what": "a CR before the LF isn't removed",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalFile.cs",
+    "old": "if (line.Length > 0 && line[^1] == (byte)'\\r')",
+    "new": "if (line.Length > 0 && line[^1] == (byte)'\\r' && Environment.ProcessId < 0)"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-002-a",
+  "requirement": "SM-JRNL-002",
+  "what": "a quarantined line is reported with the next line's number",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalFile.cs",
+    "old": "quarantined.Add(new QuarantinedLine(lineNumber, outcome.Reason));",
+    "new": "quarantined.Add(new QuarantinedLine(lineNumber + 1, outcome.Reason));"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-003-a",
+  "requirement": "SM-JRNL-003",
+  "what": "a card is retrained every time its file is processed",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalIngestor.cs",
+    "old": "if (profile is null || profile.Profile.HistoryLength != history.Count)",
+    "new": "if (profile is null || profile.Profile.HistoryLength != history.Count || Environment.ProcessId > 0)"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-004-a",
+  "requirement": "SM-JRNL-004",
+  "what": "a card's records are kept in file order, not seq order",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalIngestor.cs",
+    "old": "var merged = new SortedDictionary<long, int>();",
+    "new": "var merged = new Dictionary<long, int>();"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-005-a",
+  "requirement": "SM-JRNL-005",
+  "what": "a file with a possible card number isn't rejected",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalIngestor.cs",
+    "old": "if (read.IsRejected)",
+    "new": "if (read.IsRejected && Environment.ProcessId < 0)"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-006-a",
+  "requirement": "SM-JRNL-006",
+  "what": "a partially failed file is archived instead of staying for retry",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalIngestor.cs",
+    "old": "if (failed > 0)",
+    "new": "if (failed < 0)"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-007-a",
+  "requirement": "SM-JRNL-007",
+  "what": "a card is trained from 9 transactions",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalIngestor.cs",
+    "old": "history.Count >= minimumHistory",
+    "new": "history.Count >= minimumHistory - 1"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-008-a",
+  "requirement": "SM-JRNL-008",
+  "what": "no audit entry is written",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalIngestor.cs",
+    "old": "await audit.AppendAsync(file.ClientId, entry, cancellationToken);",
+    "new": "if (Environment.ProcessId < 0)\n                {\n                    await audit.AppendAsync(file.ClientId, entry, cancellationToken);\n                }"
+   }
+  ]
+ },
+ {
+  "id": "STOR-001-a",
+  "requirement": "SM-STOR-001",
+  "what": "the profile path holds the client id itself, not its hash",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/ProfileKey.cs",
+    "old": "RelativePath => $\"{ClientHash}/",
+    "new": "RelativePath => $\"{ClientId}/"
+   }
+  ]
+ },
+ {
+  "id": "STOR-002-a",
+  "requirement": "SM-STOR-002",
+  "what": "the Home-mode version check is skipped (a silent overwrite)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/VersionedFile.cs",
+    "old": "if (currentVersion != expectedVersion)",
+    "new": "if (currentVersion != expectedVersion && Environment.ProcessId < 0)"
+   }
+  ]
+ },
+ {
+  "id": "STOR-003-a",
+  "requirement": "SM-STOR-003",
+  "what": "the profile file keeps only the first baseline value",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfileFile.cs",
+    "old": "HmmModelFile.WriteRow(writer, [.. profile.Baseline]);",
+    "new": "HmmModelFile.WriteRow(writer, [.. profile.Baseline.Take(1)]);"
+   }
+  ]
+ },
+ {
+  "id": "STOR-004-a",
+  "requirement": "SM-STOR-004",
+  "what": "the Blob store ignores the version it was given (no If-Match)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Storage/BlobModelStore.cs",
+    "old": ": new BlobRequestConditions { IfMatch = new ETag(expectedVersion) },",
+    "new": ": new BlobRequestConditions(),"
+   }
+  ]
+ },
+ {
+  "id": "STOR-005-a",
+  "requirement": "SM-STOR-005",
+  "what": "the profile file stores the recent symbols in reverse",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfileFile.cs",
+    "old": "WriteInts(writer, \"recent\", profile.RecentSymbols);",
+    "new": "WriteInts(writer, \"recent\", [.. profile.RecentSymbols.Reverse()]);"
+   }
+  ]
+ },
+ {
+  "id": "STOR-006-a",
+  "requirement": "SM-STOR-006",
+  "what": "the profile path leaves out the client",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/ProfileKey.cs",
+    "old": "RelativePath => $\"{ClientHash}/{CustomerToken}",
+    "new": "RelativePath => $\"{CustomerToken}"
+   }
+  ]
+ },
+ {
+  "id": "STOR-007-a",
+  "requirement": "SM-STOR-007",
+  "what": "the profile file's version is written as 2",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfileFile.cs",
+    "old": "writer.WriteNumber(\"version\", Version);",
+    "new": "writer.WriteNumber(\"version\", Version + 1);"
+   }
+  ]
+ },
+ {
+  "id": "STOR-008-a",
+  "requirement": "SM-STOR-008",
+  "what": "the history file names its symbols \"symbol\"",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardHistoryFile.cs",
+    "old": "writer.WritePropertyName(\"symbols\");",
+    "new": "writer.WritePropertyName(\"symbol\");"
+   }
+  ]
+ },
+ {
+  "id": "OPS-001-a",
+  "requirement": "SM-OPS-001",
+  "what": "/health shows the model folder",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "app.MapGet(HealthPath, () => Results.Text(\"{\\\"status\\\":\\\"ok\\\"}\", JsonType));",
+    "new": "app.MapGet(HealthPath, () => Results.Text(\"{\\\"status\\\":\\\"ok\\\",\\\"models\\\":\\\"\" + loaded.ModelFolder.Replace(\"\\\\\", \"/\", StringComparison.Ordinal) + \"\\\"}\", JsonType));"
+   }
+  ]
+ },
+ {
+  "id": "OPS-002-a",
+  "requirement": "SM-OPS-002",
+  "what": "TestCerts writes into a git repository",
+  "edits": [
+   {
+    "file": "tools/SecretModel.TestCerts/Program.cs",
+    "old": "if (Directory.Exists(Path.Combine(d.FullName, \".git\")) || File.Exists(Path.Combine(d.FullName, \".git\")))",
+    "new": "if (Environment.ProcessId < 0)"
+   }
+  ]
+ },
+ {
+  "id": "PS-001-b",
+  "requirement": "SM-PS-001",
+  "what": "every 50th journal purchase is a takeover anomaly",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessData.cs",
+    "old": "Purchase p = shopper.Next();",
+    "new": "Purchase p = seq % 50 == 0 ? shopper.Anomaly(AnomalyKind.Takeover) : shopper.Next();"
+   }
+  ]
+ },
+ {
+  "id": "PS-002-a",
+  "requirement": "SM-PS-002",
+  "what": "a quarantined journal counts as archived",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "{ $outcome = 'quarantined'; break }",
+    "new": "{ $outcome = 'archived'; break }"
+   }
+  ]
+ },
+ {
+  "id": "PS-003-a",
+  "requirement": "SM-PS-003",
+  "what": "the tool counts LEGIT answers as REVIEW",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessScoring.cs",
+    "old": "case \"LEGIT\": c.Legit++; break;",
+    "new": "case \"LEGIT\": c.Review++; break;"
+   }
+  ]
+ },
+ {
+  "id": "PS-005-a",
+  "requirement": "SM-PS-005",
+  "what": "the script always exits 0",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "exit $code",
+    "new": "exit 0"
+   }
+  ]
+ },
+ {
+  "id": "PS-006-b",
+  "requirement": "SM-PS-006",
+  "what": "the tool's certificate selection gives no client certificate",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessScoring.cs",
+    "old": "LocalCertificateSelectionCallback = (_, _, _, _, _) => client,",
+    "new": "LocalCertificateSelectionCallback = (_, _, _, _, _) => null!,"
+   }
+  ]
+ },
+ {
+  "id": "VER-001-a",
+  "requirement": "SM-VER-001",
+  "what": "README: a new requirement SM-OPS-004 with no row in the matrix",
+  "edits": [
+   {
+    "file": "README.md",
+    "old": "| SM-OPS-003 | The vault secret",
+    "new": "| SM-OPS-004 | new |\n| SM-OPS-003 | The vault secret"
+   }
+  ]
+ },
+ {
+  "id": "VER-003-a",
+  "requirement": "SM-VER-003",
+  "what": "record: PRIV-002-a failed no test",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "   \"id\": \"PRIV-002-a\",\n   \"requirement\": \"SM-PRIV-002\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 11,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_APossibleCardNumberInAJsonLine_RejectsTheWholeFile\",\n    \"JournalFileTests.Read_APossibleCardNumberInALineThatIsNotValidJson_RejectsTheWholeFile\",\n    \"JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid\",\n    \"JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid\",\n    \"TokenValidatorTests.ValuesThatMayCarryACardNumber_AreFlagged\"\n   ],\n   ",
+    "new": "   \"id\": \"PRIV-002-a\",\n   \"requirement\": \"SM-PRIV-002\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 0,\n   \"failed_tests\": [],\n   "
+   }
+  ]
+ },
+ {
+  "id": "VER-003-b",
+  "requirement": "SM-VER-003",
+  "what": "matrix: SM-PRIV-001 lists a fresh break that isn't recorded",
+  "edits": [
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "| #4, #16 | PRIV-001-a |",
+    "new": "| #4, #16 | PRIV-001-a, PRIV-001-z |"
+   }
+  ]
+ },
+ {
+  "id": "VER-003-c",
+  "requirement": "SM-VER-003",
+  "what": "record: PRIV-002-a names a test that doesn't exist",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "   \"id\": \"PRIV-002-a\",\n   \"requirement\": \"SM-PRIV-002\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 11,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_APossibleCardNumberInAJsonLine_RejectsTheWholeFile\",\n    \"JournalFileTests.Read_APossibleCardNumberInALineThatIsNotValidJson_RejectsTheWholeFile\",\n    \"JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid\",\n    \"JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid\",\n    \"TokenValidatorTests.ValuesThatMayCarryACardNumber_AreFlagged\"\n   ],\n   ",
+    "new": "   \"id\": \"PRIV-002-a\",\n   \"requirement\": \"SM-PRIV-002\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 11,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_APossibleCardNumberInAJsonLine_RejectsTheWholeFile\",\n    \"JournalFileTests.Read_APossibleCardNumberInALineThatIsNotValidJson_RejectsTheWholeFile\",\n    \"JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid\",\n    \"JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid\",\n    \"TokenValidatorTests.ATestThatDoesNotExist\"\n   ],\n   "
+   }
+  ]
+ },
+ {
+  "id": "VER-003-d",
+  "requirement": "SM-VER-003",
+  "what": "break list: a break that was never run",
+  "edits": [
+   {
+    "file": "docs/verification/breaks.json",
+    "old": "[\n {\n  \"id\": \"PRIV-001-a\",",
+    "new": "[\n {\n  \"id\": \"PRIV-001-z\",\n  \"requirement\": \"SM-PRIV-001\",\n  \"what\": \"never run\",\n  \"edits\": []\n },\n {\n  \"id\": \"PRIV-001-a\","
+   }
+  ]
+ },
+ {
+  "id": "VER-003-e",
+  "requirement": "SM-VER-003",
+  "what": "record: PRIV-001-a didn't build",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "   \"id\": \"PRIV-001-a\",\n   \"requirement\": \"SM-PRIV-001\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 4,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_ALineThatBreaksARule_IsQuarantinedWithItsLineNumberAndReason\",\n    \"ProfileKeyTests.BadCardToken_IsRejected_WithoutRepeatingIt\",\n    \"ReadTransactionTests.ReadTransaction_APropertyThatBreaksItsRule_GivesItsReason\",\n    \"TokenValidatorTests.MalformedValues_AreRejected\"\n   ],\n   ",
+    "new": "   \"id\": \"PRIV-001-a\",\n   \"requirement\": \"SM-PRIV-001\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 1,\n   \"total_cases\": 1059,\n   \"failed_cases\": 4,\n   \"failed_tests\": [\n    \"JournalFileTests.Read_ALineThatBreaksARule_IsQuarantinedWithItsLineNumberAndReason\",\n    \"ProfileKeyTests.BadCardToken_IsRejected_WithoutRepeatingIt\",\n    \"ReadTransactionTests.ReadTransaction_APropertyThatBreaksItsRule_GivesItsReason\",\n    \"TokenValidatorTests.MalformedValues_AreRejected\"\n   ],\n   "
+   }
+  ]
+ },
+ {
+  "id": "VER-003-f",
+  "requirement": "SM-VER-003",
+  "what": "record: QNT-008-b failed only SM-QNT-007's test, so no SM-QNT-008 break failed its own tests",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "   \"id\": \"QNT-008-b\",\n   \"requirement\": \"SM-QNT-008\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 4,\n   \"failed_tests\": [\n    \"QuantizerTests.AmountBin_FollowsTheReadmeTable\",\n    \"QuantizerTests.AmountBin_NeverGoesDown_AndReachesEveryBin_From0To600Dollars\",\n    \"QuantizerTests.LargeAmounts_DoNotWrapAroundToBin0\"\n   ],\n   ",
+    "new": "   \"id\": \"QNT-008-b\",\n   \"requirement\": \"SM-QNT-008\",\n   \"commit\": \"73084b64ccc45a2727a6c5fab8b5cb4cf419460e\",\n   \"build_exit\": 0,\n   \"total_cases\": 1059,\n   \"failed_cases\": 4,\n   \"failed_tests\": [\n    \"QuantizerTests.AmountBin_FollowsTheReadmeTable\"\n   ],\n   "
+   }
+  ]
+ },
+ {
+  "id": "VER-003-g",
+  "requirement": "SM-VER-003",
+  "what": "record: the baseline had a failure",
+  "edits": [
+   {
+    "file": "docs/verification/break-run.json",
+    "old": "\"failed_cases\": 0\n",
+    "new": "\"failed_cases\": 1\n"
+   }
+  ]
+ },
+ {
+  "id": "VER-005-a",
+  "requirement": "SM-VER-005",
+  "what": "matrix: the summary counts one met too few",
+  "edits": [
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "**Met: 80 of 91.**",
+    "new": "**Met: 79 of 91.**"
+   }
+  ]
+ }
+]

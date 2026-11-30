@@ -1,14 +1,17 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by
-// Edwin West the same day (Task 11, decisions D1 and D3). AI-generated.
+// Edwin West the same day (Task 11, decisions D1, D2 and D3). AI-generated.
 //
 // The coverage matrix, docs/verification/coverage-matrix.md (README §12, §12.1). It must have one row
 // per requirement in the README, in the README's order, listing exactly the test methods that carry
 // that requirement's ID as a TestCategory, and must list every test that carries no ID (SM-VER-001).
 // A requirement may be marked met only with tests, a kind and the pull requests that added those
-// tests, and the summary line must count the rows (SM-VER-005). The tests are found by reflection, as
-// MSTest finds them, not by reading the test sources.
+// tests, and the summary line must count the rows (SM-VER-005). Every recorded deliberate break must
+// have built and failed a test that still exists, and every met requirement must have a recorded break
+// that failed one of its own tests (SM-VER-003; docs/verification/break-run.json, README §12.1). The
+// tests are found by reflection, as MSTest finds them, not by reading the test sources.
 
 using System.Reflection;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace SecretModel.Tests.Verification;
@@ -168,9 +171,109 @@ public sealed class CoverageMatrixTests
         Assert.AreEqual(expected, summaries[0]);
     }
 
+    [TestMethod]
+    [TestCategory("SM-VER-003")]
+    public void EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest()
+    {
+        Sources s = Loaded.Value;
+        var problems = new List<string>();
+        string[] repeated = s.BreakList.GroupBy(b => b.Id, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToArray();
+        if (repeated.Length > 0)
+        {
+            problems.Add("Break IDs listed more than once: " + string.Join(", ", repeated));
+        }
+
+        foreach (BreakDefinition definition in s.BreakList)
+        {
+            if (!s.ReadmeIds.Contains(definition.Requirement, StringComparer.Ordinal))
+            {
+                problems.Add($"{definition.Id}: {definition.Requirement} is no requirement in the README");
+            }
+
+            if (!s.Record.Breaks.Any(r => r.Id == definition.Id))
+            {
+                problems.Add($"{definition.Id}: in the break list but never run");
+            }
+        }
+
+        foreach (RunInfo run in s.Record.Runs.Where(r => r.BaselineFailedCases != 0 || r.BaselineTotalCases == 0))
+        {
+            problems.Add($"The baseline at {run.Commit} didn't pass");
+        }
+
+        foreach (BreakResult result in s.Record.Breaks)
+        {
+            BreakDefinition? definition = s.BreakList.FirstOrDefault(d => d.Id == result.Id);
+            if (definition is null || definition.Requirement != result.Requirement)
+            {
+                problems.Add($"{result.Id}: not in the break list for {result.Requirement}");
+            }
+
+            if (!s.Record.Runs.Any(r => r.Commit == result.Commit))
+            {
+                problems.Add($"{result.Id}: no run at {result.Commit}");
+            }
+
+            if (result.BuildExit != 0)
+            {
+                problems.Add($"{result.Id}: didn't build");
+            }
+            else if (result.FailedCases < 1 || result.FailedTests.Length == 0)
+            {
+                problems.Add($"{result.Id}: failed no test, so nothing caught it");
+            }
+        }
+
+        Assert.IsEmpty(problems, string.Join(Environment.NewLine, problems));
+    }
+
+    [TestMethod]
+    [TestCategory("SM-VER-003")]
+    public void EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests()
+    {
+        Sources s = Loaded.Value;
+        var problems = new List<string>();
+        foreach (Row row in s.Rows)
+        {
+            string[] recorded = s.Record.Breaks.Where(r => r.Requirement == row.Id).Select(r => r.Id).Order(StringComparer.Ordinal).ToArray();
+            if (!recorded.SequenceEqual(row.FreshBreaks, StringComparer.Ordinal))
+            {
+                problems.Add($"{row.Id}: the record has [{string.Join(", ", recorded)}], the matrix lists [{string.Join(", ", row.FreshBreaks)}] (ordinal order)");
+            }
+
+            bool ciRecord = row.Kinds.SequenceEqual(["CI record"]);
+            if (row.Status is Met or MetHomeMode && !ciRecord
+                && !s.Record.Breaks.Any(r => r.Requirement == row.Id && r.FailedTests.Intersect(row.Tests, StringComparer.Ordinal).Any()))
+            {
+                problems.Add($"{row.Id}: met, but no recorded break failed one of its tests");
+            }
+        }
+
+        Assert.IsEmpty(problems, string.Join(Environment.NewLine, problems));
+    }
+
+    [TestMethod]
+    [TestCategory("SM-VER-003")]
+    public void EveryTestNamedInTheRecord_StillExists()
+    {
+        Sources s = Loaded.Value;
+        var names = new HashSet<string>(s.Tests.Select(t => t.Name), StringComparer.Ordinal);
+        string[] gone = s.Record.Breaks.SelectMany(r => r.FailedTests.Where(t => !names.Contains(t)).Select(t => $"{r.Id}: {t}")).ToArray();
+
+        Assert.IsEmpty(gone, "The record names tests that don't exist: " + string.Join(", ", gone));
+    }
+
     private sealed record TestInfo(string Name, string[] Categories);
 
-    private sealed record Row(string Id, string Status, string[] Kinds, string[] Tests, int[]? AddedIn, string Note);
+    private sealed record Row(string Id, string Status, string[] Kinds, string[] Tests, int[]? AddedIn, string[] FreshBreaks, string Note);
+
+    private sealed record BreakDefinition(string Id, string Requirement);
+
+    private sealed record RunInfo(string Commit, int BaselineTotalCases, int BaselineFailedCases);
+
+    private sealed record BreakResult(string Id, string Requirement, string Commit, int BuildExit, int FailedCases, string[] FailedTests);
+
+    private sealed record BreakRecord(List<RunInfo> Runs, List<BreakResult> Breaks);
 
     private sealed record UntaggedRow(string Test, string Section);
 
@@ -187,6 +290,10 @@ public sealed class CoverageMatrixTests
         public required List<UntaggedRow> Untagged { get; init; }
 
         public required List<TestInfo> Tests { get; init; }
+
+        public required List<BreakDefinition> BreakList { get; init; }
+
+        public required BreakRecord Record { get; init; }
 
         /// <summary>"§3.2" or "§5": a heading such as "### 3.2 Scoring endpoint" or "## 5. Quantization".</summary>
         public bool HasSection(string section)
@@ -216,6 +323,7 @@ public sealed class CoverageMatrixTests
                 SplitList(c["Kind"], ","),
                 SplitList(c["Tests"], "<br>").Select(Unquote).ToArray(),
                 PullRequests(c["Added in"]),
+                SplitList(c["Fresh break"], ","),
                 c["Note"])).ToList();
             var untagged = Table(matrix, "Test").Select(c => new UntaggedRow(Unquote(c["Test"]), c["README section"])).ToList();
 
@@ -227,7 +335,36 @@ public sealed class CoverageMatrixTests
                 Rows = rows,
                 Untagged = untagged,
                 Tests = TestMethods(),
+                BreakList = ReadBreakList(Path.Combine(root, "docs", "verification", "breaks.json")),
+                Record = ReadRecord(Path.Combine(root, "docs", "verification", "break-run.json")),
             };
+        }
+
+        /// <summary>The breaks to run (docs/verification/README.md): each one's id and requirement.</summary>
+        private static List<BreakDefinition> ReadBreakList(string path)
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(path));
+            return [.. document.RootElement.EnumerateArray().Select(b => new BreakDefinition(
+                b.GetProperty("id").GetString()!, b.GetProperty("requirement").GetString()!))];
+        }
+
+        /// <summary>What the runs recorded (docs/verification/README.md).</summary>
+        private static BreakRecord ReadRecord(string path)
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(path));
+            JsonElement root = document.RootElement;
+            List<RunInfo> runs = [.. root.GetProperty("runs").EnumerateArray().Select(r => new RunInfo(
+                r.GetProperty("commit").GetString()!,
+                r.GetProperty("baseline").GetProperty("total_cases").GetInt32(),
+                r.GetProperty("baseline").GetProperty("failed_cases").GetInt32()))];
+            List<BreakResult> breaks = [.. root.GetProperty("breaks").EnumerateArray().Select(b => new BreakResult(
+                b.GetProperty("id").GetString()!,
+                b.GetProperty("requirement").GetString()!,
+                b.GetProperty("commit").GetString()!,
+                b.GetProperty("build_exit").GetInt32(),
+                b.TryGetProperty("failed_cases", out JsonElement cases) ? cases.GetInt32() : 0,
+                b.TryGetProperty("failed_tests", out JsonElement tests) ? [.. tests.EnumerateArray().Select(t => t.GetString()!)] : []))];
+            return new BreakRecord(runs, breaks);
         }
 
         /// <summary>The rows of the table whose header's first cell is <paramref name="firstColumn"/>, as column name to cell.</summary>
