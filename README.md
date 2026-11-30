@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.26 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.27 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
 
 # SecretModel
 
@@ -70,7 +70,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.26
+**Version:** 0.27
 **Date:** 2026-11-30
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -196,6 +196,16 @@ The committed `appsettings.json` holds no secrets and no paths. The real values 
 outside the repository, named by the environment variable `SECRETMODEL_SETTINGS`; environment
 variables such as `SecretModel__Url` override both. Every setting is checked before the server
 starts. A wrong one stops it with a message that names the setting and never shows the password.
+
+**Tested as it runs here.** `ServerProcessTests` start the built server as its own process, with
+`dotnet SecretModel.Api.dll`, a settings file named by `SECRETMODEL_SETTINGS`, the password in
+`SECRETMODEL_CERT_PASSWORD`, and certificates from `TestCerts`, run as its own process too. They
+check that a journal placed before the server starts is archived by the first ingestion run and its
+cards score as the harness expects; that a restart (the process killed and started again on the
+same folders) changes no answer, byte for byte (SM-STOR-005); the 401 without a certificate and
+`/health`; and exit code 1 for a settings file that isn't there, an address in use, or the wrong
+password, which is never shown. The difference from the window above: the test output folder's copy
+of the server, not `dotnet run`, which would build again. Stopping with Ctrl+C is not tested.
 
 **Certificates.** `tools/SecretModel.TestCerts` makes a test set with .NET's own APIs, no packages:
 
@@ -1007,6 +1017,10 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.27 (2026-11-30)**
+- §3.1: `ServerProcessTests` run the built server as its own process, as Edwin runs it. Design
+  approved by Edwin (Task 11, D6a).
 
 **v0.26 (2026-11-30)**
 - §4: the tokenizer moved from `SecretModel.Core` to the new client-only library
