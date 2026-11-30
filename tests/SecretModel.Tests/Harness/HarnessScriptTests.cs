@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated. The negative suite's
+// checks (SM-PS-004) and -OtherClientPfx added on 2026-11-30 (Task 11, D6b).
 //
 // Tests for Invoke-Harness.ps1 (README §11.1): each runs the real script as its own process, with
 // Windows PowerShell 5.1 and PowerShell 7 on Windows and with PowerShell 7 elsewhere. Against the
@@ -18,6 +19,7 @@ public sealed class HarnessScriptTests
     private string root = "";
     private string clientFolder = "";
     private string pfx = "";
+    private string otherPfx = "";
 
     [TestInitialize]
     public void CreateRoot()
@@ -27,6 +29,8 @@ public sealed class HarnessScriptTests
         Directory.CreateDirectory(clientFolder);
         pfx = Path.Combine(root, "client-a.pfx");
         File.WriteAllBytes(pfx, TestPki.ClientA.Export(X509ContentType.Pkcs12, TestPki.Password));
+        otherPfx = Path.Combine(root, "client-b.pfx");
+        File.WriteAllBytes(otherPfx, TestPki.ClientB.Export(X509ContentType.Pkcs12, TestPki.Password));
     }
 
     [TestCleanup]
@@ -35,6 +39,7 @@ public sealed class HarnessScriptTests
     [TestMethod]
     [TestCategory("SM-PS-002")]
     [TestCategory("SM-PS-003")]
+    [TestCategory("SM-PS-004")]
     [TestCategory("SM-PS-005")]
     [TestCategory("SM-PS-006")]
     public async Task AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0()
@@ -54,7 +59,13 @@ public sealed class HarnessScriptTests
             Assert.Contains("PASS  habitual purchases LEGIT:", output, shell);
             Assert.Contains("PASS  takeover purchases FRAUD_SUSPECTED:", output, shell);
             Assert.Contains("PASS  the card in no journal got REVIEW with cold_start_no_history", output, shell);
-            Assert.Contains("RESULT: PASS (5 of 5 checks)", output, shell);
+            Assert.Contains("PASS  no certificate got 401: 401", output, shell);
+            Assert.Contains("PASS  an unlisted certificate got 403: 403", output, shell);
+            Assert.Contains("PASS  a forged X-ARR-ClientCert alone got 401 (Home mode): 401", output, shell);
+            Assert.Contains("PASS  a card number got 400 and was not repeated: 400", output, shell);
+            Assert.Contains("PASS  a tok_-prefixed card number got 400 and was not repeated: 400", output, shell);
+            Assert.Contains("PASS  another client's request for this card got REVIEW with cold_start_no_history: 200 REVIEW with cold_start_no_history", output, shell);
+            Assert.Contains("RESULT: PASS (11 of 11 checks)", output, shell);
             Assert.DoesNotContain("FAIL", output, shell);
         }
 
@@ -63,6 +74,7 @@ public sealed class HarnessScriptTests
 
     [TestMethod]
     [TestCategory("SM-PS-003")]
+    [TestCategory("SM-PS-004")]
     [TestCategory("SM-PS-005")]
     public async Task AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1()
     {
@@ -78,7 +90,14 @@ public sealed class HarnessScriptTests
             Assert.Contains("PASS  habitual purchases LEGIT: 200 of 200 (100.0 %), at least 90 % needed", output, shell);
             Assert.Contains("FAIL  takeover purchases FRAUD_SUSPECTED: 0 of 200 (0.0 %), at least 90 % needed", output, shell);
             Assert.Contains("FAIL  the card in no journal got REVIEW with cold_start_no_history", output, shell);
-            Assert.Contains("RESULT: FAIL (2 of 5 checks failed)", output, shell);
+            // The stand-in requires a certificate at the handshake, accepts any, and calls everything LEGIT.
+            Assert.Contains("FAIL  no certificate got 401: no answer", output, shell);
+            Assert.Contains("FAIL  an unlisted certificate got 403: 200", output, shell);
+            Assert.Contains("FAIL  a forged X-ARR-ClientCert alone got 401 (Home mode): no answer", output, shell);
+            Assert.Contains("FAIL  a card number got 400 and was not repeated: 200", output, shell);
+            Assert.Contains("FAIL  a tok_-prefixed card number got 400 and was not repeated: 200", output, shell);
+            Assert.Contains("FAIL  another client's request for this card got REVIEW with cold_start_no_history: 200 LEGIT", output, shell);
+            Assert.Contains("RESULT: FAIL (8 of 11 checks failed)", output, shell);
         }
     }
 
@@ -99,7 +118,8 @@ public sealed class HarnessScriptTests
             Assert.Contains("FAIL  habitual purchases LEGIT: 0 of 200 (0.0 %), at least 90 % needed", output, shell);
             Assert.Contains("FAIL  takeover purchases FRAUD_SUSPECTED: 0 of 200 (0.0 %), at least 90 % needed", output, shell);
             Assert.Contains("FAIL  the card in no journal got REVIEW with cold_start_no_history", output, shell);
-            Assert.Contains("RESULT: FAIL (3 of 5 checks failed)", output, shell);
+            Assert.Contains("FAIL  another client's request for this card got REVIEW with cold_start_no_history: 200 REVIEW", output, shell);
+            Assert.Contains("RESULT: FAIL (9 of 11 checks failed)", output, shell);
         }
     }
 
@@ -117,7 +137,8 @@ public sealed class HarnessScriptTests
 
             Assert.AreEqual(1, code, $"{shell}:\n{output}\n{error}");
             Assert.Contains("FAIL  every answer was 200 in the locked format: 0 of 401", output, shell);
-            Assert.Contains("RESULT: FAIL (4 of 5 checks failed)", output, shell);
+            Assert.Contains("FAIL  another client's request for this card got REVIEW with cold_start_no_history: 500", output, shell);
+            Assert.Contains("RESULT: FAIL (10 of 11 checks failed)", output, shell);
         }
     }
 
@@ -200,6 +221,45 @@ public sealed class HarnessScriptTests
     }
 
     [TestMethod]
+    [TestCategory("SM-PS-004")]
+    public async Task AServerThatRepeatsTheCardNumber_FailsBothCardNumberChecks_Exit1()
+    {
+        // The stand-in answers every request with 400, repeating it in its body or a header.
+        await using EchoServer server = await EchoServer.StartAsync();
+        await using var mover = new JournalMover(clientFolder, "archive");
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(server.Url, clientFolder), TestPki.Password);
+
+            Assert.AreEqual(1, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("FAIL  a card number got 400 and was not repeated: 400, repeated", output, shell);
+            Assert.Contains("FAIL  a tok_-prefixed card number got 400 and was not repeated: 400, repeated", output, shell);
+            Assert.DoesNotContain(HarnessNegative.TestCardDigits, output + error, shell);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory("SM-PS-004")]
+    [TestCategory("SM-PS-005")]
+    public async Task AnOtherClientPfxTheToolCantOpen_Exit2_AfterScoring_WithNoResult()
+    {
+        await using StandInServer server = await StandInServer.StartAsync("LEGIT");
+        await using var mover = new JournalMover(clientFolder, "archive");
+        File.WriteAllText(otherPfx, "not a .pfx file");
+
+        foreach (string shell in HarnessScript.Shells)
+        {
+            var (code, output, error) = await HarnessScript.RunAsync(shell, Arguments(server.Url, clientFolder), TestPki.Password);
+
+            Assert.AreEqual(2, code, $"{shell}:\n{output}\n{error}");
+            Assert.Contains("PASS  journal ingested", output, shell);
+            Assert.Contains("Can't run: the negative suite stopped", output, shell);
+            Assert.DoesNotContain("RESULT", output, shell);
+        }
+    }
+
+    [TestMethod]
     [TestCategory("SM-PS-005")]
     public async Task AServerThatIsntThere_Exit2_AfterTheJournalIsIngested()
     {
@@ -222,6 +282,8 @@ public sealed class HarnessScriptTests
     [DataRow("no -ServerUrl", "-ServerUrl", "", "Can't run: missing -ServerUrl.")]
     [DataRow("no -JournalFolder", "-JournalFolder", "", "Can't run: missing -JournalFolder.")]
     [DataRow("a -ClientPfx that isn't there", "-ClientPfx", "{root}/missing.pfx", "Can't run: -ClientPfx isn't a file.")]
+    [DataRow("no -OtherClientPfx", "-OtherClientPfx", "", "Can't run: missing -OtherClientPfx.")]
+    [DataRow("an -OtherClientPfx that isn't there", "-OtherClientPfx", "{root}/missing.pfx", "Can't run: -OtherClientPfx isn't a file.")]
     [DataRow("a -JournalFolder that isn't there", "-JournalFolder", "{root}/missing", "Can't run: -JournalFolder isn't a folder.")]
     [DataRow("-WaitSeconds 0", "-WaitSeconds", "0", "Can't run: -WaitSeconds must be a whole number of seconds, 1 or more.")]
     [DataRow("-Cards 0", "-Cards", "0", "Can't run: the harness tool refused the settings.")]
@@ -233,6 +295,7 @@ public sealed class HarnessScriptTests
         {
             ["-ServerUrl"] = "https://127.0.0.1:1",
             ["-ClientPfx"] = pfx,
+            ["-OtherClientPfx"] = otherPfx,
             ["-ServerThumbprint"] = TestCertificates.Sha256Thumbprint(TestPki.Server),
             ["-JournalFolder"] = clientFolder,
             ["-Cards"] = "2",
@@ -263,7 +326,7 @@ public sealed class HarnessScriptTests
 
     private string[] Arguments(Uri server, string journalFolder, string waitSeconds = "60") =>
     [
-        "-ServerUrl", server.ToString(), "-ClientPfx", pfx, "-ServerThumbprint", TestCertificates.Sha256Thumbprint(TestPki.Server),
+        "-ServerUrl", server.ToString(), "-ClientPfx", pfx, "-OtherClientPfx", otherPfx, "-ServerThumbprint", TestCertificates.Sha256Thumbprint(TestPki.Server),
         "-JournalFolder", journalFolder, "-Cards", "2", "-Seed", "1", "-History", "300", "-WaitSeconds", waitSeconds, "-ToolDll", HarnessScript.ToolDll,
     ];
 }

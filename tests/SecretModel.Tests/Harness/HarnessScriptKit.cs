@@ -4,17 +4,20 @@
 // with (Windows PowerShell 5.1 and PowerShell 7 on Windows, PowerShell 7 elsewhere, so nothing is
 // skipped), a runner that starts the script as its own process with every wait bounded, a stand-in
 // server that calls every purchase LEGIT, and a stand-in for the server's ingestion that moves
-// journal files to archive/ or quarantine/. All synthetic.
+// journal files to archive/ or quarantine/; and, added 2026-11-30, a stand-in that repeats each request
+// back (SM-PS-004). All synthetic.
 
 using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
 using Microsoft.Extensions.Logging;
+using SecretModel.Harness;
 using SecretModel.Tests.Hosting;
 
 namespace SecretModel.Tests.Harness;
@@ -134,6 +137,59 @@ internal sealed class StandInServer : IAsyncDisposable
         });
         await app.StartAsync();
         return new StandInServer(app);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await app.StopAsync();
+        await app.DisposeAsync();
+    }
+}
+
+/// <summary>
+/// A stand-in that accepts any certificate, or none, and answers every scoring request with 400,
+/// repeating the request: in the body, or, when the card token starts with tok_, in a header.
+/// Added 2026-11-30 (Task 11, SM-PS-004).
+/// </summary>
+internal sealed class EchoServer : IAsyncDisposable
+{
+    private readonly WebApplication app;
+
+    private EchoServer(WebApplication app)
+    {
+        this.app = app;
+        Url = new Uri(app.Urls.First());
+    }
+
+    public Uri Url { get; }
+
+    public static async Task<EchoServer> StartAsync()
+    {
+        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
+        builder.Logging.ClearProviders();
+        X509Certificate2 certificate = X509CertificateLoader.LoadPkcs12(TestPki.Server.Export(X509ContentType.Pkcs12, TestPki.Password), TestPki.Password);
+        builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, 0, l => l.UseHttps(new HttpsConnectionAdapterOptions
+        {
+            ServerCertificate = certificate,
+            ClientCertificateMode = Microsoft.AspNetCore.Server.Kestrel.Https.ClientCertificateMode.AllowCertificate,
+            ClientCertificateValidation = (_, _, _) => true,
+        })));
+        WebApplication app = builder.Build();
+        app.MapPost("/v1/score", async (HttpContext context) =>
+        {
+            using var reader = new StreamReader(context.Request.Body, Encoding.UTF8);
+            string body = await reader.ReadToEndAsync();
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            if (body.Contains("\"tok_" + HarnessNegative.TestCardDigits + "\"", StringComparison.Ordinal))
+            {
+                context.Response.Headers["X-Request"] = body;
+                return;
+            }
+
+            await context.Response.WriteAsync(body);
+        });
+        await app.StartAsync();
+        return new EchoServer(app);
     }
 
     public async ValueTask DisposeAsync()

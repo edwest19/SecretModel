@@ -9,6 +9,11 @@
 //   score --url <https://host:port> --client-pfx <file> --server-thumbprint <SHA-256 hex> [--cards 20] [--seed 1] [--history 300]
 //     sends the purchases to score and prints the counts (docs/formats/harness-counts-v1.md). The
 //     .pfx password comes from SECRETMODEL_CERT_PASSWORD.
+//
+//   negative --url <https://host:port> --client-pfx <file> --other-client-pfx <file> --server-thumbprint <SHA-256 hex> [--cards 20] [--seed 1] [--history 300]
+//     sends the six requests of the negative suite and prints what came back
+//     (docs/formats/harness-negative-v1.md). Added 2026-11-30 (Task 11). Both .pfx files use the
+//     password in SECRETMODEL_CERT_PASSWORD.
 
 using SecretModel.Harness;
 
