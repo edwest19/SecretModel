@@ -47,6 +47,18 @@
     "total_cases": 1064,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "9f3bee992b105316312bca972003ea43691b043d",
+   "date": "2026-11-30",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1070,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -247,21 +259,6 @@
     "ServerTests.ClientId_NeverComesFromAHeaderOrTheQuery"
    ],
    "seconds": 48
-  },
-  {
-   "id": "AUTH-005-a",
-   "requirement": "SM-AUTH-005",
-   "commit": "73084b64ccc45a2727a6c5fab8b5cb4cf419460e",
-   "build_exit": 0,
-   "total_cases": 1059,
-   "failed_cases": 15,
-   "failed_tests": [
-    "ServerScoreTests.Scoring_NeedsACertificate",
-    "ServerTests.AbsentOrUnrecognizedMode_StartsInHomeMode_WhichNeverReadsTheHeader",
-    "ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate",
-    "ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest"
-   ],
-   "seconds": 46
   },
   {
    "id": "AUTH-006-a",
@@ -1731,6 +1728,51 @@
     "VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash"
    ],
    "seconds": 49
+  },
+  {
+   "id": "AUTH-005-a",
+   "requirement": "SM-AUTH-005",
+   "commit": "9f3bee992b105316312bca972003ea43691b043d",
+   "build_exit": 0,
+   "total_cases": 1070,
+   "failed_cases": 16,
+   "failed_tests": [
+    "ServerProcessTests.WithoutACertificate_TheServerProcessAnswers401_AndHealthAnswers200WithNothingElse",
+    "ServerScoreTests.Scoring_NeedsACertificate",
+    "ServerTests.AbsentOrUnrecognizedMode_StartsInHomeMode_WhichNeverReadsTheHeader",
+    "ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate",
+    "ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest"
+   ],
+   "seconds": 50
+  },
+  {
+   "id": "STOR-005-b",
+   "requirement": "SM-STOR-005",
+   "commit": "9f3bee992b105316312bca972003ea43691b043d",
+   "build_exit": 0,
+   "total_cases": 1070,
+   "failed_cases": 8,
+   "failed_tests": [
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerProcessTests.ARestartOfTheServerProcess_ChangesNoAnswer_ByteForByte",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly"
+   ],
+   "seconds": 52
+  },
+  {
+   "id": "OPS-002-b",
+   "requirement": "SM-OPS-002",
+   "commit": "9f3bee992b105316312bca972003ea43691b043d",
+   "build_exit": 0,
+   "total_cases": 1070,
+   "failed_cases": 4,
+   "failed_tests": [
+    "ServerProcessTests.TheWrongPassword_StopsTheServer_WithExitCode1_AndNeverShowsAPassword",
+    "ServerSettingsTests.Load_RefusesTheWrongPassword_WithoutShowingIt"
+   ],
+   "seconds": 52
   }
  ]
 }

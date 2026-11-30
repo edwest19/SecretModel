@@ -1021,6 +1021,8 @@ Design approved by Edwin on 2026-11-30.
 **v0.27 (2026-11-30)**
 - §3.1: `ServerProcessTests` run the built server as its own process, as Edwin runs it. Design
   approved by Edwin (Task 11, D6a).
+- The fresh break run: STOR-005-b and OPS-002-b added, and AUTH-005-a run again, at `9f3bee9`;
+  97 breaks recorded in all.
 
 **v0.26 (2026-11-30)**
 - §4: the tokenizer moved from `SecretModel.Core` to the new client-only library
