@@ -1049,6 +1049,8 @@ Design approved by Edwin on 2026-11-30.
 - §11.1: the harness's negative suite (SM-PS-004): the tool's `negative` command, the new locked
   format `docs/formats/harness-negative-v1.md`, six more checks (11 in all), and the required
   `-OtherClientPfx`. Design approved by Edwin (Task 11, D6b). SM-PS-004 is met by the harness itself.
+- The fresh break run: ten SM-PS-004 breaks and two more for SM-PS-005, at `e095cde`; 109 breaks
+  recorded in all.
 
 **v0.27 (2026-11-30)**
 - §3.1: `ServerProcessTests` run the built server as its own process, as Edwin runs it. Design

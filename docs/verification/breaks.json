@@ -1037,6 +1037,126 @@
   ]
  },
  {
+  "id": "PS-004-a",
+  "requirement": "SM-PS-004",
+  "what": "the forged-header request also presents the client's certificate in the handshake",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessNegative.cs",
+    "old": "result.ForgedHeader = (await SendAsync(server, serverThumbprint, null, body, forged, cancellationToken)).Status;",
+    "new": "result.ForgedHeader = (await SendAsync(server, serverThumbprint, client, body, forged, cancellationToken)).Status;"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-b",
+  "requirement": "SM-PS-004",
+  "what": "a card number repeated in a header isn't noticed",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessNegative.cs",
+    "old": " || Headers.Contains(value, StringComparison.Ordinal);",
+    "new": ";"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-c",
+  "requirement": "SM-PS-004",
+  "what": "the other client's request goes with the client's own certificate",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessNegative.cs",
+    "old": "Answer other = await SendAsync(server, serverThumbprint, otherClient, body, null, cancellationToken);",
+    "new": "Answer other = await SendAsync(server, serverThumbprint, client, body, null, cancellationToken);"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-d",
+  "requirement": "SM-PS-004",
+  "what": "the locked format's first property is named \"code\", not \"status\"",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessNegative.cs",
+    "old": "text.Append(\"{\\\"no_certificate\\\":{\\\"status\\\":\")",
+    "new": "text.Append(\"{\\\"no_certificate\\\":{\\\"code\\\":\")"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-e",
+  "requirement": "SM-PS-004",
+  "what": "the script expects 403 for a forged X-ARR-ClientCert alone",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "@{ Ok = ($n.forged_header.status -eq 401);",
+    "new": "@{ Ok = ($n.forged_header.status -eq 403);"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-f",
+  "requirement": "SM-PS-004",
+  "what": "the script doesn't check whether the card number was repeated",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "@{ Ok = ($n.card_number.status -eq 400 -and -not $n.card_number.echoed);",
+    "new": "@{ Ok = ($n.card_number.status -eq 400);"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-g",
+  "requirement": "SM-PS-004",
+  "what": "the tool's first request (/health) goes without the client's certificate",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessNegative.cs",
+    "old": "using (HttpClient probe = Client(server, serverThumbprint, client))",
+    "new": "using (HttpClient probe = Client(server, serverThumbprint, null))"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-h",
+  "requirement": "SM-PS-004",
+  "what": "a request that got no HTTP answer is reported as status 0",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessNegative.cs",
+    "old": "return new Answer(null, [], \"\");",
+    "new": "return new Answer(0, [], \"\");"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-i",
+  "requirement": "SM-PS-004",
+  "what": "an unopenable other client's .pfx is reported as the client's",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "other = Open(otherPfx!, password, \"other client's\", error);",
+    "new": "other = Open(otherPfx!, password, \"client's\", error);"
+   }
+  ]
+ },
+ {
+  "id": "PS-004-j",
+  "requirement": "SM-PS-004",
+  "what": "a server that can't be reached ends the negative command with exit code 0",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "error.WriteLine(\"Couldn't reach the server, or its certificate isn't the pinned one. Nothing was checked.\");\n            return 2;",
+    "new": "error.WriteLine(\"Couldn't reach the server, or its certificate isn't the pinned one. Nothing was checked.\");\n            return 0;"
+   }
+  ]
+ },
+ {
   "id": "PS-005-a",
   "requirement": "SM-PS-005",
   "what": "the script always exits 0",
@@ -1045,6 +1165,30 @@
     "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
     "old": "exit $code",
     "new": "exit 0"
+   }
+  ]
+ },
+ {
+  "id": "PS-005-b",
+  "requirement": "SM-PS-005",
+  "what": "a negative suite that couldn't run ends the script with exit code 1, not 2",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "Write-Output \"Can't run: the negative suite stopped (the harness tool says why, above).\"\n            $code = 2",
+    "new": "Write-Output \"Can't run: the negative suite stopped (the harness tool says why, above).\"\n            $code = 1"
+   }
+  ]
+ },
+ {
+  "id": "PS-005-c",
+  "requirement": "SM-PS-005",
+  "what": "the script doesn't require -OtherClientPfx",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "if (-not $OtherClientPfx) { $missing += '-OtherClientPfx' }\n",
+    "new": ""
    }
   ]
  },
