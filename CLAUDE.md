@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; updated 2026-12-01 (Task 12). AI-generated. -->
 
 # CLAUDE.md: SecretModel repository rules
 
@@ -46,7 +46,7 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
 - `tools/SecretModel.AzureCheck`: checks the Azure-mode stores and journal source against a real storage account, run by
   Edwin on his PC (`docs/azure/storage-setup.md`).
 - `tools/SecretModel.ScoringStudy`: the measurement behind README §7.1; its output lives in `docs/studies/`.
-- `docs/verification`: the coverage matrix and the record of deliberate breaks (README §12.1), checked by `CoverageMatrixTests`.
+- `docs/verification`: the coverage matrix, the independent review of the tests and the record of deliberate breaks (README §12.1), checked by `CoverageMatrixTests`.
 - `tools/breaks`: `run_breaks.py`, which runs the deliberate breaks in a copy of the repository (`docs/verification/README.md`).
 - `reference/python`: the Meta AI prototype. **Read-only.** Never edit it; its attribution stays.
   `PROVENANCE.md` there lists every file's hash.
@@ -70,6 +70,8 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
   so. Mark a requirement `Met` only after its tests have been seen failing.
 - Add each new requirement's breaks to `docs/verification/breaks.json` and record them in
   `break-run.json` with `tools/breaks/run_breaks.py`, in the same pull request.
+- A test added goes into `docs/verification/review.md` as `not reviewed`, which puts SM-VER-002 back
+  to `Not met` until the next independent review.
 - Never weaken, skip or delete a test to make it pass. Never change a known-answer test's expected
   values. Golden vectors come from `reference/python`, from published sources, or from an
   independent exhaustive computation in exact arithmetic (`tools/golden`), and are cited in the

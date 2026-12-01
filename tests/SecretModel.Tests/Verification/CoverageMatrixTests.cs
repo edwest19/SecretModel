@@ -9,6 +9,11 @@
 // have built and failed a test that still exists, and every met requirement must have a recorded break
 // that failed one of its own tests (SM-VER-003; docs/verification/break-run.json, README §12.1). The
 // tests are found by reflection, as MSTest finds them, not by reading the test sources.
+//
+// Added 2026-12-01 by Claude Opus 5.5, from the design approved by Edwin West the same day (Task 12):
+// the independent review, docs/verification/review.md (SM-VER-002). It must list every test method,
+// each requirement's kind must be the kinds the review gave its tests, and SM-VER-002 may be marked
+// met only while every test is reviewed and none checks only text in the source.
 
 using System.Reflection;
 using System.Text.Json;
@@ -24,7 +29,11 @@ public sealed class CoverageMatrixTests
     private const string NotMet = "Not met";
 
     private static readonly string[] Statuses = [Met, MetHomeMode, NotMet];
-    private static readonly string[] Kinds = ["behavior", "known answer", "source rule", "CI record", "review"];
+    private static readonly string[] Kinds = ["behavior", "known answer", "inspection", "source rule", "CI record", "review"];
+
+    // The kinds a test can have in the review, in the order a cell lists them (docs/verification/README.md).
+    private static readonly string[] TestKinds = ["behavior", "known answer", "inspection", "source rule"];
+    private const string NotReviewed = "not reviewed";
 
     private static readonly Lazy<Sources> Loaded = new(Sources.Load);
 
@@ -263,6 +272,130 @@ public sealed class CoverageMatrixTests
         Assert.IsEmpty(gone, "The record names tests that don't exist: " + string.Join(", ", gone));
     }
 
+    [TestMethod]
+    [TestCategory("SM-VER-002")]
+    public void TheReview_ListsEveryTestMethod_OnceInOrdinalOrder()
+    {
+        Sources s = Loaded.Value;
+        string[] expected = s.Tests.Select(t => t.Name).Order(StringComparer.Ordinal).ToArray();
+        string[] listed = s.Review.Select(e => e.Test).ToArray();
+
+        CollectionAssert.AreEqual(expected, listed,
+            $"Not in the review [{string.Join(", ", expected.Except(listed, StringComparer.Ordinal))}], " +
+            $"not test methods [{string.Join(", ", listed.Except(expected, StringComparer.Ordinal))}] (once each, ordinal order).");
+    }
+
+    [TestMethod]
+    [TestCategory("SM-VER-002")]
+    public void EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks()
+    {
+        Sources s = Loaded.Value;
+        var problems = new List<string>();
+        foreach (ReviewEntry entry in s.Review)
+        {
+            if (entry.KindCell == NotReviewed)
+            {
+                if (entry.SourceTextOnly.Length != 0 || entry.WhatItChecks.Length != 0)
+                {
+                    problems.Add($"{entry.Test}: not reviewed, so its other cells must be empty");
+                }
+
+                continue;
+            }
+
+            string[] ordered = TestKinds.Where(k => entry.Kinds.Contains(k, StringComparer.Ordinal)).ToArray();
+            if (entry.Kinds.Length == 0 || !entry.Kinds.SequenceEqual(ordered, StringComparer.Ordinal))
+            {
+                problems.Add($"{entry.Test}: kind \"{entry.KindCell}\" must be one or more of {string.Join(", ", TestKinds)}, in that order, or \"{NotReviewed}\"");
+            }
+
+            if (entry.SourceTextOnly is not ("yes" or "no"))
+            {
+                problems.Add($"{entry.Test}: source text only \"{entry.SourceTextOnly}\" must be yes or no");
+            }
+
+            if (entry.WhatItChecks.Length == 0)
+            {
+                problems.Add($"{entry.Test}: a reviewed test must say what it checks");
+            }
+
+            bool privacyTest = s.Tests.Any(t => t.Name == entry.Test && t.Categories.Contains("SM-PRIV-006", StringComparer.Ordinal));
+            if (entry.Kinds.Contains("source rule", StringComparer.Ordinal) && !privacyTest)
+            {
+                problems.Add($"{entry.Test}: only SM-PRIV-006's tests are about the source itself (SM-VER-002)");
+            }
+        }
+
+        Assert.IsEmpty(problems, string.Join(Environment.NewLine, problems));
+    }
+
+    [TestMethod]
+    [TestCategory("SM-VER-002")]
+    public void TheReviewsSummary_CountsItsEntries()
+    {
+        Sources s = Loaded.Value;
+        int notReviewed = s.Review.Count(e => e.KindCell == NotReviewed);
+        string expected = $"**Reviewed: {s.Review.Count - notReviewed} of {s.Review.Count}.** " +
+            $"Source text only: {s.Review.Count(e => e.SourceTextOnly == "yes")}. Not reviewed: {notReviewed}.";
+        string[] summaries = s.ReviewLines.Where(l => l.StartsWith("**Reviewed: ", StringComparison.Ordinal)).ToArray();
+
+        Assert.HasCount(1, summaries, "The review needs exactly one summary line.");
+        Assert.AreEqual(expected, summaries[0]);
+    }
+
+    [TestMethod]
+    [TestCategory("SM-VER-002")]
+    public void EachRequirementsKind_IsTheKindsTheReviewGaveItsTests()
+    {
+        Sources s = Loaded.Value;
+        Dictionary<string, ReviewEntry> byTest = s.Review.GroupBy(e => e.Test, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var problems = new List<string>();
+        foreach (Row row in s.Rows)
+        {
+            if (row.Kinds.Contains("review", StringComparer.Ordinal) && row.Id != "SM-VER-002")
+            {
+                problems.Add($"{row.Id}: only SM-VER-002 rests on the review");
+            }
+
+            // A row whose tests aren't all reviewed yet can't be compared; SM-VER-002 is then not met.
+            ReviewEntry?[] entries = row.Tests.Select(t => byTest.GetValueOrDefault(t)).ToArray();
+            if (entries.Any(e => e is null || e.KindCell == NotReviewed))
+            {
+                continue;
+            }
+
+            string[] fromReview = TestKinds.Where(k => entries.Any(e => e!.Kinds.Contains(k, StringComparer.Ordinal))).ToArray();
+            string[] inMatrix = row.Kinds.Where(k => k is not ("CI record" or "review")).ToArray();
+            if (!fromReview.SequenceEqual(inMatrix, StringComparer.Ordinal))
+            {
+                problems.Add($"{row.Id}: the matrix says [{string.Join(", ", inMatrix)}], the review gives its tests [{string.Join(", ", fromReview)}]");
+            }
+        }
+
+        Assert.IsEmpty(problems, string.Join(Environment.NewLine, problems));
+    }
+
+    [TestMethod]
+    [TestCategory("SM-VER-002")]
+    public void SmVer002_IsMetOnlyWhenEveryTestIsReviewed_AndNoneChecksOnlySourceText()
+    {
+        Sources s = Loaded.Value;
+        Row row = s.Rows.Single(r => r.Id == "SM-VER-002");
+        var problems = new List<string>();
+        if (row.Status != NotMet)
+        {
+            problems.AddRange(s.Review.Where(e => e.KindCell == NotReviewed).Select(e => $"{e.Test} is not reviewed"));
+            problems.AddRange(s.Review.Where(e => e.SourceTextOnly == "yes").Select(e => $"{e.Test} checks only text in the source"));
+            if (!row.Kinds.Contains("review", StringComparer.Ordinal))
+            {
+                problems.Add("its kind doesn't include review");
+            }
+        }
+
+        Assert.IsEmpty(problems, "SM-VER-002 is marked met, but: " + string.Join("; ", problems));
+    }
+
     private sealed record TestInfo(string Name, string[] Categories);
 
     private sealed record Row(string Id, string Status, string[] Kinds, string[] Tests, int[]? AddedIn, string[] FreshBreaks, string Note);
@@ -276,6 +409,9 @@ public sealed class CoverageMatrixTests
     private sealed record BreakRecord(List<RunInfo> Runs, List<BreakResult> Breaks);
 
     private sealed record UntaggedRow(string Test, string Section);
+
+    /// <summary>One row of docs/verification/review.md: a test method and what the review found.</summary>
+    private sealed record ReviewEntry(string Test, string KindCell, string[] Kinds, string SourceTextOnly, string WhatItChecks);
 
     private sealed class Sources
     {
@@ -294,6 +430,10 @@ public sealed class CoverageMatrixTests
         public required List<BreakDefinition> BreakList { get; init; }
 
         public required BreakRecord Record { get; init; }
+
+        public required string[] ReviewLines { get; init; }
+
+        public required List<ReviewEntry> Review { get; init; }
 
         /// <summary>"§3.2" or "§5": a heading such as "### 3.2 Scoring endpoint" or "## 5. Quantization".</summary>
         public bool HasSection(string section)
@@ -326,6 +466,13 @@ public sealed class CoverageMatrixTests
                 SplitList(c["Fresh break"], ","),
                 c["Note"])).ToList();
             var untagged = Table(matrix, "Test").Select(c => new UntaggedRow(Unquote(c["Test"]), c["README section"])).ToList();
+            string[] review = File.ReadAllLines(Path.Combine(root, "docs", "verification", "review.md"));
+            var entries = Table(review, "Test", "review").Select(c => new ReviewEntry(
+                Unquote(c["Test"]),
+                c["Kind"],
+                c["Kind"] == NotReviewed ? [] : SplitList(c["Kind"], ","),
+                c["Source text only"],
+                c["What it checks"])).ToList();
 
             return new Sources
             {
@@ -337,6 +484,8 @@ public sealed class CoverageMatrixTests
                 Tests = TestMethods(),
                 BreakList = ReadBreakList(Path.Combine(root, "docs", "verification", "breaks.json")),
                 Record = ReadRecord(Path.Combine(root, "docs", "verification", "break-run.json")),
+                ReviewLines = review,
+                Review = entries,
             };
         }
 
@@ -368,12 +517,12 @@ public sealed class CoverageMatrixTests
         }
 
         /// <summary>The rows of the table whose header's first cell is <paramref name="firstColumn"/>, as column name to cell.</summary>
-        private static List<Dictionary<string, string>> Table(string[] lines, string firstColumn)
+        private static List<Dictionary<string, string>> Table(string[] lines, string firstColumn, string file = "matrix")
         {
             int header = Array.FindIndex(lines, l => l.StartsWith($"| {firstColumn} |", StringComparison.Ordinal));
             if (header < 0)
             {
-                throw new InvalidDataException($"The matrix has no table starting with the column \"{firstColumn}\".");
+                throw new InvalidDataException($"The {file} has no table starting with the column \"{firstColumn}\".");
             }
 
             string[] names = Cells(lines[header]);
@@ -383,7 +532,7 @@ public sealed class CoverageMatrixTests
                 string[] cells = Cells(lines[i]);
                 if (cells.Length != names.Length)
                 {
-                    throw new InvalidDataException($"Line {i + 1} of the matrix has {cells.Length} cells, not {names.Length}.");
+                    throw new InvalidDataException($"Line {i + 1} of the {file} has {cells.Length} cells, not {names.Length}.");
                 }
 
                 rows.Add(names.Zip(cells).ToDictionary(p => p.First, p => p.Second, StringComparer.Ordinal));
