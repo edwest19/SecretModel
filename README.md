@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.28 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.29 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
 
 # SecretModel
 
@@ -927,6 +927,34 @@ record of one run, not an automated test.
   journal stays in `archive/` and the 20 harness cards in the models folder, outside the repository.
 - **Not checked:** how long the scoring itself took on the PC, because the summary doesn't show it.
 
+**Second run on Edwin's PC** (2026-11-30), with the negative suite. Edwin ran the harness from
+`main` at `9be7f30`, on the same PC and in the same two windows, following steps Claude gave one
+at a time. This is a record of one run, not an automated test.
+
+- **Tools on the PC:** Windows PowerShell 5.1.19041.7844 and .NET SDK 10.0.404.
+- **Window 1:** the Home-mode server with the settings of 2026-11-29, plus `client-b`'s thumbprint,
+  which Edwin added to `AllowedClientThumbprints` because `-OtherClientPfx` must be allowlisted.
+- **Window 2:** the harness with its defaults, `client-a` as `-ClientPfx` and `client-b` as
+  `-OtherClientPfx`, pinning the same server thumbprint.
+- **What it showed:**
+  - The journal was archived after 171 s. The server logged 6,000 records, 0 new, 0 lines
+    quarantined and 0 cards trained: it had ingested the same journal on 2026-11-29, so it scored
+    with the 20 models it trained then.
+  - Every answer was `200` in the locked format, 4,001 of 4,001.
+  - 1,939 of 2,000 habitual purchases got `LEGIT` (97.0 %), and 1,993 of 2,000 takeover purchases
+    got `FRAUD_SUSPECTED` (99.7 %), the same counts as on 2026-11-29.
+  - The card in no journal got `REVIEW` with `cold_start_no_history`.
+  - The negative suite: no certificate got `401`; the unlisted certificate got `403`; the forged
+    `X-ARR-ClientCert` alone got `401`; the card number and the `tok_`-prefixed card number each got
+    `400` and weren't repeated; `client-b`'s request for `client-a`'s card got `200` with `REVIEW`
+    and `cold_start_no_history`.
+  - `RESULT: PASS (11 of 11 checks)`, exit code 0.
+  - The server logged one warning, for the certificate on no allowlist that the tool makes for the
+    run. It named only the first 12 hex digits of its thumbprint.
+- **Afterwards** `git status --short` showed nothing, so the run left no file in the repository.
+- **Not checked:** a run on the PC from an empty models folder with this version, since this run
+  trained no card; how long the scoring took; stopping the server with Ctrl+C.
+
 **The journal** (SM-PS-001):
 
 ```
@@ -1006,7 +1034,9 @@ Design approved by Edwin on 2026-11-30.
   source is a judgment. The independent review (Task 12) reads the tests and records its finding in
   the matrix. Until then SM-VER-002 is not met.
 - **SM-VER-004** is shown by a pull request made to fail on purpose, with one test that always
-  fails, and closed without merging. The matrix cites its CI run.
+  fails, and closed without merging. The matrix cites its CI run. It was shown by #30 on
+  2026-11-30: CI run 46528419112 failed in its Test step on windows-latest and ubuntu-latest, with
+  1 of 1,087 tests failing, the one that always fails.
 
 ---
 
@@ -1044,6 +1074,10 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.29 (2026-11-30)**
+- §11.1: the record of the second run on Edwin's PC, with the negative suite: 11 of 11 checks passed.
+- §12.1 and the coverage matrix: SM-VER-004 is met, shown by #30 (CI run 46528419112). Met: 86 of 91.
 
 **v0.28 (2026-11-30)**
 - §11.1: the harness's negative suite (SM-PS-004): the tool's `negative` command, the new locked

@@ -9,7 +9,8 @@ suite until this file says so.
 
 - **Status:**
   - `Met`: the requirement's tests have been seen passing, and seen failing with the behavior
-    deliberately broken (SM-VER-003, SM-VER-005).
+    deliberately broken (SM-VER-003, SM-VER-005). A `CI record` has no tests: the CI run its note
+    cites failed on purpose (README §12.1).
   - `Met (Home mode)`: SM-PS-006 only. It is met for Home mode only, so it isn't counted as met.
   - `Not met`: anything else. The note says why.
 - **Kind:**
@@ -27,12 +28,13 @@ suite until this file says so.
   `Class.Method`. A method with data rows is one entry.
 - **Added in:** the pull requests that added those tests, or added the ID to them, taken from
   `main`'s history. Each of those pull requests records in its description that every test it added
-  was seen failing with the behavior deliberately broken.
+  was seen failing with the behavior deliberately broken. For a `CI record`, the pull request made
+  to fail on purpose, which was closed without merging, so it isn't in `main`'s history.
 - **Fresh break:** the deliberate breaks for this requirement in `breaks.json`, run again at one
   commit with `tools/breaks/run_breaks.py`. What each one made fail is in `break-run.json`
   (`docs/verification/README.md`). A met requirement needs one that failed one of its own tests.
 
-**Met: 85 of 91.** Met for Home mode only: 1. Not met: 5.
+**Met: 86 of 91.** Met for Home mode only: 1. Not met: 4.
 
 ## Requirements
 
@@ -127,7 +129,7 @@ suite until this file says so.
 | SM-VER-001 | Met | behavior | `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId`<br>`CoverageMatrixTests.EveryRequirementInTheReadme_HasOneRow_InTheReadmesOrder`<br>`CoverageMatrixTests.EveryTestCategory_IsARequirementInTheReadme`<br>`CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` | #24 | VER-001-a |  |
 | SM-VER-002 | Not met |  |  |  |  | Checked by the independent review (Task 12), §12.1. |
 | SM-VER-003 | Met | behavior | `CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests`<br>`CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest`<br>`CoverageMatrixTests.EveryTestNamedInTheRecord_StillExists` | #25 | VER-003-a, VER-003-b, VER-003-c, VER-003-d, VER-003-e, VER-003-f, VER-003-g |  |
-| SM-VER-004 | Not met |  |  |  |  | Shown by a pull request made to fail on purpose (Task 11), §12.1. |
+| SM-VER-004 | Met | CI record |  | #30 |  | Shown by #30 on 2026-11-30, closed without merging: CI run 46528419112 failed in its Test step on windows-latest and ubuntu-latest, 1 of 1,087 tests failed, §12.1. |
 | SM-VER-005 | Met | behavior | `CoverageMatrixTests.AMetRequirement_HasTestsAKind_AndThePullRequestsThatAddedThem`<br>`CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues`<br>`CoverageMatrixTests.TheSummary_CountsTheRows` | #24 | VER-005-a |  |
 
 ## Tests with no requirement ID
