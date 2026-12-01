@@ -71,6 +71,18 @@
     "total_cases": 1086,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "cbaad46a4c3f4d508ac86b8cc34705bc7e69b2c4",
+   "date": "2026-12-01",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1091,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -1946,6 +1958,71 @@
     "HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing"
    ],
    "seconds": 59
+  },
+  {
+   "id": "VER-002-a",
+   "requirement": "SM-VER-002",
+   "commit": "cbaad46a4c3f4d508ac86b8cc34705bc7e69b2c4",
+   "build_exit": 0,
+   "total_cases": 1091,
+   "failed_cases": 2,
+   "failed_tests": [
+    "CoverageMatrixTests.TheReview_ListsEveryTestMethod_OnceInOrdinalOrder",
+    "CoverageMatrixTests.TheReviewsSummary_CountsItsEntries"
+   ],
+   "seconds": 83
+  },
+  {
+   "id": "VER-002-b",
+   "requirement": "SM-VER-002",
+   "commit": "cbaad46a4c3f4d508ac86b8cc34705bc7e69b2c4",
+   "build_exit": 0,
+   "total_cases": 1091,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks"
+   ],
+   "seconds": 79
+  },
+  {
+   "id": "VER-002-c",
+   "requirement": "SM-VER-002",
+   "commit": "cbaad46a4c3f4d508ac86b8cc34705bc7e69b2c4",
+   "build_exit": 0,
+   "total_cases": 1091,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.TheReviewsSummary_CountsItsEntries"
+   ],
+   "seconds": 82
+  },
+  {
+   "id": "VER-002-d",
+   "requirement": "SM-VER-002",
+   "commit": "cbaad46a4c3f4d508ac86b8cc34705bc7e69b2c4",
+   "build_exit": 0,
+   "total_cases": 1091,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRequirementsKind_IsTheKindsTheReviewGaveItsTests"
+   ],
+   "seconds": 79
+  },
+  {
+   "id": "VER-002-e",
+   "requirement": "SM-VER-002",
+   "commit": "cbaad46a4c3f4d508ac86b8cc34705bc7e69b2c4",
+   "build_exit": 0,
+   "total_cases": 1091,
+   "failed_cases": 5,
+   "failed_tests": [
+    "CoverageMatrixTests.AMetRequirement_HasTestsAKind_AndThePullRequestsThatAddedThem",
+    "CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests",
+    "CoverageMatrixTests.SmVer002_IsMetOnlyWhenEveryTestIsReviewed_AndNoneChecksOnlySourceText",
+    "CoverageMatrixTests.TheReviewsSummary_CountsItsEntries",
+    "CoverageMatrixTests.TheSummary_CountsTheRows"
+   ],
+   "seconds": 72
   }
  ]
 }

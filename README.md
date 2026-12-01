@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.29 by Claude Opus 5.5, 2026-11-25 to 2026-11-30. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.30 by Claude Opus 5.5, 2026-11-25 to 2026-12-01. AI-generated. -->
 
 # SecretModel
 
@@ -70,8 +70,8 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.28
-**Date:** 2026-11-30
+**Version:** 0.30
+**Date:** 2026-12-01
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
 
@@ -1023,16 +1023,31 @@ Design approved by Edwin on 2026-11-30.
     failing; a row not met says why; the summary line counts the rows;
   - SM-VER-003: every recorded break is in the break list, built, and failed a test that still exists;
     each row lists exactly its recorded breaks; and a row marked met has one that failed one of its
-    own tests.
+    own tests;
+  - SM-VER-002: the independent review lists exactly the test methods, each entry holds allowed
+    values, its summary counts its entries, each row's kind is the kinds the review gave its tests,
+    and SM-VER-002 is marked met only while every test is reviewed and none checks only text in the
+    source.
 - **SM-VER-003:** each pull request that added tests records in its description how every one was
   seen failing. The fresh run breaks every met requirement again, all at one commit, and keeps what
   happened in the repository: `docs/verification/breaks.json` (each break's exact edit) and
   `break-run.json` (what each one made fail), run by `tools/breaks/run_breaks.py`
   ([`docs/verification/README.md`](docs/verification/README.md)). A pull request that adds a
   requirement or tests adds its breaks there too.
-- **SM-VER-002** can't be decided by a test: whether an assertion only checks for text in the
-  source is a judgment. The independent review (Task 12) reads the tests and records its finding in
-  the matrix. Until then SM-VER-002 is not met.
+- **SM-VER-002** can't be decided by a test alone: whether an assertion only checks for text in the
+  source is a judgment. An independent review makes it. Fresh Claude agents, which saw the README,
+  the source and the tests but not the matrix, the break records or the pull requests, read every
+  test method and recorded in [`docs/verification/review.md`](docs/verification/review.md) each
+  test's kind, whether its only assertion is text in the source, and what it checks (at `f89902e`,
+  2026-12-01, Task 12; the five SM-VER-002 tests were reviewed the same way in the pull request that
+  added them). It found no test whose only assertion is text in the source, so SM-VER-002 is met;
+  its five tests were seen failing by breaks VER-002-a to -e at `cbaad46`. `CoverageMatrixTests`
+  keeps that record current:
+  - it must list every test method, and a test added later is listed as `not reviewed` until the
+    next review;
+  - each requirement's kind must be the kinds the review gave its tests;
+  - SM-VER-002 may be marked met only while every test is reviewed and none checks only text in the
+    source.
 - **SM-VER-004** is shown by a pull request made to fail on purpose, with one test that always
   fails, and closed without merging. The matrix cites its CI run. It was shown by #30 on
   2026-11-30: CI run 46528419112 failed in its Test step on windows-latest and ubuntu-latest, with
@@ -1074,6 +1089,14 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.30 (2026-12-01)**
+- §12.1: the independent review (Task 12), `docs/verification/review.md`, and five SM-VER-002 tests
+  in `CoverageMatrixTests`. Design approved by Edwin. The matrix's kinds now come from the review,
+  with a new kind, `inspection`, by Edwin's decision; 14 requirements' kinds changed.
+- SM-VER-002 is met (#32): its five breaks, VER-002-a to -e, at `cbaad46`; 114 breaks recorded in
+  all. Met: 87 of 91.
+- The "Version" line, which still said 0.28 in v0.29, says 0.30.
 
 **v0.29 (2026-11-30)**
 - §11.1: the record of the second run on Edwin's PC, with the negative suite: 11 of 11 checks passed.

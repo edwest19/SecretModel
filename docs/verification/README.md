@@ -1,13 +1,14 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12). AI-generated. -->
 
 # Verification records
 
 How the README's requirements are verified (README §12 and §12.1). `CoverageMatrixTests` checks all
-three files below in every test run.
+four files below in every test run.
 
 | File | What it holds |
 |---|---|
 | [`coverage-matrix.md`](coverage-matrix.md) | Each requirement: its status, kind, tests, the pull requests that added them, and its fresh breaks. |
+| [`review.md`](review.md) | The independent review (SM-VER-002): each test method's kind, whether its only assertion is text in the source, and what it checks. |
 | `breaks.json` | The deliberate breaks: for each, the requirement it breaks and the exact text it changes. |
 | `break-run.json` | What happened when the breaks were run: for each, whether it built and which tests failed. |
 
@@ -21,6 +22,23 @@ requirement again, all at one commit, and keeps the result in the repository.
 It doesn't replace the pull requests' records. A fresh break shows that a requirement's tests still
 catch one break of its behavior. That each individual test was seen failing rests on the pull request
 that added it ("Added in" in the matrix).
+
+## `review.md`
+
+Added 2026-12-01 (Task 12), from the design approved by Edwin West the same day.
+
+- **The summary line:** `**Reviewed: R of N.** Source text only: Y. Not reviewed: U.`, where N is the
+  number of entries, U those not reviewed, R the rest, and Y those whose only assertion is text in the
+  source.
+- **The table:** `| Test | Kind | Source text only | What it checks |`, one row per test method in the
+  test assembly, as `Class.Method` in backticks, in ordinal order.
+  - **Kind:** one or more of `behavior`, `known answer`, `inspection` and `source rule`, in that
+    order; or `not reviewed`, with the other two cells empty. `source rule` only on tests that carry
+    SM-PRIV-006.
+  - **Source text only:** `yes` or `no`.
+  - **What it checks:** one line, never empty for a reviewed test.
+- **A test added later** gets a row with `not reviewed`. That puts SM-VER-002 back to `Not met` until
+  the next independent review fills the row in.
 
 ## `breaks.json`
 
@@ -78,13 +96,17 @@ every scoring on purpose), and the 82 breaks at `73084b6` took 80 minutes in all
 
 A break that no test catches shows a missing test, or code that can't matter. It isn't kept in
 `breaks.json` while nothing catches it, since it shows nothing about its requirement; it is listed
-here instead. Each was run at `73084b6` on 2026-11-30, and the whole suite passed with it in place.
+here instead. The first three were run at `73084b6` on 2026-11-30, and the last two at `f89902e` on
+2026-12-01 for the independent review (`review.md`, breaks X1 and X6 there). The whole suite passed
+with each one in place.
 
 | Break | What was broken | Why nothing caught it |
 |---|---|---|
 | HMM-010-a | parameter rows may be 1e-3 away from summing to 1 (the tolerance is 1e-9) | A gap in SM-HMM-010's test: it accepted a row 5e-10 off and rejected rows 0.1 and 0.2 off, but had no row just outside 1e-9. **Fixed by PR #26:** the test now rejects a row 2e-9 off, HMM-010-a failed it at `5b8a7d8`, and HMM-010-a is now in `breaks.json` and the record. |
 | PS-001-a | the journal's hours shifted by one within each time bucket | Code that can't change SM-PS-001's behavior: the symbol depends only on the bucket. The exact hour rule isn't tested. PS-001-b (anomalies in the journal) is caught. |
 | PS-006-a | the harness tool's `ClientCertificates` emptied | Code that can't matter: the tool's certificate selection callback always gives the client certificate, so `ClientCertificates` has no effect. PS-006-b (the callback gives none) is caught. |
+| SCORE-003-b | the scorer divides the window's log-likelihood by the options' window length, not the profile's | A missing test: every scoring test uses options whose window length equals the profile's, and `ScoringUsesTheProfilesW_WhateverTheOptionsSay` checks only the Viterbi path's length. Found by the independent review; the fix comes in its own pull request. |
+| PRIV-006-b | an identifier `CardNumbers` in `src/` | A gap in SM-PRIV-006's scan: it compares whole words, so plurals (`CardNumbers`, `cardholders`, `Pans`) are not hits, and `PANs` splits into `pa` and `ns`. Names declared inside an interpolated string's holes aren't scanned either. Found by the independent review; the fix comes in its own pull request. |
 
 One recorded break failed only another requirement's test: QNT-008-a (amounts of $10,000 or more
 get bin 0) failed SM-QNT-007's table test, but none of SM-QNT-008's own tests, which check amounts

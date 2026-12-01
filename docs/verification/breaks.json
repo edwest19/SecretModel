@@ -1311,5 +1311,70 @@
     "new": "**Met: 79 of 91.**"
    }
   ]
+ },
+ {
+  "id": "VER-002-a",
+  "requirement": "SM-VER-002",
+  "what": "review: one test's entry removed",
+  "edits": [
+   {
+    "file": "docs/verification/review.md",
+    "old": "| `AuditFileTests.Time_IsWrittenInUtc_ToTheSecond` | behavior, known answer | no | A time at UTC-5 with milliseconds is written in UTC with the fraction dropped. The expected bytes are line 4 of the docs/formats/audit-v1.md example. |\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "VER-002-b",
+  "requirement": "SM-VER-002",
+  "what": "review: one reviewed entry says nothing about what it checks",
+  "edits": [
+   {
+    "file": "docs/verification/review.md",
+    "old": "| `QuantizerTests.Pack_IsABijectionOnto0To511` | behavior | no | All 512 feature combinations give distinct symbols covering exactly 0 to 511. |",
+    "new": "| `QuantizerTests.Pack_IsABijectionOnto0To511` | behavior | no |  |"
+   }
+  ]
+ },
+ {
+  "id": "VER-002-c",
+  "requirement": "SM-VER-002",
+  "what": "review: the summary counts one entry too many",
+  "edits": [
+   {
+    "file": "docs/verification/review.md",
+    "old": "**Reviewed: 420 of 420.**",
+    "new": "**Reviewed: 421 of 421.**"
+   }
+  ]
+ },
+ {
+  "id": "VER-002-d",
+  "requirement": "SM-VER-002",
+  "what": "matrix: SM-HMM-001 drops the kind known answer, which the review gives its test",
+  "edits": [
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "| SM-HMM-001 | Met | behavior, known answer |",
+    "new": "| SM-HMM-001 | Met | behavior |"
+   }
+  ]
+ },
+ {
+  "id": "VER-002-e",
+  "requirement": "SM-VER-002",
+  "what": "review: one entry says its only assertion is text in the source, and the matrix marks SM-VER-002 met",
+  "edits": [
+   {
+    "file": "docs/verification/review.md",
+    "old": "| `JournalNamesTests.ClientIds_Are1To64Characters` | behavior | no | A client id of 64 letters is valid and one of 65 is not. |",
+    "new": "| `JournalNamesTests.ClientIds_Are1To64Characters` | behavior | yes | A client id of 64 letters is valid and one of 65 is not. |"
+   },
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "| SM-VER-002 | Not met | inspection, review |",
+    "new": "| SM-VER-002 | Met | inspection, review |"
+   }
+  ]
  }
 ]
