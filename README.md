@@ -1039,10 +1039,10 @@ Design approved by Edwin on 2026-11-30.
   the source and the tests but not the matrix, the break records or the pull requests, read every
   test method and recorded in [`docs/verification/review.md`](docs/verification/review.md) each
   test's kind, whether its only assertion is text in the source, and what it checks (at `f89902e`,
-  2026-12-01, Task 12; the five SM-VER-002 tests were reviewed the same way in the pull request that
-  added them). It found no test whose only assertion is text in the source, so SM-VER-002 is met;
-  its five tests were seen failing by breaks VER-002-a to -e at `cbaad46`. `CoverageMatrixTests`
-  keeps that record current:
+  2026-12-01, Task 12; the five SM-VER-002 tests, and later a changed test, were reviewed the same way
+  in the pull requests that added or changed them). It found no test whose only assertion is text in
+  the source, so SM-VER-002 is met; its five tests were seen failing by breaks VER-002-a to -e at
+  `cbaad46`. `CoverageMatrixTests` keeps that record current:
   - it must list every test method, and a test added or changed later is listed as `not reviewed`
     until a fresh agent reviews it. No test can see that a method changed, so the pull request that
     changes a test marks its entry;
@@ -1096,7 +1096,10 @@ Design approved by Edwin on 2026-11-30.
   like a test added. Design approved by Edwin.
 - SM-SCORE-003: `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` also checks the
   window's log-likelihood and the whole result, so a scorer that divides by the options' window
-  length fails it (SCORE-003-b, found by the independent review).
+  length fails it (SCORE-003-b, found by the independent review). SCORE-003-b recorded at
+  `931fa89`; 115 breaks recorded in all.
+- The changed test was reviewed by a fresh agent (group 7 in `review.md`), so SM-VER-002 is met
+  again. Met: 87 of 91.
 
 **v0.30 (2026-12-01)**
 - §12.1: the independent review (Task 12), `docs/verification/review.md`, and five SM-VER-002 tests

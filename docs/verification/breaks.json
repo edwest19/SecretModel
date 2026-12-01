@@ -576,6 +576,18 @@
   ]
  },
  {
+  "id": "SCORE-003-b",
+  "requirement": "SM-SCORE-003",
+  "what": "the scorer divides the window's log-likelihood by the options' window length, not the profile's",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "model.StepLogLikelihoods(window, profile.StateBeforeWindowArray).Sum() / w;",
+    "new": "model.StepLogLikelihoods(window, profile.StateBeforeWindowArray).Sum() / options.WindowLength;"
+   }
+  ]
+ },
+ {
   "id": "SCORE-004-a",
   "requirement": "SM-SCORE-004",
   "what": "the window's likelihood is negated (scores run the wrong way)",

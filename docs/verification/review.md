@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b). AI-generated. -->
 
 # Independent review of the tests
 
@@ -14,6 +14,10 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 - **Who:** five Claude agents (Claude Opus 5.5), one per group of test folders. Each started with a
   fresh context and the same brief, and none saw the others' work. A sixth, started the same way,
   reviewed the five SM-VER-002 tests that this review's pull request added.
+- **Later:** a test added or changed after this review is reviewed the same way, by a fresh agent
+  with the same brief and a copy made the same way, before its pull request is merged. Group 7
+  reviewed `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` at `931fa89`, after it
+  changed for SCORE-003-b (#33).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -38,6 +42,7 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 4 | Scoring, Hmm, Features | 81 |
 | 5 | Harness, Verification | 51 |
 | 6 | Verification (the five SM-VER-002 tests) | 5 |
+| 7 | Scoring (one test changed in #33) | 1 |
 
 ## Changes after the review
 
@@ -55,7 +60,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 419 of 420.** Source text only: 0. Not reviewed: 1.
+**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -225,7 +230,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FraudScorerTests.P95Latency_IsUnder200ms_ForAWarmProfile` | behavior | no | The 95th percentile of 1,000 timed scores on a warm profile is under 200 ms on the machine running the test. |
 | `FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange` | behavior | no | A result's path has W valid states, and its expected range is the nearest-rank 5th and 95th percentiles of the profile's baseline, low not above high. |
 | `FraudScorerTests.SameInputAndProfile_GiveIdenticalResults_AndRebuildingGivesTheSameProfile` | behavior | no | Rebuilding a profile from the same history gives a bit-identical model and the same baseline, and four symbols score identically on both. |
-| `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` | not reviewed |  |  |
+| `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` | behavior | no | Builds a profile with W = 3 from a synthetic shopper, then scores symbol 9 with options carrying W = 1, 3 and 5. It checks that the profile keeps W = 3, the Viterbi path has 3 states, and the window log-likelihood equals the mean of the last 3 forward steps from the model's own StepLogLikelihoods over history + 9. It also checks that every result field (score, verdict, confidence, factors, tail, percentiles, path) is bit-identical to scoring with W = 3. |
 | `FraudScorerTests.Scoring_DoesNotChangeTheProfile` | behavior | no | After each of 74 scores, the profile's recent symbols, state before the window and baseline are unchanged, and its model still writes the same bytes. |
 | `FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper` | behavior | no | For each synthetic shopper 1 to 20, scoring all 512 symbols gives more than one verdict. |
 | `FraudScorerTests.SyntheticShoppers_AreReproducible` | behavior | no | The synthetic shopper tool gives the same 50-symbol history for the same seed and a different one for another seed; no scoring code runs. |
@@ -568,6 +573,13 @@ The reviewers' other close calls stand as they decided them; their findings say 
 - `CoverageMatrixTests.SmVer002_IsMetOnlyWhenEveryTestIsReviewed_AndNoneChecksOnlySourceText` (CoverageMatrixTests.cs:384-394): it only looks at entries that are in review.md. A test missing from review.md isn't caught here, only by TheReview_ListsEveryTestMethod_OnceInOrdinalOrder, so "every test is reviewed" holds only with both tests together. While the row is "Not met", its only check is that the SM-VER-002 row exists (line 384). Its conditional name says as much.
 - The spec doesn't describe what these tests enforce (README.md:1017-1026, 1033-1035, 1078): README §12.1 lists what CoverageMatrixTests checks for SM-VER-001, -005 and -003, but nothing for SM-VER-002. It says the review records its finding "in the matrix", but these five tests need a separate file, docs/verification/review.md, with its own table and summary line. The newest revision entry is v0.29 (2026-11-30), but the test file says these checks were added on 2026-12-01 (CoverageMatrixTests.cs:13-16). The comment at line 34 cites docs/verification/README.md for the order of the kinds. That folder is left out of the copy, so I couldn't check whether it describes review.md.
 
+### Group 7: Scoring (one test changed in #33)
+
+1. `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` (tests/SecretModel.Tests/Scoring/FraudScorerTests.cs:81): the name claims more than the test checks. The options' W is not ignored whatever it says. `FraudScorer.Score` calls `options.Validate()` (src/SecretModel.Core/Scoring/FraudScorer.cs:65), which throws for `WindowLength` below 1 (src/SecretModel.Core/Scoring/ScoringOptions.cs:82), even when the profile is valid. The test only tries 1, 3 and 5 (FraudScorerTests.cs:96).
+2. Same test, measured against its tag SM-SCORE-003: the README (README.md:491) says unlike lengths must be impossible "by construction, not by convention", and that "scoring takes no window length". In fact `FraudScorer.Score(CardProfile?, int, ScoringOptions)` takes an options record with a `WindowLength` property (ScoringOptions.cs:28), and the test passes W = 1 and W = 5 into it (FraudScorerTests.cs:86, 98). The test shows that the scorer ignores that value at run time, which is a convention. It cannot show the by-construction clause, and the code's signature contradicts that wording.
+3. Same test, line 93: the expected window log-likelihood comes from `profile.Model.StepLogLikelihoods`. That is the same `HiddenMarkovModel` method the scorer itself calls (FraudScorer.cs:87), here on the whole history instead of on the filtered state plus the window. The value is not independent: it relies on SM-HMM-012's equivalence, and a fault shared by both paths would cancel. So the test is `behavior` only, not `known answer`. This was not a close call: no independent source is named.
+4. Same test, lines 95 to 109: in the w = 3 pass, `asBuilt` is compared with a second call that uses identical options. Those ten comparisons only show determinism, not how W is handled. The W handling is tested only by the w = 1 and w = 5 passes, plus lines 86 and 89. Line 88 (`profile.WindowLength == 3`) checks `CardProfile.Build`, not scoring. None of this makes the test vacuous: the guard on line 94 (expected < 0) makes sure that dividing by 1 or 5 instead of 3 would change the value.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -596,3 +608,14 @@ Group 6's findings were read against this pull request's code:
   finding's point).
 - The fifth no longer holds: the sixth reviewer's copy was made before this pull request changed the
   README, and README v0.30 §12.1 describes `review.md` and what these tests check.
+
+Group 7's findings were read against the code at `931fa89`, and each is as the reviewer describes it:
+- The first: `Score` validates the whole options record, so options with a window length below 1 are
+  refused; a valid window length other than the profile's changes nothing, which is what the test tries.
+- The second is the point Edwin West left for later on 2026-12-01: SM-SCORE-003 says scoring takes no
+  window length, but `Score` takes a `ScoringOptions` that carries one. The test shows the value is
+  never used; it can't show the clause about construction.
+- The third and fourth are as designed: the expected value is the existing method's, so the kind is
+  `behavior` only, and the pass with options saying W = 3 is the reference the other two are compared
+  with. Break SCORE-003-b (the scorer divides by the options' window length) failed this test at
+  `931fa89` and nothing else.
