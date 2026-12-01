@@ -55,7 +55,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 419 of 420.** Source text only: 0. Not reviewed: 1.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -225,7 +225,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FraudScorerTests.P95Latency_IsUnder200ms_ForAWarmProfile` | behavior | no | The 95th percentile of 1,000 timed scores on a warm profile is under 200 ms on the machine running the test. |
 | `FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange` | behavior | no | A result's path has W valid states, and its expected range is the nearest-rank 5th and 95th percentiles of the profile's baseline, low not above high. |
 | `FraudScorerTests.SameInputAndProfile_GiveIdenticalResults_AndRebuildingGivesTheSameProfile` | behavior | no | Rebuilding a profile from the same history gives a bit-identical model and the same baseline, and four symbols score identically on both. |
-| `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` | behavior | no | A W 3 profile scored with options saying W 1 returns a 3-state Viterbi path. |
+| `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` | not reviewed |  |  |
 | `FraudScorerTests.Scoring_DoesNotChangeTheProfile` | behavior | no | After each of 74 scores, the profile's recent symbols, state before the window and baseline are unchanged, and its model still writes the same bytes. |
 | `FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper` | behavior | no | For each synthetic shopper 1 to 20, scoring all 512 symbols gives more than one verdict. |
 | `FraudScorerTests.SyntheticShoppers_AreReproducible` | behavior | no | The synthetic shopper tool gives the same 50-symbol history for the same seed and a different one for another seed; no scoring code runs. |

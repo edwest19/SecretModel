@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b). AI-generated. -->
 
 # Verification records
 
@@ -37,8 +37,10 @@ Added 2026-12-01 (Task 12), from the design approved by Edwin West the same day.
     SM-PRIV-006.
   - **Source text only:** `yes` or `no`.
   - **What it checks:** one line, never empty for a reviewed test.
-- **A test added later** gets a row with `not reviewed`. That puts SM-VER-002 back to `Not met` until
-  the next independent review fills the row in.
+- **A test added or changed later** gets a row with `not reviewed`. That puts SM-VER-002 back to
+  `Not met` until a fresh agent reviews it and fills the row in. `CoverageMatrixTests` finds a test
+  added without a row, but it can't see that a reviewed test changed, so the pull request that
+  changes a test marks its row.
 
 ## `breaks.json`
 

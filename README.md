@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.30 by Claude Opus 5.5, 2026-11-25 to 2026-12-01. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.31 by Claude Opus 5.5, 2026-11-25 to 2026-12-01. AI-generated. -->
 
 # SecretModel
 
@@ -70,7 +70,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.30
+**Version:** 0.31
 **Date:** 2026-12-01
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -1043,8 +1043,9 @@ Design approved by Edwin on 2026-11-30.
   added them). It found no test whose only assertion is text in the source, so SM-VER-002 is met;
   its five tests were seen failing by breaks VER-002-a to -e at `cbaad46`. `CoverageMatrixTests`
   keeps that record current:
-  - it must list every test method, and a test added later is listed as `not reviewed` until the
-    next review;
+  - it must list every test method, and a test added or changed later is listed as `not reviewed`
+    until a fresh agent reviews it. No test can see that a method changed, so the pull request that
+    changes a test marks its entry;
   - each requirement's kind must be the kinds the review gave its tests;
   - SM-VER-002 may be marked met only while every test is reviewed and none checks only text in the
     source.
@@ -1089,6 +1090,13 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.31 (2026-12-01)**
+- §12.1: a test changed after the review is listed as `not reviewed` until a fresh agent reviews it,
+  like a test added. Design approved by Edwin.
+- SM-SCORE-003: `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` also checks the
+  window's log-likelihood and the whole result, so a scorer that divides by the options' window
+  length fails it (SCORE-003-b, found by the independent review).
 
 **v0.30 (2026-12-01)**
 - §12.1: the independent review (Task 12), `docs/verification/review.md`, and five SM-VER-002 tests
