@@ -1040,7 +1040,8 @@ Design approved by Edwin on 2026-11-30.
   test method and recorded in [`docs/verification/review.md`](docs/verification/review.md) each
   test's kind, whether its only assertion is text in the source, and what it checks (at `f89902e`,
   2026-12-01, Task 12; the five SM-VER-002 tests were reviewed the same way in the pull request that
-  added them). It found no test whose only assertion is text in the source. `CoverageMatrixTests`
+  added them). It found no test whose only assertion is text in the source, so SM-VER-002 is met;
+  its five tests were seen failing by breaks VER-002-a to -e at `cbaad46`. `CoverageMatrixTests`
   keeps that record current:
   - it must list every test method, and a test added later is listed as `not reviewed` until the
     next review;
@@ -1093,6 +1094,8 @@ Design approved by Edwin on 2026-11-30.
 - §12.1: the independent review (Task 12), `docs/verification/review.md`, and five SM-VER-002 tests
   in `CoverageMatrixTests`. Design approved by Edwin. The matrix's kinds now come from the review,
   with a new kind, `inspection`, by Edwin's decision; 14 requirements' kinds changed.
+- SM-VER-002 is met (#32): its five breaks, VER-002-a to -e, at `cbaad46`; 114 breaks recorded in
+  all. Met: 87 of 91.
 - The "Version" line, which still said 0.28 in v0.29, says 0.30.
 
 **v0.29 (2026-11-30)**
