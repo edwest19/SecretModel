@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; SCORE-003-b's assertions added
+// 2026-12-01, after the independent review. AI-generated.
 //
 // Tests for README §7 (SM-SCORE). Shoppers and anomalies come from tools/SecretModel.Synthetic.
 
@@ -79,12 +80,36 @@ public sealed class FraudScorerTests
     [TestCategory("SM-SCORE-003")]
     public void ScoringUsesTheProfilesW_WhateverTheOptionsSay()
     {
-        CardProfile profile = CardProfile.Build(new SyntheticShopper(5).History(120), Defaults with { WindowLength = 3 });
+        int[] history = new SyntheticShopper(5).History(120);
+        CardProfile profile = CardProfile.Build(history, Defaults with { WindowLength = 3 });
 
         ScoreResult result = FraudScorer.Score(profile, 9, Defaults with { WindowLength = 1 });
 
         Assert.AreEqual(3, profile.WindowLength);
         Assert.HasCount(3, result.ViterbiPath);
+
+        // SCORE-003-b: the window's log-likelihood is divided by the profile's W, and the whole result
+        // is the same whatever window length the options carry, smaller or larger than the profile's.
+        double expected = profile.Model.StepLogLikelihoods([.. history, 9])[^3..].Sum() / 3;
+        Assert.IsLessThan(0.0, expected, "A sum of 0 couldn't tell W = 1, 3 or 5 apart.");
+        ScoreResult asBuilt = FraudScorer.Score(profile, 9, Defaults with { WindowLength = 3 });
+        foreach (int w in new[] { 1, 3, 5 })
+        {
+            ScoreResult r = FraudScorer.Score(profile, 9, Defaults with { WindowLength = w });
+            string because = $"options W = {w}";
+            Assert.AreEqual(expected, r.WindowLogLikelihood!.Value, 1e-12, because);
+            Assert.AreEqual(Bits(asBuilt.WindowLogLikelihood), Bits(r.WindowLogLikelihood), because);
+            Assert.AreEqual(Bits(asBuilt.FraudScore), Bits(r.FraudScore), because);
+            Assert.AreEqual(asBuilt.Verdict, r.Verdict, because);
+            Assert.AreEqual(Bits(asBuilt.Confidence), Bits(r.Confidence), because);
+            CollectionAssert.AreEqual(asBuilt.AnomalyFactors.ToArray(), r.AnomalyFactors.ToArray(), because);
+            Assert.AreEqual(Bits(asBuilt.BaselineTail), Bits(r.BaselineTail), because);
+            Assert.AreEqual(Bits(asBuilt.ExpectedLow), Bits(r.ExpectedLow), because);
+            Assert.AreEqual(Bits(asBuilt.ExpectedHigh), Bits(r.ExpectedHigh), because);
+            CollectionAssert.AreEqual(asBuilt.ViterbiPath.ToArray(), r.ViterbiPath.ToArray(), because);
+        }
+
+        static long Bits(double? value) => BitConverter.DoubleToInt64Bits(value!.Value);
     }
 
     [TestMethod]

@@ -83,6 +83,18 @@
     "total_cases": 1091,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "931fa8938ae5b12245f8fd1804938e8a1d407ad2",
+   "date": "2026-12-01",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1091,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -2023,6 +2035,18 @@
     "CoverageMatrixTests.TheSummary_CountsTheRows"
    ],
    "seconds": 72
+  },
+  {
+   "id": "SCORE-003-b",
+   "requirement": "SM-SCORE-003",
+   "commit": "931fa8938ae5b12245f8fd1804938e8a1d407ad2",
+   "build_exit": 0,
+   "total_cases": 1091,
+   "failed_cases": 1,
+   "failed_tests": [
+    "FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay"
+   ],
+   "seconds": 74
   }
  ]
 }
