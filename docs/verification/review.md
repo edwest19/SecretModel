@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b). AI-generated. -->
 
 # Independent review of the tests
 
@@ -17,7 +17,8 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 - **Later:** a test added or changed after this review is reviewed the same way, by a fresh agent
   with the same brief and a copy made the same way, before its pull request is merged. Group 7
   reviewed `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` at `931fa89`, after it
-  changed for SCORE-003-b (#33).
+  changed for SCORE-003-b (#33). Group 8 reviewed the five `ForbiddenIdentifierTests` methods at
+  `537a9fa`, after the scanner they rest on changed for PRIV-006-b (#34).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -43,6 +44,7 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 5 | Harness, Verification | 51 |
 | 6 | Verification (the five SM-VER-002 tests) | 5 |
 | 7 | Scoring (one test changed in #33) | 1 |
+| 8 | Privacy (the five SM-PRIV-006 tests, scanner changed in #34) | 5 |
 
 ## Changes after the review
 
@@ -60,7 +62,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 415 of 420.** Source text only: 0. Not reviewed: 5.
+**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -212,11 +214,11 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FolderJournalSourceTests.Move_IntoAFolderThatIsALink_IsRefused_AndMovesNothing` | behavior | no | When archive/ or quarantine/ is a link to another client's folder, MoveAsync throws an IOException that names no file. The file stays and the other folder stays empty. |
 | `FolderJournalSourceTests.Move_ToAQuarantine_UnderAnotherName` | behavior | no | A file moves into quarantine/ under the new name it is given, with its content. |
 | `FolderJournalSourceTests.Move_ToATakenName_UsesTheLowestFreeNumber_AndOverwritesNothing` | behavior | no | With day1 and day1.2 already taken, the moves get day1.1 and then day1.3, and all four files keep their own content. |
-| `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound` | not reviewed |  |  |
-| `ForbiddenIdentifierTests.Hits_ReportTheirLineNumber` | not reviewed |  |  |
-| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | not reviewed |  |  |
-| `ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers` | not reviewed |  |  |
-| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | not reviewed |  |  |
+| `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound` | source rule | no | Runs the test-side ForbiddenIdentifierScanner on 32 hand-written C# snippets and checks it reports exactly one hit with the expected identifier: forbidden words in any casing, snake case, run-together cardnumber/cardholder, plurals (PANs, Expiries), an @-prefixed name, names after tricky char, verbatim, escaped and nested literals, and names declared inside interpolation holes (lambda, out variable, pattern). |
+| `ForbiddenIdentifierTests.Hits_ReportTheirLineNumber` | source rule | no | Runs the scanner on a four-line snippet (a comment, then a verbatim string spanning two lines, then `int pan;`) and checks it gives one hit, reported on line 4. |
+| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | source rule | no | Runs the scanner on 14 snippets and checks it finds nothing: look-alike words (Span, expand, Company, Pane, panel and plurals such as spans, URLs), forbidden words only in line, block and doc comments, in string, verbatim and char literals, in an interpolated string's text, in a comment inside a hole, on a #region line, a hex literal, and card, number and holder as separate identifiers. |
+| `ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers` | source rule | no | Reads every .cs file under src/ (at least 5, bin and obj skipped) as text and checks the scanner, which strips comments, literals and directives and splits identifiers into words, finds no pan, card number, cardholder, cvv or expiry word or plural in any identifier. |
+| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | source rule | no | Runs the scanner on a snippet holding a raw string literal and checks it throws NotSupportedException instead of skipping the code. |
 | `FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows` | behavior | no | With no smoothing or holdout, an unseen symbol gets window log-likelihood negative infinity, a score equal to FraudScorer.Confidence and tail 1/(n + 1). |
 | `FraudScorerTests.BaselineTail_CountsTiesAsAtMostAsLikely` | behavior | no | BaselineTail on the baseline -5, -3, -3, -1 gives 1/5, 2/5, 4/5, 5/5 and 1/5 for -6, -5, -3, 0 and negative infinity, so ties count as at most as likely. |
 | `FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay` | behavior | no | With W 3, the baseline equals the sorted means of three conditioned steps (from the model's own StepLogLikelihoods) for every window ending in the held-out part. |
@@ -580,6 +582,14 @@ The reviewers' other close calls stand as they decided them; their findings say 
 3. Same test, line 93: the expected window log-likelihood comes from `profile.Model.StepLogLikelihoods`. That is the same `HiddenMarkovModel` method the scorer itself calls (FraudScorer.cs:87), here on the whole history instead of on the filtered state plus the window. The value is not independent: it relies on SM-HMM-012's equivalence, and a fault shared by both paths would cancel. So the test is `behavior` only, not `known answer`. This was not a close call: no independent source is named.
 4. Same test, lines 95 to 109: in the w = 3 pass, `asBuilt` is compared with a second call that uses identical options. Those ten comparisons only show determinism, not how W is handled. The W handling is tested only by the w = 1 and w = 5 passes, plus lines 86 and 89. Line 88 (`profile.WindowLength == 3`) checks `CardProfile.Build`, not scoring. None of this makes the test vacuous: the guard on line 94 (expected < 0) makes sure that dividing by 1 or 5 instead of 3 would change the value.
 
+### Group 8: Privacy (the five SM-PRIV-006 tests, scanner changed in #34)
+
+1. **Kind, close call (ForbiddenIdentifiers_AreFound, Hits_ReportTheirLineNumber, OtherWords_CommentsAndStrings_AreNotHits, UnsupportedRawStringLiteral_Throws).** These four run code and check its results, but the code they run is `ForbiddenIdentifierScanner` in `tests/SecretModel.Tests/Privacy/ForbiddenIdentifierScanner.cs`, which is test infrastructure, not code in `src/` or `tools/`. No product code runs; their input is C# source text. I marked them `source rule` because they verify the text checker that SM-PRIV-006's source rule depends on, and calling them `behavior` would suggest a product behavior was tested. None is `known answer`: the expected identifiers and the line number are hand-written, with no independent source cited. All five answer `no` to "source text only" because the scanner really works on words, not substrings: it blanks comments, string and char literals and directives (`RemoveNonCode`, lines 95-160), splits each identifier with `WordPattern` (line 29; `Words`, lines 60-61), and compares whole words, singularized (`ForbiddenReason` and `Singular`, lines 63-89). So `Span` and `expand` are not hits, as the README requires.
+
+2. **ServerSource_HasNoForbiddenIdentifiers checks less than its name says.** The scanner's number-literal branch (`ForbiddenIdentifierScanner.cs` lines 141-152) starts at a digit and blanks every letter, digit, `_` and `.` that follows. In a range that starts with a number literal, such as `a[1..pan]` or `items.Take(0..cvv)`, the identifier after `..` is blanked and never scanned. That is ordinary, valid C#, and it contradicts the header's claim (lines 13-14) that the scanner never skips code silently. None of the scanner tests puts a number literal next to an identifier; the only number row is the negative `int x = 0x3A3;` (`ForbiddenIdentifierTests.cs` line 86), so this gap would not be caught.
+
+3. **Smaller gaps in the same scan, less likely in practice.** Whole preprocessor lines are blanked (`ForbiddenIdentifierScanner.cs` lines 103-107), so conditional-compilation symbols in `#define` and `#if` are never scanned. An identifier that uses a Unicode escape (for example `pan`, which is legal C# for `pan`) is cut at the backslash by `IdentifierPattern` (line 25) and is not matched. Neither case is covered by a test or mentioned in the scanner's header.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -619,3 +629,20 @@ Group 7's findings were read against the code at `931fa89`, and each is as the r
   `behavior` only, and the pass with options saying W = 3 is the reference the other two are compared
   with. Break SCORE-003-b (the scorer divides by the options' window length) failed this test at
   `931fa89` and nothing else.
+
+Group 8's findings were read against the code at `537a9fa`. Findings 2 and 3 were measured with a
+throwaway test in a scratch copy, which ran the scanner on snippets and was never committed:
+- The first is as the reviewer describes: the four scanner tests keep `source rule`, the kind the
+  review gave them at `f89902e`, and the scan splits identifiers into words, so none is source text
+  only.
+- The second is a real gap, older than #34 (the number-literal branch didn't change):
+  `var r = a[1..pan];` and `var r = items.Take(0..cvv);` gave 0 hits; `var r = a[pan..1];` gave 1. A name
+  declared in `src/` is still caught where it's declared, so what slips through is a use, after
+  a number and `..`, of a name declared elsewhere. A search of `src/` found `0..t-1` once, in a
+  comment, and no such range in code.
+- The third is also real and older than #34: `#define pan`, `#if pan` and `int \u0070an;` each gave
+  0 hits. (The reviewer's example lost its backslash: it means `\u0070an`, a Unicode escape for
+  `pan`.) Unlike the second gap, an escaped name is missed where it's declared too. A search of
+  `src/` found no `#define`, `#if`, `#elif` or `#undef` lines, and `\u` escapes only in comments
+  and strings.
+- Fixing the second and third is for Edwin West to decide: each fix comes in its own pull request.

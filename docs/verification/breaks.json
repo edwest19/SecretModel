@@ -72,6 +72,42 @@
   ]
  },
  {
+  "id": "PRIV-006-b",
+  "requirement": "SM-PRIV-006",
+  "what": "an identifier CardNumbers, a plural, in src/",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "int w = profile.WindowLength;",
+    "new": "int CardNumbers = profile.WindowLength; int w = CardNumbers;"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-006-c",
+  "requirement": "SM-PRIV-006",
+  "what": "an identifier PANs, capitals with a plural s, in src/",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "int w = profile.WindowLength;",
+    "new": "int PANs = profile.WindowLength; int w = PANs;"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-006-d",
+  "requirement": "SM-PRIV-006",
+  "what": "a lambda parameter named pan, declared inside an interpolation hole in src/",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardHistory.cs",
+    "old": "seq item {i} must be 0 to",
+    "new": "seq item {((System.Func<int, int>)(pan => pan))(i)} must be 0 to"
+   }
+  ]
+ },
+ {
   "id": "AUTH-001-a",
   "requirement": "SM-AUTH-001",
   "what": "a GET to any path skips the certificate check",

@@ -1095,7 +1095,10 @@ Design approved by Edwin on 2026-11-30.
 - SM-PRIV-006: the scan also fails on a forbidden word's plural (`CardNumbers`, `cardholders`,
   `PANs`) and scans the code inside interpolated strings' holes, where a lambda, an `out` variable
   or a pattern can declare a name (PRIV-006-b, found by the independent review). Design approved
-  by Edwin.
+  by Edwin. PRIV-006-b, -c and -d recorded at `537a9fa`; 118 breaks recorded in all.
+- The five SM-PRIV-006 tests were reviewed again by a fresh agent (group 8 in `review.md`), so
+  SM-VER-002 is met again. Met: 87 of 91. The review found two older gaps in the scan, recorded in
+  `review.md` for a later pull request.
 
 **v0.31 (2026-12-01)**
 - §12.1: a test changed after the review is listed as `not reviewed` until a fresh agent reviews it,
