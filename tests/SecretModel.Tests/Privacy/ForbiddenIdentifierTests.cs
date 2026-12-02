@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; PRIV-006-b's rows added
+// 2026-12-02, after the independent review. AI-generated.
 //
 // Tests for README SM-PRIV-006. The first test scans the real server source; the others check the
 // scanner itself, so a scanner that silently found nothing would fail here.
@@ -50,6 +51,20 @@ public sealed class ForbiddenIdentifierTests
     [DataRow("string s = \"a\\\"b\"; int pan;", "pan")]   // regular string with an escaped quote
     [DataRow("string s = $\"{(a ? \"}\" : \"x\")}\"; int pan;", "pan")] // nested string inside a hole
     [DataRow("/* x */ int pan;", "pan")]
+    [DataRow("string CardNumbers;", "CardNumbers")]                       // PRIV-006-b: plurals
+    [DataRow("string card_numbers;", "card_numbers")]
+    [DataRow("string cardnumbers;", "cardnumbers")]
+    [DataRow("string CardHolders;", "CardHolders")]
+    [DataRow("string cardholders;", "cardholders")]
+    [DataRow("int Pans;", "Pans")]
+    [DataRow("var PANs = x;", "PANs")]                                    // capitals and a plural s
+    [DataRow("int cvvs;", "cvvs")]
+    [DataRow("DateTime[] Expiries;", "Expiries")]
+    [DataRow("string s = $\"{items.Select(pan => 1)}\";", "pan")]        // declared in a hole by a lambda
+    [DataRow("string s = $\"{(int.TryParse(t, out int pan) ? 1 : 0)}\";", "pan")] // by an out variable
+    [DataRow("string s = $\"{(o is int pan ? 1 : 0)}\";", "pan")]        // by a pattern
+    [DataRow("string s = $@\"{(o is int pan ? 1 : 0)}\";", "pan")]       // in a verbatim interpolated string
+    [DataRow("string s = $\"{$\"{(o is int pan ? 1 : 0)}\"}\";", "pan")] // in a string inside a hole
     public void ForbiddenIdentifiers_AreFound(string code, string expectedIdentifier)
     {
         IReadOnlyList<ForbiddenIdentifierScanner.Hit> hits = ForbiddenIdentifierScanner.Scan(code);
@@ -70,6 +85,9 @@ public sealed class ForbiddenIdentifierTests
     [DataRow("#region pan helpers")]
     [DataRow("int x = 0x3A3;")]
     [DataRow("string CardToken; int Number; string Holder;")]
+    [DataRow("Span<byte> spans; int expands; string Companies; Pane[] panes; string URLs; int IDs;")]
+    [DataRow("string s = $\"{x} pans cvvs card numbers\";")]           // plural words in a string's text
+    [DataRow("string s = $@\"{x /* pan */}\";")]                       // a comment inside a hole
     public void OtherWords_CommentsAndStrings_AreNotHits(string code)
     {
         Assert.IsEmpty(ForbiddenIdentifierScanner.Scan(code), $"Unexpected hit in: {code}");

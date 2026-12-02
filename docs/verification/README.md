@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b). AI-generated. -->
 
 # Verification records
 
@@ -108,7 +108,7 @@ with each one in place.
 | PS-001-a | the journal's hours shifted by one within each time bucket | Code that can't change SM-PS-001's behavior: the symbol depends only on the bucket. The exact hour rule isn't tested. PS-001-b (anomalies in the journal) is caught. |
 | PS-006-a | the harness tool's `ClientCertificates` emptied | Code that can't matter: the tool's certificate selection callback always gives the client certificate, so `ClientCertificates` has no effect. PS-006-b (the callback gives none) is caught. |
 | SCORE-003-b | the scorer divides the window's log-likelihood by the options' window length, not the profile's | A missing test: every scoring test uses options whose window length equals the profile's, and `ScoringUsesTheProfilesW_WhateverTheOptionsSay` checks only the Viterbi path's length. Found by the independent review. **Fixed by PR #33:** the test now checks the window's log-likelihood and the whole result for options saying W = 1, 3 and 5, SCORE-003-b failed it at `931fa89`, and SCORE-003-b is now in `breaks.json` and the record. |
-| PRIV-006-b | an identifier `CardNumbers` in `src/` | A gap in SM-PRIV-006's scan: it compares whole words, so plurals (`CardNumbers`, `cardholders`, `Pans`) are not hits, and `PANs` splits into `pa` and `ns`. Names declared inside an interpolated string's holes aren't scanned either. Found by the independent review; the fix comes in its own pull request. |
+| PRIV-006-b | an identifier `CardNumbers` in `src/` | A gap in SM-PRIV-006's scan: it compares whole words, so plurals (`CardNumbers`, `cardholders`, `Pans`) are not hits, and `PANs` splits into `pa` and `ns`. Names declared inside an interpolated string's holes aren't scanned either. Found by the independent review. **Fixed by PR #34:** the scan counts plurals, keeps `PANs` whole and scans the code in holes; PRIV-006-b, -c (`PANs`) and -d (a name declared in a hole) each failed `ServerSource_HasNoForbiddenIdentifiers` at `537a9fa` and are now in `breaks.json` and the record. |
 
 One recorded break failed only another requirement's test: QNT-008-a (amounts of $10,000 or more
 get bin 0) failed SM-QNT-007's table test, but none of SM-QNT-008's own tests, which check amounts

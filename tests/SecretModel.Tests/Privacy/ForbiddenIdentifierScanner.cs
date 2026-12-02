@@ -1,12 +1,15 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; plurals and interpolation holes
+// added 2026-12-02 (PRIV-006-b, found by the independent review). AI-generated.
 //
 // README SM-PRIV-006: no identifier in src/ may name a card-data concept. This scanner removes
 // comments, string literals, character literals and preprocessor lines from C# source, then splits
 // every remaining identifier into words (CardHolder -> card, holder) and reports forbidden ones.
-// It is word-based, not a substring search, so Span and expand are not hits.
+// It is word-based, not a substring search, so Span and expand are not hits. A forbidden word counts
+// in its plural too (CardNumbers, PANs).
 //
-// Interpolated strings are removed whole, including their {holes}. A hole only uses names declared
-// elsewhere, and those declarations are scanned where they are declared.
+// In an interpolated string only the text is removed. The code in its {holes} is scanned like any
+// other code, because a hole can declare names (a lambda's parameter, an out variable, a pattern).
+// The whole hole is scanned, its width and format parts included: that can add a hit, never hide one.
 // Constructs the scanner does not understand (raw string literals) make it throw, so it can never
 // skip code silently.
 
@@ -22,7 +25,8 @@ internal static partial class ForbiddenIdentifierScanner
     [GeneratedRegex(@"@?[\p{L}_][\p{L}\p{Nd}_]*")]
     private static partial Regex IdentifierPattern();
 
-    [GeneratedRegex(@"\p{Lu}+(?!\p{Ll})|\p{Lu}?\p{Ll}+|\p{Nd}+|\p{Lo}+")]
+    // Capitals with a final lowercase s stay one word (PANs -> pans), then as before: CVVCode -> CVV, Code.
+    [GeneratedRegex(@"\p{Lu}{2,}s(?!\p{Ll})|\p{Lu}+(?!\p{Ll})|\p{Lu}?\p{Ll}+|\p{Nd}+|\p{Lo}+")]
     private static partial Regex WordPattern();
 
     public static IReadOnlyList<Hit> Scan(string source)
@@ -60,8 +64,8 @@ internal static partial class ForbiddenIdentifierScanner
     {
         for (int i = 0; i < words.Count; i++)
         {
-            string w = words[i];
-            string? next = i + 1 < words.Count ? words[i + 1] : null;
+            string w = Singular(words[i]);
+            string? next = i + 1 < words.Count ? Singular(words[i + 1]) : null;
             if (w is "pan" or "cvv" or "expiry" or "cardholder" or "cardnumber")
             {
                 return w;
@@ -76,8 +80,19 @@ internal static partial class ForbiddenIdentifierScanner
         return null;
     }
 
+    // The plurals of the forbidden words, as their singular: a plural names the same concept.
+    private static string Singular(string word) => word switch
+    {
+        "pans" or "cvvs" or "cardholders" or "cardnumbers" or "numbers" or "holders" => word[..^1],
+        "expiries" => "expiry",
+        _ => word,
+    };
+
     // Replaces comments, literals and directives with spaces, keeping newlines so line numbers hold.
-    internal static string RemoveNonCode(string s)
+    // The code in an interpolated string's holes is kept (see AppendString).
+    internal static string RemoveNonCode(string s) => RemoveNonCode(s, inHole: false);
+
+    private static string RemoveNonCode(string s, bool inHole)
     {
         var output = new StringBuilder(s.Length);
         int i = 0;
@@ -85,7 +100,7 @@ internal static partial class ForbiddenIdentifierScanner
         while (i < s.Length)
         {
             char c = s[i];
-            if (atLineStart && c == '#')
+            if (!inHole && atLineStart && c == '#')
             {
                 i = Blank(s, i, s.IndexOf('\n', i) is int nl and >= 0 ? nl : s.Length, output);
                 continue;
@@ -118,7 +133,7 @@ internal static partial class ForbiddenIdentifierScanner
 
             if (StringPrefixLength(s, i) is int prefix and > 0)
             {
-                i = Blank(s, i, EndOfString(s, i, prefix), output);
+                i = AppendString(s, i, prefix, output);
                 atLineStart = false;
                 continue;
             }
@@ -170,7 +185,26 @@ internal static partial class ForbiddenIdentifierScanner
         return j - i + 1;
     }
 
-    private static int EndOfString(string s, int start, int prefixLength)
+    // Blanks a string literal. In an interpolated string only the text is blanked: each hole's code is
+    // kept, with its own comments and literals removed, so names declared in a hole are scanned.
+    private static int AppendString(string s, int start, int prefixLength, StringBuilder output)
+    {
+        var holes = new List<(int Start, int End)>();
+        int end = EndOfString(s, start, prefixLength, holes);
+        int k = start;
+        foreach ((int from, int to) in holes)
+        {
+            Blank(s, k, from, output);
+            output.Append(RemoveNonCode(s[from..to], inHole: true));
+            k = to;
+        }
+
+        return Blank(s, k, end, output);
+    }
+
+    // Returns the index after the literal's closing quote. For an interpolated string, adds each hole's
+    // code (between its braces) to holes, if given.
+    private static int EndOfString(string s, int start, int prefixLength, List<(int Start, int End)>? holes = null)
     {
         string prefix = s.Substring(start, prefixLength - 1);
         bool verbatim = prefix.Contains('@');
@@ -204,7 +238,9 @@ internal static partial class ForbiddenIdentifierScanner
                     continue;
                 }
 
-                i = EndOfHole(s, i + 1);
+                int holeEnd = EndOfHole(s, i + 1);
+                holes?.Add((i + 1, holeEnd - 1));
+                i = holeEnd;
                 continue;
             }
 
