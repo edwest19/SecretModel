@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.32 by Claude Opus 5.5, 2026-11-25 to 2026-12-02. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.33 by Claude Opus 5.5, 2026-11-25 to 2026-12-02. AI-generated. -->
 
 # SecretModel
 
@@ -48,6 +48,7 @@ tests also need Azurite, which CI starts (§9.2).
 | Path | What it holds |
 |---|---|
 | `LICENSE` | The MIT license, which covers the whole repository. |
+| `SECURITY.md` | The security policy: how to report a vulnerability, what is in scope, and the known gaps. |
 | `src/SecretModel.Core` | Logic: quantizer, token validation, HMM, scoring, the profile and history files, the Home-mode model and history stores, the journal file reader, and Home-mode journal ingestion (folder source, ingestor, audit log). No ASP.NET or Azure dependencies. |
 | `src/SecretModel.Client` | The client tokenizer (§4), the only code that takes the vault secret. The server doesn't reference it (SM-OPS-003). |
 | `src/SecretModel.Api` | ASP.NET Core host: the Home-mode server and its client-certificate login (§3.1), and the Azure Blob model store, history store, audit log and journal source. |
@@ -70,7 +71,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.32
+**Version:** 0.33
 **Date:** 2026-12-02
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -1090,6 +1091,9 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.33 (2026-12-02)**
+- The repository layout lists `SECURITY.md`, the security policy (documentation only).
 
 **v0.32 (2026-12-02)**
 - SM-PRIV-006: the scan also fails on a forbidden word's plural (`CardNumbers`, `cardholders`,
