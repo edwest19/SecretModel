@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail). AI-generated. -->
 
 # Independent review of the tests
 
@@ -19,7 +19,9 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   reviewed `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` at `931fa89`, after it
   changed for SCORE-003-b (#33). Group 8 reviewed the five `ForbiddenIdentifierTests` methods at
   `537a9fa`, after the scanner they rest on changed for PRIV-006-b (#34), and group 9 reviewed them
-  again at `c4c1b0d`, after it changed for PRIV-006-e (#36).
+  again at `c4c1b0d`, after it changed for PRIV-006-e (#36). Group 10 reviewed the eight methods
+  changed for assertions that couldn't fail at `696e194`, and group 11 the one of them changed again
+  after group 10's finding, at `49050d2` (#37).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -47,6 +49,8 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 7 | Scoring (one test changed in #33) | 1 |
 | 8 | Privacy (the five SM-PRIV-006 tests, scanner changed in #34) | 5 |
 | 9 | Privacy (the five SM-PRIV-006 tests, scanner changed in #36) | 5 |
+| 10 | Eight methods changed for assertions that couldn't fail (#37) | 8 |
+| 11 | One of them, changed again after group 10 (#37) | 1 |
 
 ## Changes after the review
 
@@ -141,7 +145,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CardProfileFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented profile gives exactly the 295-byte JSON in docs/formats/profile-v1.md. |
 | `CardProfileTests.Defaults_AreTheMeasuredSettings` | behavior | no | ScoringOptions defaults are W 1, feature backoff, lambda 0.3, mu 0.01, holdout 0.33, alpha 0.05 and thresholds 0.3 and 0.7, as README section 7 states. |
 | `CardProfileTests.FeatureBackoff_IsADistribution_ForEveryState` | behavior | no | For every state of a built profile's model, the feature-backoff vector sums to 1 and is strictly positive, and the smoothed model's rows sum to 1. |
-| `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` | behavior | no | Build's model is bit-identical to one trained (with the same code) on the first 101 of 150 symbols and then smoothed, and the baseline has 49 windows when W = 1. |
+| `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` | behavior | no | CardProfile.Build on a 150-symbol synthetic history gives a model bit-identical to one trained (same seed and settings) on the oldest 101 symbols and then smoothed, and a baseline of 49 windows. The expected model is built with the same Train and Smooth code that Build calls. |
 | `CardProfileTests.Options_RejectInvalidSmoothingAndHoldout` | behavior | no | Validate rejects lambda 0 with data held out, lambda 1, holdout 1, mu 0, feature backoff with 256 symbols, alpha 0 and W 0, and accepts lambda 0 with no holdout and uniform backoff with 256 symbols. |
 | `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` | behavior | no | Each smoothed emission equals 0.7 times the trained one plus 0.3 times the code's own FeatureBackoff value, at four symbols per state, and transition column 0 is unchanged. |
 | `CardProfileTests.TooShortAHistory_IsRejected_AtTheDocumentedMinimum` | behavior, known answer | no | The default minimum history is 14 (worked out in the test's comment from holdout 0.33 and the 10-transaction training minimum, and stated in README section 8.2); Build accepts 14 and refuses 13; the minimum is 10 with no holdout and 12 with W 12. |
@@ -226,9 +230,9 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FolderJournalSourceTests.Move_ToATakenName_UsesTheLowestFreeNumber_AndOverwritesNothing` | behavior | no | With day1 and day1.2 already taken, the moves get day1.1 and then day1.3, and all four files keep their own content. |
 | `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound` | source rule | no | Runs the word-splitting scanner (`ForbiddenIdentifierScanner`) on 50 C# snippets (plain, camel, snake and capital forms, plurals, names declared in interpolation holes, names after numbers, `#define`/`#undef`/`#if`/`#elif` symbols, Unicode escapes, a zero-width joiner) and checks it reports exactly one hit, naming the expected identifier as written. |
 | `ForbiddenIdentifierTests.Hits_ReportTheirLineNumber` | source rule | no | Scans a snippet where the forbidden name follows a comment and a two-line verbatim string and checks the single hit is reported on line 4, so blanking keeps line breaks. |
-| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | source rule | no | Checks the scanner reports nothing for look-alike words (`Span`, `expand`, `panel`, `spans`, `panes`), forbidden words split across separate identifiers, and forbidden words that occur only in comments, string or char text, `#region`/`#error`/`#warning` text, a comment on a directive line, or escapes inside a string or comment. |
+| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | source rule | no | The test project's identifier scanner reports no hit for 17 C# snippets: look-alike words (Span, expand, Company, Pane, panel, and plurals such as spans), forbidden words inside comments, regular, verbatim and interpolated string text, a comment inside a hole, #region, #error, #warning and #endregion text, escapes inside a string, and a hex number. |
 | `ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers` | source rule | no | Reads every `.cs` file under `src/` (bin and obj excluded, at least 5 files) as text and checks the scanner, which splits identifiers into words, finds no identifier or directive symbol naming pan, card number, cardholder, cvv or expiry, singular or plural. |
-| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | source rule | no | Checks the scanner throws `NotSupportedException` on a raw string literal (`"""raw"""`) instead of skipping code it cannot read. |
+| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | source rule | no | The scanner throws NotSupportedException on a plain, an interpolated and a $$ raw string literal, so it can't silently skip code it doesn't understand. |
 | `FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows` | behavior | no | With no smoothing or holdout, an unseen symbol gets window log-likelihood negative infinity, a score equal to FraudScorer.Confidence and tail 1/(n + 1). |
 | `FraudScorerTests.BaselineTail_CountsTiesAsAtMostAsLikely` | behavior | no | BaselineTail on the baseline -5, -3, -3, -1 gives 1/5, 2/5, 4/5, 5/5 and 1/5 for -6, -5, -3, 0 and negative infinity, so ties count as at most as likely. |
 | `FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay` | behavior | no | With W 3, the baseline equals the sorted means of three conditioned steps (from the model's own StepLogLikelihoods) for every window ending in the held-out part. |
@@ -278,7 +282,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HarnessScoreTests.Score_AServerCertificateThatIsntPinned_IsRefused_AndNothingIsCounted` | behavior | no | `score` pinning a thumbprint other than the real server's exits 2, prints nothing, and its error mentions the pinned certificate. |
 | `HarnessScoreTests.Score_AServerThatIsntThere_Exit2_AndNothingIsCounted` | behavior | no | `score` against an address with no server exits 2 and prints nothing. |
 | `HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem` | behavior | no | `score` against the real server trained on 2 harness cards prints the same counts as an in-process run of the server's CardProfile and FraudScorer over the same purchases. |
-| `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing` | behavior | no | Eight bad `score` settings (no or wrong password, http or non-address URL, bad thumbprint, absent .pfx, an option it doesn't take) each exit 2 with the expected message, print nothing, and the error holds neither the card number nor the password. |
+| `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing` | behavior | no | The harness tool's score command, given 8 bad settings (no password, wrong password, http URL, non-address URL, short or non-hex thumbprint, missing .pfx, an option score doesn't take), exits 2 with no output and writes the expected message. Its error text holds neither the changed value, nor the password, nor 4111111111111111. |
 | `HarnessScriptTests.AJournalNobodyIngests_FailsAtTheTimeLimit_Exit1_AndIsLeftForTheServer` | behavior | no | Invoke-Harness.ps1 with nothing ingesting exits 1, prints the not-ingested-within-2-s FAIL and the journal RESULT line, and leaves only the journal file in the folder. |
 | `HarnessScriptTests.AJournalThatVanishes_IsNotTakenAsIngested_EvenWithAnEarlierArchivedCopy` | behavior | no | With an identical copy already in archive/ and the new journal deleted rather than archived, the script exits 1 with the not-ingested FAIL. |
 | `HarnessScriptTests.AJournalTheServerQuarantines_Fails_Exit1` | behavior | no | When a stand-in moves the journal to quarantine/, the script exits 1 with the quarantined FAIL and the journal RESULT line. |
@@ -312,7 +316,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HmmModelFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented model gives exactly the 134-byte JSON in docs/formats/hmm-model-v1.md. |
 | `IngestionLoopTests.ARunThatFails_IsLogged_AndTheNextRunTriesAgain` | behavior | no | After a stand-in run throws IOException, an Error entry with the fixed text and the exception type is logged, and a second run happens. |
 | `IngestionLoopTests.ARun_StartsAsTheLoopStarts` | behavior | no | With the server already started, a stand-in run begins within 10 seconds of the loop starting. |
-| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndABadNameIsNeverLogged` | behavior | no | Four handled files (archived, kept for retry, rejected, bad name) give exactly four log lines with the expected levels, wording and counts, and no SHA-256 prefix is logged. |
+| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | behavior | no | Runs the real IngestionLoop with a stand-in run that returns four handled files (archived, retry, rejected, bad name). It checks that the loop writes exactly one log line per file, each with the exact level and text for its outcome: the file, the client, the counts, "Delete it by hand" for a rejected file, and a bad-name line that names only the client. It also checks that no SHA-256 prefix reaches the log. |
 | `IngestionLoopTests.NoRun_StartsBeforeTheServerHasStarted` | behavior | no | No run happens in the 300 ms before ApplicationStarted fires, and a run happens once it fires. |
 | `IngestionLoopTests.Runs_AreOneAtATime_WithTheIntervalBetweenTheEndOfOneAndTheStartOfTheNext` | behavior | no | With runs longer than the interval, never two run at once, and each starts at least the interval (less 15 ms) after the previous one ended. |
 | `IngestionLoopTests.Stopping_BeforeTheServerHasStarted_EndsAtOnce_WithNoRun` | behavior | no | Stopping while the loop waits for the server to start finishes in under 5 seconds, with no run and no log entry. |
@@ -351,7 +355,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14` | behavior | no | A card left cold at 13 is trained on all 14 transactions when a second file adds one: the profile bytes equal CardProfile.Build's, and the audit lines agree. |
 | `JournalIngestorTests.ADamagedStoredHistory_IsReported_AndTheFileStaysForRetry` | behavior | no | A truncated stored history gives a retry entry with cards_failed 1. The history is not overwritten, the file stays, and no profile is built. |
 | `JournalIngestorTests.ADamagedStoredProfile_IsReported_AndTheFileStaysForRetry` | behavior | no | A truncated stored profile gives a retry entry with cards_failed 1. The profile is left untouched and the new file stays. |
-| `JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName` | behavior | no | A file whose name breaks the rules moves unread to quarantine/ as its SHA-256 plus .jsonl, and its audit line is the bad_name form with file null. |
+| `JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName` | behavior | no | For five bad file names (a card number, a dotted card number, a leading dot, a space, non-ASCII), ingestion moves the file unchanged to quarantine/ as its SHA-256 plus .jsonl. It writes exactly one bad_name audit line with file null and no part of the name, and none of the file's content is read. |
 | `JournalIngestorTests.AFolderWhoseNameIsNotAClientId_IsLeftAlone` | behavior | no | Files in folders whose names are not client ids are not handled, moved or recorded, and nothing is written under the model root. |
 | `JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory` | behavior | no | Two files, handled in name order, merge into one history of 21 in seq order, and the profile is rebuilt on all 21 (compared with CardProfile.Build's bytes). |
 | `JournalIngestorTests.ALinkToAnotherClientsFile_IsLeftAlone` | behavior | no | A symlink in client A to client B's archived file is not handled: A gets no history and no audit log, and both the link and B's file stay. |
@@ -360,7 +364,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `JournalIngestorTests.LinesThatDisagreeAboutASeq_AreAllSeqConflicts_AndARepeatCountsOnce` | behavior | no | All lines that give a new seq different symbols are SeqConflicts and none is used, an identical repeat is stored once, and the audit counts and reasons agree. |
 | `JournalIngestorTests.Records_AreGroupedByCustomerAndCard_AndOrderedBySeq` | behavior | no | Interleaved lines in reverse order go into one seq-ordered history per (customer, card), and the trained profile equals one trained in seq order, not file order. |
 | `JournalIngestorTests.ReprocessingAFile_ChangesNoModelState` | behavior | no | Sending the same file again, then a partial repeat, leaves the history and profile bytes unchanged. The audit shows new 0, and the second copy is archived as day1.1.jsonl. |
-| `JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent` | behavior | no | The audit text equals a hand-written line (counts, plus SeqConflict and reader reasons in line order) and holds no tokens, categories or other content from the file. |
+| `JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent` | behavior | no | An 18-line journal with a seq conflict, an unknown property and a bad category gives exactly the expected archived audit line: records 14, new 14, four quarantined lines with their reasons, 0 cards trained. The line holds none of the tokens, categories or other line content. |
 | `JournalIngestorTests.TheDocumentedJournal_IsArchived_WithTheDocumentedAuditLine` | behavior, known answer | no | Ingesting the journal format's example writes exactly line 1 of the docs/formats/audit-v1.md example, archives the file unchanged, and stores its three records in two untrained histories. |
 | `JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays` | behavior | no | A later line that gives a stored seq another symbol is a SeqConflict and the stored symbol stays. A repeat with the same symbol is not new, and a new seq is added. |
 | `JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs` | behavior | no | The same file in two client folders gives each client its own history, profile, audit log and model folder. |
@@ -474,7 +478,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerTests.AzureMode_RefusesToStart` | behavior | no | Mode "Azure" in any case or with spaces makes ServerHost.Create throw with the exact "not built yet" message. |
 | `ServerTests.CertificatesFromTheTool_WorkWithTheServer` | behavior | no | With the server certificate, authority and allowlist from CertificateSet.Write, the running server accepts the allowlisted client-a and refuses client-b with 403. |
 | `ServerTests.ClientId_NeverComesFromAHeaderOrTheQuery` | behavior | no | client-a's request naming client-b in the query and two headers is still identified as client-a. |
-| `ServerTests.DevelopmentEnvironment_IsNeverUsed_SoNoErrorShowsItsDetails` | behavior | no | With ASPNETCORE_ENVIRONMENT=Development the server still runs as Production, and a thrown exception gives 500 with a body holding neither its message nor its type. |
+| `ServerTests.DevelopmentEnvironment_IsNeverUsed_SoNoErrorShowsItsDetails` | behavior, known answer | no | With ASPNETCORE_ENVIRONMENT=Development, the real server over TLS still runs as Production. An exception in a test endpoint gives 500 with a body of exactly `{"error":"internal"}` (the bytes in README §3.1, which the test cites), without the exception's message or type. |
 | `ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate` | behavior | no | A request whose only certificate is a forged X-ARR-ClientCert header gets 401 with the same status, content type and body as one without the header. |
 | `ServerTests.ForgedHeader_DoesNotChangeTheClient` | behavior | no | client-b's handshake certificate with a forged header for client-a is still identified as client-b. |
 | `ServerTests.ForgedHeader_DoesNotHelpARejectedHandshakeCertificate` | behavior | no | An unlisted handshake certificate with a forged header for client-a still gets 403 certificate_not_accepted. |
@@ -609,6 +613,44 @@ The reviewers' other close calls stand as they decided them; their findings say 
 5. **`UnsupportedRawStringLiteral_Throws` tests only one form** (line 132): a plain `"""` literal. Interpolated raw strings (`$"""`, `$$"""`) reach the same throwing branch (ForbiddenIdentifierScanner.cs lines 292-299), but no test covers them. This is minor.
 6. **`ServerSource_HasNoForbiddenIdentifiers` scans only `*.cs` files** (line 18). A conditional-compilation symbol defined in a project file (`<DefineConstants>` in a `.csproj` or `Directory.Build.props`) is never scanned. It would be caught only where a `#if`/`#elif` in a `.cs` file uses it. That matches the README's SM-PRIV-006 text, which names only directive lines. It is narrower than the repository's CLAUDE.md rule, which covers any "conditional-compilation symbol in `src/`". No such symbol exists today: I read the three `src` project files and `Directory.Build.props`.
 
+### Group 10: eight methods changed for assertions that couldn't fail (#37)
+
+1. `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` (tests/SecretModel.Tests/Scoring/CardProfileTests.cs:25-34): the expected model comes from the code under test. Lines 29-31 call HiddenMarkovModel.CreateRandom, Train and CardProfile.Smooth, the same calls Build makes (src/SecretModel.Core/Scoring/CardProfile.cs:151-154). That is enough for what the name claims, which data the model was trained on, but it is no independent check of training or smoothing. The split length on line 25 uses the code's own formula (CardProfile.cs:204-205); the literal 101 on line 33 anchors it. The baseline half of SM-SCORE-012, the category the test carries, is checked by count only (line 34). A baseline built from any 49 windows, for example the 49 oldest ones inside the training part, would still pass.
+
+2. `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` and `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` (ForbiddenIdentifierTests.cs:97-139): the kind was a close call. The scanner lives in the test project (tests/SecretModel.Tests/Privacy/ForbiddenIdentifierScanner.cs), not in src/ or tools/. So neither test runs code under test in the brief's sense, which rules out `behavior`. Both hand C# text to a text scanner that never compiles or runs it, so I chose `source rule`. Source text only is `no` for both:
+   - Their assertions check the scanner's hits, or its exception, on inline snippets. They don't check the repository's code files.
+   - The scanner really splits identifiers into words (`Words` and `WordPattern`, lines 47 and 78-79). `ForbiddenReason` (lines 90-108) checks single words and the card+number and card+holder pairs, with plurals handled at lines 111-116. It is not a substring search.
+
+   On its own, OtherWords would also pass with a scanner that never reports anything. Its complement is ForbiddenIdentifiers_AreFound, as the file header says (lines 6-9).
+
+3. `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing` (tests/SecretModel.Tests/Harness/HarnessScoreTests.cs:146-176): the name claims more than the test checks. Each row checks only three things: the one setting it changes (line 172), the password (line 175) and 4111111111111111 (line 171).
+   - In the "no password" and "a wrong password" rows (lines 146-147), the changed setting is `--url`, set to its own default. The value checked is therefore the URL, not the value at issue.
+   - The client .pfx path and the server thumbprint are checked only in the rows that change them. A wrong-password message that repeated the .pfx path would pass.
+   - Line 171 can fail only in the "not an address" row, where line 172 checks the same value.
+
+   The kind is `behavior` only: exit code 2 is documented in README §11.1, but the expected messages are the tool's own strings and appear in no independent source.
+
+4. `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` (tests/SecretModel.Tests/Hosting/IngestionLoopTests.cs:181-219): the test carries SM-PRIV-005, but no value that fails SM-PRIV-002 ever reaches the loop.
+   - A bad-name entry carries no name (`AuditEntry.BadName`, line 192).
+   - The logger is the test's CapturedLogs, attached directly (lines 236-239), without the server's GuardedLoggerProvider.
+
+   So the test shows that the bad-name line names only the client and holds no hash. It does not show that a card-number-like value is kept out of the log. The comment at lines 185-186 says that end-to-end check is in ServerIngestionTests, which is not in this group. Line 219 can't fail once the exact comparison on line 218 has passed.
+
+5. `JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName` and `JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent` (tests/SecretModel.Tests/Journal/JournalIngestorTests.cs:229-256 and 571-584): the kind was a close call between `behavior` and `known answer`. Each test writes its exact expected audit line by hand, in the shape docs/formats/audit-v1.md specifies, with the hash from .NET's SHA256 rather than from the code under test. But neither line is one of the format's documented examples (audit-v1.md:58-63), and neither test names a source for it, so I chose `behavior` only. The DoesNotContain checks (lines 250-254 and 580) are covered by the exact comparisons that follow them (lines 256 and 581) and add no failure case of their own. Per the file header (lines 1-2), they come first only so that a failure names the leak.
+
+6. `ServerTests.DevelopmentEnvironment_IsNeverUsed_SoNoErrorShowsItsDetails` (tests/SecretModel.Tests/Hosting/ServerTests.cs:262-291): I chose `known answer` because the expected body `{"error":"internal"}` is the exact text README §3.1 gives, and the assertion message cites that section (line 290). That was a close call: it is a one-line documented constant, not a computed golden value. Separately, the body assertions probably don't depend on the environment. ServerHost registers its own exception handler (src/SecretModel.Api/Hosting/ServerHost.cs:104-107), which runs inside the developer exception page that ASP.NET Core adds in Development. A server that ran as Development would therefore probably still answer `{"error":"internal"}`. The assertion that would catch such a regression is line 285 (EnvironmentName is "Production"), backed by ServerHost.cs:57-61. The test can still fail, but the "So" in its name overstates how much the body check depends on the environment. I judged this from the code only; nothing was run.
+
+### Group 11: one method changed again after group 10 (#37)
+
+1. Kind (close call): the expected log lines are fixed literals (tests/SecretModel.Tests/Hosting/IngestionLoopTests.cs lines 211-217), but no independent source gives their exact wording. README §3.3 says only what a line contains (file, client, outcome, counts, "delete it by hand", no bad name), and no file in `docs/formats` covers log lines. So this is `behavior` only, not `known answer`.
+
+2. The `SM-PRIV-005` TestCategory (line 182) claims more than this test can show. SM-PRIV-005 is about fields that failed SM-PRIV-002, and no value in the test fails it: the SHA-256 constant (line 23), the file names and the client ids contain no run of 13 digits. The loop's logger is also built straight on CapturedLogs, not behind GuardedLoggerProvider (lines 236-239).
+   - The bad-name entry carries no name at all. `AuditEntry.BadName` stores `File = null` (src/SecretModel.Core/Journal/AuditEntry.cs lines 103-104), so if the loop tried to log a bad name, this test could not see it.
+   - The comment at lines 185-186 admits this and points to ServerIngestionTests (lines 74-75) for the end-to-end check. The renamed method no longer claims more than it checks.
+   - What remains here for SM-PRIV-005 is indirect. The loop's lines carry only fields that follow the name rules (file name, client id, counts) and no hash prefix.
+
+3. The retry entry uses the same value for records and new (40 and 40, line 190). So a loop that swapped `{Records}` and `{New}` in the retry message (src/SecretModel.Api/Hosting/IngestionLoop.cs lines 87-88) would still pass. The archived entry uses different values (300 and 290) and would catch that swap, but only in the archived line.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -678,9 +720,42 @@ Group 9's findings were read against the code at `c4c1b0d`:
   nothing, so the test file's header claimed too much; #36 corrects the header (a comment; no test
   method changed). Its rows `char c = 'p';` and `int x = 0x3A3;` hold no forbidden word, so they can
   fail only if the scanner throws. They are left for the pull request on assertions that can't fail.
+  #37 replaces `char c = 'p';` with a row that can fail and says why `int x = 0x3A3;` can fail only by
+  throwing: no forbidden word is spelled with a number's letters.
 - The fifth is real: `$"""` and `$$"""` reach the same throwing branch (`StringPrefixLength`), but
-  no test uses them. Left for a later pull request.
+  no test uses them. Left for a later pull request. #37 adds both to the test.
 - The sixth is real, and came from #36's own `CLAUDE.md` wording, which covered any
   conditional-compilation symbol in `src/`. The scan reads only `.cs` files, so a `<DefineConstants>`
   symbol in a project file isn't scanned; no project file in the repository has one (measured).
   Edwin West chose to narrow `CLAUDE.md` to what the README says and the scan does.
+
+Group 10's findings were read against the code at `696e194`. #37 changed the five assertions the first
+review found couldn't fail (groups 1, 3, 4 and 5 above) and two rows group 9 found; each changed
+assertion was seen failing under breaks PS-003-b, SCORE-012-b, PRIV-004-b, JRNL-008-b and PRIV-002-b,
+recorded at `696e194`, and the two scanner rows against deliberately wrong scanners in a scratch copy.
+- The first is real and older than #37: the expected model comes from the same training code, and the
+  baseline is checked by count only. Left for the pull requests on tests that can't catch their own
+  fault (Scoring and HMM).
+- The second is the close call on kind: `source rule`, as Edwin West decided for these tests in #36.
+- The third is real: each row checks only the setting it changed, the password and the card number, so
+  a message repeating another typed value (the `.pfx` path on the wrong-password row) would pass.
+  Checking every typed value needs care, since `--cards 1` is too short to search for. Left for later.
+- The fourth is real and was fixed in #37 at Edwin West's word: the hash check ran after an exact match
+  whose lines hold no hash. It now runs first (`49050d2`); break PRIV-005-b (the bad-name line logs the
+  SHA-256) failed it, recorded at `49050d2`. The point about the SM-PRIV-005 tag is left for the pull
+  request on tags that don't fit.
+- The fifth is as designed: each `DoesNotContain` overlaps with the exact match after it, and both can
+  fail (JRNL-008-b and PRIV-002-b fail the `DoesNotContain` first). On the `café.jsonl` row the name
+  check can't see a recorded name, because the audit writer escapes the `é`; the exact match catches it.
+- The sixth is as designed: the body check doesn't depend on the environment. It fails when the
+  server's own error handler is gone (PRIV-004-b); the environment assertion catches Development.
+  Comparing with the README's documented body makes the test `known answer` too, so SM-PRIV-004's kind
+  is `behavior, known answer`.
+
+Group 11's findings were read against the code at `49050d2`:
+- The first is the close call on kind: `behavior` only, as before.
+- The second repeats group 10's point about the SM-PRIV-005 tag, left for the pull request on tags that
+  don't fit. The reviewer notes that the renamed method no longer claims more than it checks.
+- The third is real and older than #37: the retry entry has 40 records and 40 new, so a swap of the two
+  in the retry line would pass. Left for the pull requests on tests that can't catch their own fault
+  (Hosting).

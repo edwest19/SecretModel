@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29; the bad-settings test checks
+// that nothing typed is repeated, 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for the harness tool's score command (README §11.1, SM-PS-003): it sends every purchase to
 // the real Home-mode server over TLS with the client's certificate, accepts only the pinned server
@@ -168,7 +169,11 @@ public sealed class HarnessScoreTests
         Assert.AreEqual("", output, what);
         Assert.Contains(expected, error, what);
         Assert.DoesNotContain("4111111111111111", error, what);
-        Assert.DoesNotContain(password.Length > 0 ? password : "(no password)", error, what);
+        Assert.DoesNotContain(settings[option], error, $"{what}: what was typed is never repeated (README §11.1)");
+        if (password.Length > 0)
+        {
+            Assert.DoesNotContain(password, error, what);  // with no password there is nothing to repeat
+        }
     }
 
     /// <summary>A server whose journal of <paramref name="cards"/> harness cards (seed 1, 300 purchases) has been ingested.</summary>

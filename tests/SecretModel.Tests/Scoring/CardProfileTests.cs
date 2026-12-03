@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; the training split is taken from
+// the default options, 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for how a card's profile is built: README SM-SCORE-012 (held-out baseline) and SM-SCORE-013
 // (emission smoothing), plus option checks.
@@ -21,7 +22,7 @@ public sealed class CardProfileTests
     public void Model_IsTrainedOnTheOlderPartOnly()
     {
         int[] history = new SyntheticShopper(11).History(150);
-        int trainLength = 150 - (int)Math.Floor(150 * 0.33);
+        int trainLength = 150 - (int)Math.Floor(150 * Defaults.HoldoutFraction);
 
         CardProfile profile = CardProfile.Build(history, Defaults);
 
@@ -29,7 +30,7 @@ public sealed class CardProfileTests
             HiddenMarkovModel.CreateRandom(Defaults.Seed).Train([history[..trainLength]], Defaults.MaxIterations, Defaults.Tolerance).Model,
             Defaults);
         HiddenMarkovModelTests.AssertBitIdentical(expected, profile.Model);
-        Assert.AreEqual(101, trainLength);
+        Assert.AreEqual(101, trainLength, "README SM-SCORE-012: h = 0.33 by default, so 150 - floor(150 x 0.33) = 101.");
         Assert.HasCount(150 - trainLength, profile.Baseline, "One baseline window per held-out transaction when W = 1.");
     }
 

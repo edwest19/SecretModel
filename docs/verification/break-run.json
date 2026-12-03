@@ -119,6 +119,30 @@
     "total_cases": 1129,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "696e194770c99254292ee8c29a638e92777e04da",
+   "date": "2026-12-03",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1131,
+    "failed_cases": 0
+   }
+  },
+  {
+   "commit": "49050d243d9333e7bdbac9eba2dedd731e6d6990",
+   "date": "2026-12-03",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1131,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -2167,6 +2191,107 @@
     "ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers"
    ],
    "seconds": 68
+  },
+  {
+   "id": "PS-003-b",
+   "requirement": "SM-PS-003",
+   "commit": "696e194770c99254292ee8c29a638e92777e04da",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 3,
+   "failed_tests": [
+    "HarnessNegativeTests.Negative_RefusesBadSettings_Exit2_RepeatingNothing",
+    "HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing"
+   ],
+   "seconds": 73
+  },
+  {
+   "id": "SCORE-012-b",
+   "requirement": "SM-SCORE-012",
+   "commit": "696e194770c99254292ee8c29a638e92777e04da",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 13,
+   "failed_tests": [
+    "CardProfileTests.Defaults_AreTheMeasuredSettings",
+    "CardProfileTests.Model_IsTrainedOnTheOlderPartOnly",
+    "CardProfileTests.TooShortAHistory_IsRejected_AtTheDocumentedMinimum",
+    "FraudScorerTests.HistoryLength_DecidesWhetherReviewAndFraudArePossible",
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14",
+    "JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent"
+   ],
+   "seconds": 68
+  },
+  {
+   "id": "PRIV-004-b",
+   "requirement": "SM-PRIV-004",
+   "commit": "696e194770c99254292ee8c29a638e92777e04da",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 3,
+   "failed_tests": [
+    "ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly",
+    "ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly",
+    "ServerTests.DevelopmentEnvironment_IsNeverUsed_SoNoErrorShowsItsDetails"
+   ],
+   "seconds": 71
+  },
+  {
+   "id": "JRNL-008-b",
+   "requirement": "SM-JRNL-008",
+   "commit": "696e194770c99254292ee8c29a638e92777e04da",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 26,
+   "failed_tests": [
+    "AuditFileTests.QuarantinedLines_AreWrittenInLineOrder",
+    "AuditFileTests.Time_IsWrittenInUtc_ToTheSecond",
+    "AuditFileTests.Write_MatchesTheDocumentedBytes",
+    "BlobAuditLogTests.AnAppendThatLostARace_FailsLoudly_AndDropsNoOtherWritersLine",
+    "BlobAuditLogTests.AnAppendThatLostTheRaceToStartTheLog_FailsLoudly_AndLeavesTheWinnersLine",
+    "BlobAuditLogTests.Append_AddsOneLinePerEntry_InOneBlobNamedFromTheClientHashOnly",
+    "BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores",
+    "BlobAuditLogTests.TwoClients_HaveSeparateLogs",
+    "BlobJournalSourceTests.Ingestor_ArchivesTheDocumentedJournal_WithTheDocumentedAuditLine",
+    "BlobJournalSourceTests.Ingestor_KeepsAFileForRetry_WhenACardCannotBeSaved_AndArchivesItOnTheNextRun",
+    "BlobJournalSourceTests.Ingestor_QuarantinesARejectedFileUnchanged_AndAFileWithABadNameAsItsSha256",
+    "BlobJournalSourceTests.Ingestor_TakesTheClientFromTheFolder_AndKeepsClientsApart",
+    "FileAuditLogTests.Append_AddsOneLinePerEntry_AtThePathFromTheClientHashOnly",
+    "FileAuditLogTests.TwoClients_HaveSeparateLogs",
+    "JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName",
+    "JournalIngestorTests.ARejectedFile_MovesToQuarantineUnchanged_AndNothingFromItIsUsed",
+    "JournalIngestorTests.Records_AreGroupedByCustomerAndCard_AndOrderedBySeq",
+    "JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent",
+    "JournalIngestorTests.TheDocumentedJournal_IsArchived_WithTheDocumentedAuditLine",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved"
+   ],
+   "seconds": 69
+  },
+  {
+   "id": "PRIV-002-b",
+   "requirement": "SM-PRIV-002",
+   "commit": "696e194770c99254292ee8c29a638e92777e04da",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 6,
+   "failed_tests": [
+    "BlobJournalSourceTests.Ingestor_QuarantinesARejectedFileUnchanged_AndAFileWithABadNameAsItsSha256",
+    "JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName"
+   ],
+   "seconds": 73
+  },
+  {
+   "id": "PRIV-005-b",
+   "requirement": "SM-PRIV-005",
+   "commit": "49050d243d9333e7bdbac9eba2dedd731e6d6990",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 1,
+   "failed_tests": [
+    "IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient"
+   ],
+   "seconds": 69
   }
  ]
 }

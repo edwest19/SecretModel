@@ -1,6 +1,7 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; PRIV-006-b's rows added
 // 2026-12-02, after the independent review; PRIV-006-e's rows (names after numbers, directives'
-// symbols, Unicode escapes, formatting characters) added 2026-12-03. AI-generated.
+// symbols, Unicode escapes, formatting characters) added 2026-12-03; a char-literal row that can fail and
+// interpolated raw strings, 2026-12-03, after review group 9. AI-generated.
 //
 // Tests for README SM-PRIV-006. The first test scans the real server source; the others check the
 // scanner itself. A scanner that silently found nothing would fail ForbiddenIdentifiers_AreFound and
@@ -102,9 +103,9 @@ public sealed class ForbiddenIdentifierTests
     [DataRow("string s = \"pan cvv expiry\";")]
     [DataRow("string s = @\"card number\";")]
     [DataRow("string s = $\"value {x} pan\";")]
-    [DataRow("char c = 'p';")]
+    [DataRow("char q = '\"'; string s = \"pan\";")]                 // a quote in a char literal opens no string
     [DataRow("#region pan helpers")]
-    [DataRow("int x = 0x3A3;")]
+    [DataRow("int x = 0x3A3;")]   // fails only if the scanner throws: no forbidden word is spelled with a number's letters
     [DataRow("string CardToken; int Number; string Holder;")]
     [DataRow("Span<byte> spans; int expands; string Companies; Pane[] panes; string URLs; int IDs;")]
     [DataRow("string s = $\"{x} pans cvvs card numbers\";")]           // plural words in a string's text
@@ -129,9 +130,12 @@ public sealed class ForbiddenIdentifierTests
 
     [TestMethod]
     [TestCategory("SM-PRIV-006")]
-    public void UnsupportedRawStringLiteral_Throws()
+    [DataRow("string s = \"\"\"raw\"\"\";")]
+    [DataRow("string s = $\"\"\"raw {x}\"\"\";")]
+    [DataRow("string s = $$\"\"\"raw {{x}}\"\"\";")]
+    public void UnsupportedRawStringLiteral_Throws(string code)
     {
-        Assert.ThrowsExactly<NotSupportedException>(() => ForbiddenIdentifierScanner.Scan("string s = \"\"\"raw\"\"\";"));
+        Assert.ThrowsExactly<NotSupportedException>(() => ForbiddenIdentifierScanner.Scan(code));
     }
 
     private static string RepositoryRoot()
