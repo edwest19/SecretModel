@@ -1098,10 +1098,12 @@ Design approved by Edwin on 2026-11-30.
 
 **v0.36 (2026-12-03)**
 - Requirement tags that didn't fit, found by the independent review, now fit; no requirement changes,
-  and no test changes other than their tags. `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests`
+  and no test changes other than their tags and the one below. `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests`
   no longer carries SM-AUTH-006 (§3.3, two servers). `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused`
   no longer carries SM-SCORE-008: it checks the answer format's rule that every number is finite,
-  which §3.2 now states. `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes`
+  which §3.2 now states, and on review group 12's finding it now tries each of the answer's six
+  numbers with positive infinity, negative infinity and NaN (it tried one number, with two of them).
+  `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes`
   no longer carries SM-SCORE-006, whose verdict names `VerdictName_IsTheDocumentedName` still checks.
   The two damaged-profile store tests carry SM-STOR-007 instead of SM-STOR-005, and
   `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` carries

@@ -1,5 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; two tests' tags corrected,
-// 2026-12-03, after the independent review. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; two tests' tags corrected, and
+// the non-finite test widened to every number, 2026-12-03, after the independent review. AI-generated.
 //
 // Known-answer tests for the score response, version 1 (docs/formats/score-response-v1.md; README
 // §3.2 and SM-SCORE-009), the verdict names of SM-SCORE-006, and the format's rule that every number
@@ -65,10 +65,43 @@ public sealed class ScoreResponseTests
     public void VerdictName_IsTheDocumentedName(Verdict verdict, string name) =>
         Assert.AreEqual(name, ScoreResponse.VerdictName(verdict));
 
+    // Each of the answer's six numbers, with each value that isn't finite.
     [TestMethod]
-    [DataRow(double.NegativeInfinity)]
-    [DataRow(double.NaN)]
-    public void Write_ANumberThatIsNotFinite_IsRefused(double value) =>
-        Assert.ThrowsExactly<ArgumentException>(() => ScoreResponse.Write(
-            "tok_txn_feedfacefeedfacefeed0001", new ScoreResult(0.5, Verdict.Review, 0.5, [], value, 0.5, -3, -1, [0])));
+    [DataRow("fraud_score", double.PositiveInfinity)]
+    [DataRow("fraud_score", double.NegativeInfinity)]
+    [DataRow("fraud_score", double.NaN)]
+    [DataRow("confidence", double.PositiveInfinity)]
+    [DataRow("confidence", double.NegativeInfinity)]
+    [DataRow("confidence", double.NaN)]
+    [DataRow("window_log_likelihood", double.PositiveInfinity)]
+    [DataRow("window_log_likelihood", double.NegativeInfinity)]
+    [DataRow("window_log_likelihood", double.NaN)]
+    [DataRow("baseline_tail", double.PositiveInfinity)]
+    [DataRow("baseline_tail", double.NegativeInfinity)]
+    [DataRow("baseline_tail", double.NaN)]
+    [DataRow("expected_range[0]", double.PositiveInfinity)]
+    [DataRow("expected_range[0]", double.NegativeInfinity)]
+    [DataRow("expected_range[0]", double.NaN)]
+    [DataRow("expected_range[1]", double.PositiveInfinity)]
+    [DataRow("expected_range[1]", double.NegativeInfinity)]
+    [DataRow("expected_range[1]", double.NaN)]
+    public void Write_ANumberThatIsNotFinite_IsRefused(string number, double value)
+    {
+        const string Token = "tok_txn_feedfacefeedfacefeed0001";
+        var finite = new ScoreResult(0.5, Verdict.Review, 0.5, [], -2, 0.5, -3, -1, [0]);
+        ScoreResult result = number switch
+        {
+            "fraud_score" => finite with { FraudScore = value },
+            "confidence" => finite with { Confidence = value },
+            "window_log_likelihood" => finite with { WindowLogLikelihood = value },
+            "baseline_tail" => finite with { BaselineTail = value },
+            "expected_range[0]" => finite with { ExpectedLow = value },
+            "expected_range[1]" => finite with { ExpectedHigh = value },
+            _ => throw new ArgumentOutOfRangeException(nameof(number)),
+        };
+
+        // The same answer with every number finite is written, so only the number that isn't finite is refused.
+        Assert.IsNotEmpty(ScoreResponse.Write(Token, finite));
+        Assert.ThrowsExactly<ArgumentException>(() => ScoreResponse.Write(Token, result));
+    }
 }
