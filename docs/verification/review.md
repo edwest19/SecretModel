@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e). AI-generated. -->
 
 # Independent review of the tests
 
@@ -18,7 +18,8 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   with the same brief and a copy made the same way, before its pull request is merged. Group 7
   reviewed `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` at `931fa89`, after it
   changed for SCORE-003-b (#33). Group 8 reviewed the five `ForbiddenIdentifierTests` methods at
-  `537a9fa`, after the scanner they rest on changed for PRIV-006-b (#34).
+  `537a9fa`, after the scanner they rest on changed for PRIV-006-b (#34), and group 9 reviewed them
+  again at `c4c1b0d`, after it changed for PRIV-006-e (#36).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -45,6 +46,7 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 6 | Verification (the five SM-VER-002 tests) | 5 |
 | 7 | Scoring (one test changed in #33) | 1 |
 | 8 | Privacy (the five SM-PRIV-006 tests, scanner changed in #34) | 5 |
+| 9 | Privacy (the five SM-PRIV-006 tests, scanner changed in #36) | 5 |
 
 ## Changes after the review
 
@@ -57,6 +59,14 @@ Edwin West's decisions, 2026-12-01:
   had `inspection`.
 - **A card number in words:** in one of group 3's findings, the published Visa test card number is
   written in words, as the break records do.
+
+Edwin West's decision, 2026-12-03:
+
+- **The four scanner tests stay `source rule`:** `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound`,
+  `Hits_ReportTheirLineNumber`, `OtherWords_CommentsAndStrings_AreNotHits` and
+  `UnsupportedRawStringLiteral_Throws`. Group 9 called them `behavior`, a close call (its first
+  finding); groups 3 and 8 called them `source rule`. The brief's `behavior` means running code in
+  `src/` or `tools/`, and the scanner these tests run is test code in `tests/`.
 
 The reviewers' other close calls stand as they decided them; their findings say why.
 
@@ -214,11 +224,11 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FolderJournalSourceTests.Move_IntoAFolderThatIsALink_IsRefused_AndMovesNothing` | behavior | no | When archive/ or quarantine/ is a link to another client's folder, MoveAsync throws an IOException that names no file. The file stays and the other folder stays empty. |
 | `FolderJournalSourceTests.Move_ToAQuarantine_UnderAnotherName` | behavior | no | A file moves into quarantine/ under the new name it is given, with its content. |
 | `FolderJournalSourceTests.Move_ToATakenName_UsesTheLowestFreeNumber_AndOverwritesNothing` | behavior | no | With day1 and day1.2 already taken, the moves get day1.1 and then day1.3, and all four files keep their own content. |
-| `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound` | source rule | no | Runs the test-side ForbiddenIdentifierScanner on 32 hand-written C# snippets and checks it reports exactly one hit with the expected identifier: forbidden words in any casing, snake case, run-together cardnumber/cardholder, plurals (PANs, Expiries), an @-prefixed name, names after tricky char, verbatim, escaped and nested literals, and names declared inside interpolation holes (lambda, out variable, pattern). |
-| `ForbiddenIdentifierTests.Hits_ReportTheirLineNumber` | source rule | no | Runs the scanner on a four-line snippet (a comment, then a verbatim string spanning two lines, then `int pan;`) and checks it gives one hit, reported on line 4. |
-| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | source rule | no | Runs the scanner on 14 snippets and checks it finds nothing: look-alike words (Span, expand, Company, Pane, panel and plurals such as spans, URLs), forbidden words only in line, block and doc comments, in string, verbatim and char literals, in an interpolated string's text, in a comment inside a hole, on a #region line, a hex literal, and card, number and holder as separate identifiers. |
-| `ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers` | source rule | no | Reads every .cs file under src/ (at least 5, bin and obj skipped) as text and checks the scanner, which strips comments, literals and directives and splits identifiers into words, finds no pan, card number, cardholder, cvv or expiry word or plural in any identifier. |
-| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | source rule | no | Runs the scanner on a snippet holding a raw string literal and checks it throws NotSupportedException instead of skipping the code. |
+| `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound` | source rule | no | Runs the word-splitting scanner (`ForbiddenIdentifierScanner`) on 50 C# snippets (plain, camel, snake and capital forms, plurals, names declared in interpolation holes, names after numbers, `#define`/`#undef`/`#if`/`#elif` symbols, Unicode escapes, a zero-width joiner) and checks it reports exactly one hit, naming the expected identifier as written. |
+| `ForbiddenIdentifierTests.Hits_ReportTheirLineNumber` | source rule | no | Scans a snippet where the forbidden name follows a comment and a two-line verbatim string and checks the single hit is reported on line 4, so blanking keeps line breaks. |
+| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | source rule | no | Checks the scanner reports nothing for look-alike words (`Span`, `expand`, `panel`, `spans`, `panes`), forbidden words split across separate identifiers, and forbidden words that occur only in comments, string or char text, `#region`/`#error`/`#warning` text, a comment on a directive line, or escapes inside a string or comment. |
+| `ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers` | source rule | no | Reads every `.cs` file under `src/` (bin and obj excluded, at least 5 files) as text and checks the scanner, which splits identifiers into words, finds no identifier or directive symbol naming pan, card number, cardholder, cvv or expiry, singular or plural. |
+| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | source rule | no | Checks the scanner throws `NotSupportedException` on a raw string literal (`"""raw"""`) instead of skipping code it cannot read. |
 | `FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows` | behavior | no | With no smoothing or holdout, an unseen symbol gets window log-likelihood negative infinity, a score equal to FraudScorer.Confidence and tail 1/(n + 1). |
 | `FraudScorerTests.BaselineTail_CountsTiesAsAtMostAsLikely` | behavior | no | BaselineTail on the baseline -5, -3, -3, -1 gives 1/5, 2/5, 4/5, 5/5 and 1/5 for -6, -5, -3, 0 and negative infinity, so ties count as at most as likely. |
 | `FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay` | behavior | no | With W 3, the baseline equals the sorted means of three conditioned steps (from the model's own StepLogLikelihoods) for every window ending in the held-out part. |
@@ -590,6 +600,15 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 3. **Smaller gaps in the same scan, less likely in practice.** Whole preprocessor lines are blanked (`ForbiddenIdentifierScanner.cs` lines 103-107), so conditional-compilation symbols in `#define` and `#if` are never scanned. An identifier that uses a Unicode escape (for example `pan`, which is legal C# for `pan`) is cut at the backslash by `IdentifierPattern` (line 25) and is not matched. Neither case is covered by a test or mentioned in the scanner's header.
 
+### Group 9: Privacy (the five SM-PRIV-006 tests, scanner changed in #36)
+
+1. **Kind, close call (`ForbiddenIdentifiers_AreFound`, `Hits_ReportTheirLineNumber`, `OtherWords_CommentsAndStrings_AreNotHits`, `UnsupportedRawStringLiteral_Throws`).** These four tests run `ForbiddenIdentifierScanner`, which lives in the test project (`tests/SecretModel.Tests/Privacy/ForbiddenIdentifierScanner.cs`), not in `src/` or `tools/`. I chose `behavior` because the scanner is the check SM-PRIV-006 itself names ("Enforced by a test that splits identifiers into words") and these tests run it and check its results. None of the other kinds fits: they read no repository source and inspect no records or types. Even so, they test the checker, not the server. Whether the server source follows the rule depends only on `ServerSource_HasNoForbiddenIdentifiers`.
+2. **Kind, close call (not `known answer`) for `ForbiddenIdentifiers_AreFound` and `OtherWords_CommentsAndStrings_AreNotHits`.** Some rows repeat the README's own SM-PRIV-006 examples (`CardNumbers`, `PANs`, `a[1..pan]`, `1.Pan()`, `pan`, a zero-width joiner; `Span` and `expand` as non-hits; `#region`/`#error` text not scanned). But the README only says whether each one is a hit. It gives no value for the reported identifier string that the test compares, and the test does not cite the README as the source of its expected values. Most rows are the author's own cases. So: `behavior` only.
+3. **Source text only = `no` for `ServerSource_HasNoForbiddenIdentifiers`, checked as the brief asks.** The scanner does split identifiers into words. `RemoveNonCode` (ForbiddenIdentifierScanner.cs lines 121-192) first blanks comments, string and char text, numbers and the text of directives other than define/undef/if/elif. `IdentifierPattern` (line 40) then extracts whole identifiers. `NameAsCompiled` (lines 82-88) decodes escapes and drops formatting characters. `WordPattern` (line 47) splits each identifier on case and digit boundaries. `ForbiddenReason` (lines 90-108) compares whole words, plus `card` followed by `number`/`holder`. So `Span`, `expand` and `Company` are not hits. The test makes two assertions, both at ForbiddenIdentifierTests.cs lines 21 and 32: a file count of at least 5, and an empty hit list. Neither is a substring search.
+4. **`OtherWords_CommentsAndStrings_AreNotHits` would pass if the scanner returned nothing** (ForbiddenIdentifierTests.cs lines 113-116). It can only catch false positives. The file header (lines 5-6) says a scanner that found nothing "would fail here". That holds for `ForbiddenIdentifiers_AreFound` and `Hits_ReportTheirLineNumber`, not for this test. Two of its rows, `"char c = 'p';"` (line 103) and `"int x = 0x3A3;"` (line 105), contain no forbidden word however they are read, so they can only fail if the scanner throws.
+5. **`UnsupportedRawStringLiteral_Throws` tests only one form** (line 132): a plain `"""` literal. Interpolated raw strings (`$"""`, `$$"""`) reach the same throwing branch (ForbiddenIdentifierScanner.cs lines 292-299), but no test covers them. This is minor.
+6. **`ServerSource_HasNoForbiddenIdentifiers` scans only `*.cs` files** (line 18). A conditional-compilation symbol defined in a project file (`<DefineConstants>` in a `.csproj` or `Directory.Build.props`) is never scanned. It would be caught only where a `#if`/`#elif` in a `.cs` file uses it. That matches the README's SM-PRIV-006 text, which names only directive lines. It is narrower than the repository's CLAUDE.md rule, which covers any "conditional-compilation symbol in `src/`". No such symbol exists today: I read the three `src` project files and `Directory.Build.props`.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -646,3 +665,22 @@ throwaway test in a scratch copy, which ran the scanner on snippets and was neve
   `src/` found no `#define`, `#if`, `#elif` or `#undef` lines, and `\u` escapes only in comments
   and strings.
 - Fixing the second and third is for Edwin West to decide: each fix comes in its own pull request.
+  Edwin chose one pull request for both, together with a further gap Claude found while measuring
+  for the fix (an invisible formatting character inside a name): fixed by #36, breaks PRIV-006-e
+  to -i.
+
+Group 9's findings were read against the code at `c4c1b0d`:
+- The first is the close call on kind: groups 3 and 8 called the same four tests `source rule`, and
+  Edwin West kept that ("Changes after the review").
+- The second and third are as the reviewer describes: the expected identifiers are hand-written, so
+  none is `known answer`, and the scan splits identifiers into words, so none is source text only.
+- The fourth is real: `OtherWords_CommentsAndStrings_AreNotHits` passes against a scanner that finds
+  nothing, so the test file's header claimed too much; #36 corrects the header (a comment; no test
+  method changed). Its rows `char c = 'p';` and `int x = 0x3A3;` hold no forbidden word, so they can
+  fail only if the scanner throws. They are left for the pull request on assertions that can't fail.
+- The fifth is real: `$"""` and `$$"""` reach the same throwing branch (`StringPrefixLength`), but
+  no test uses them. Left for a later pull request.
+- The sixth is real, and came from #36's own `CLAUDE.md` wording, which covered any
+  conditional-compilation symbol in `src/`. The scan reads only `.cs` files, so a `<DefineConstants>`
+  symbol in a project file isn't scanned; no project file in the repository has one (measured).
+  Edwin West chose to narrow `CLAUDE.md` to what the README says and the scan does.

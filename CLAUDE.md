@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; updated 2026-12-01 (Task 12, SCORE-003-b) and 2026-12-02 (PRIV-006-b). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; updated 2026-12-01 (Task 12, SCORE-003-b), 2026-12-02 (PRIV-006-b) and 2026-12-03 (PRIV-006-e). AI-generated. -->
 
 # CLAUDE.md: SecretModel repository rules
 
@@ -53,8 +53,9 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
 
 ## Privacy rules (never break these)
 
-- No identifier in `src/` may name a PAN-bearing concept, singular or plural: `pan`, `card_number`,
-  `cardholder`, `cvv`, `expiry` (SM-PRIV-006).
+- No identifier in `src/`'s C# files, including a symbol in a `#define`, `#undef`, `#if` or `#elif`
+  line, may name a PAN-bearing concept, singular or plural: `pan`, `card_number`, `cardholder`,
+  `cvv`, `expiry` (SM-PRIV-006).
 - Never log or echo a value that failed token validation (SM-PRIV-004, SM-PRIV-005).
 - The tokenization vault secret never goes to the server (SM-OPS-003).
 - Test data is synthetic only. Use published test PANs (such as `4111111111111111`) only as

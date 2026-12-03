@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-02, at the direction of Edwin West. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-02, at the direction of Edwin West; known gaps updated 2026-12-03 (PRIV-006-e). AI-generated. -->
 
 # Security policy
 
@@ -168,11 +168,12 @@ alone tells the maintainer nothing new.
 
 - **Not met:** SM-AUTH-004, SM-AUTH-007 and SM-AUTH-011, which concern Azure mode, paused since
   2026-11-27. SM-PS-006 is met for Home mode only (`docs/verification/coverage-matrix.md`).
-- **The identifier scan behind SM-PRIV-006** misses a name used after a number and `..` in a
-  range, names in `#define` and `#if` lines, and names written with Unicode escapes. The
-  independent review found these and Claude confirmed them; a search of `src/` found none of them
-  in code. The fixes are for Edwin West to decide, each in its own pull request
-  (`docs/verification/review.md`, Group 8).
+- **Fixed: the identifier scan behind SM-PRIV-006** missed a name used after a number and `..`
+  in a range, names in `#define` and `#if` lines, and names written with Unicode escapes (found by
+  the independent review, `docs/verification/review.md`, Group 8), and names with an invisible
+  formatting character inside (found by Claude while fixing them). A search of `src/` found none
+  of them in code. Edwin West chose to fix all four together; the scan finds them since README
+  v0.34 (PR #36).
 - **Not tested yet:** Home-mode store writers in separate processes (README §9.1); in Azure mode,
   listing order with a hierarchical namespace and SFTP access between clients (README §8.3); and
   two servers on different addresses sharing the same folders, which should not be done
