@@ -1,5 +1,5 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test renamed to what it checks,
-// 2026-12-03, after the independent review. AI-generated.
+// and its hash check moved ahead of its exact match, 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for the server's ingestion loop (README §3.3): no run before the server has started, a run
 // once it has, then one each time the
@@ -215,8 +215,8 @@ public sealed class IngestionLoopTests
             "Warning SecretModel.Api.Hosting.IngestionLoop: Journal file day3.jsonl for client-b: rejected and moved to quarantine, because line 12 may hold a card number. Delete it by hand. ",
             "Warning SecretModel.Api.Hosting.IngestionLoop: A journal file for client-b has a name that breaks the rules: moved to quarantine under its SHA-256, unread. ",
         ];
-        CollectionAssert.AreEqual(expected, logs.Entries.ToArray());
         Assert.DoesNotContain(Sha256[..12], logs.All);
+        CollectionAssert.AreEqual(expected, logs.Entries.ToArray());
     }
 
     private static IReadOnlyList<IngestedFile> None => [];
