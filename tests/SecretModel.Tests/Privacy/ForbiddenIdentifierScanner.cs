@@ -1,11 +1,23 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; plurals and interpolation holes
-// added 2026-12-02 (PRIV-006-b, found by the independent review). AI-generated.
+// added 2026-12-02 (PRIV-006-b, found by the independent review); names after numbers, directives'
+// symbols, Unicode escapes and formatting characters added 2026-12-03 (PRIV-006-e). AI-generated.
 //
 // README SM-PRIV-006: no identifier in src/ may name a card-data concept. This scanner removes
-// comments, string literals, character literals and preprocessor lines from C# source, then splits
-// every remaining identifier into words (CardHolder -> card, holder) and reports forbidden ones.
-// It is word-based, not a substring search, so Span and expand are not hits. A forbidden word counts
-// in its plural too (CardNumbers, PANs).
+// comments, string literals, character literals and the text of preprocessor lines from C# source,
+// then splits every remaining identifier into words (CardHolder -> card, holder) and reports
+// forbidden ones. It is word-based, not a substring search, so Span and expand are not hits. A
+// forbidden word counts in its plural too (CardNumbers, PANs).
+//
+// It reads names as the C# compiler does (C# language specification, §6.4 and §6.5):
+// - A number ends where C# ends it (§6.4.5.3 and §6.4.5.4): digits, a '.' only before a digit, an
+//   exponent, a suffix. What follows is code, so the name in a[1..pan] or 1.Pan() is scanned.
+// - Identifiers are compared after "\uXXXX" and "\UXXXXXXXX" escapes are decoded and formatting
+//   characters (Unicode category Cf) are removed (§6.4.3): \u0070an and pa(U+200D)n are both pan.
+//   A hit reports the name as written.
+// - The symbols in #define, #undef, #if and #elif lines are scanned (§6.5.4, §6.5.5); a '//' comment
+//   ending such a line stays a comment (§6.5.1). Every other directive line is blanked: #region,
+//   #endregion, #error and #warning hold free text, like comments; #pragma, #nullable, #line, #else
+//   and #endif hold diagnostic IDs, keywords, numbers or nothing.
 //
 // In an interpolated string only the text is removed. The code in its {holes} is scanned like any
 // other code, because a hole can declare names (a lambda's parameter, an out variable, a pattern).
@@ -13,6 +25,7 @@
 // Constructs the scanner does not understand (raw string literals) make it throw, so it can never
 // skip code silently.
 
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -22,8 +35,13 @@ internal static partial class ForbiddenIdentifierScanner
 {
     internal sealed record Hit(int Line, string Identifier, string Reason);
 
-    [GeneratedRegex(@"@?[\p{L}_][\p{L}\p{Nd}_]*")]
+    // §6.4.3: a letter (Lu, Ll, Lt, Lm, Lo, Nl) or '_' first, then letters, digits (Nd), connectors (Pc),
+    // combining marks (Mn, Mc) and formatting characters (Cf); any of them may be a Unicode escape.
+    [GeneratedRegex(@"@?(?:[\p{L}\p{Nl}_]|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(?:[\p{L}\p{Nl}\p{Nd}\p{Pc}\p{Mn}\p{Mc}\p{Cf}]|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*")]
     private static partial Regex IdentifierPattern();
+
+    [GeneratedRegex(@"\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})")]
+    private static partial Regex EscapePattern();
 
     // Capitals with a final lowercase s stay one word (PANs -> pans), then as before: CVVCode -> CVV, Code.
     [GeneratedRegex(@"\p{Lu}{2,}s(?!\p{Ll})|\p{Lu}+(?!\p{Ll})|\p{Lu}?\p{Ll}+|\p{Nd}+|\p{Lo}+")]
@@ -47,7 +65,7 @@ internal static partial class ForbiddenIdentifierScanner
 
             lineStart = m.Index;
             string identifier = m.Value.TrimStart('@');
-            string? reason = ForbiddenReason(Words(identifier));
+            string? reason = ForbiddenReason(Words(NameAsCompiled(identifier)));
             if (reason is not null)
             {
                 hits.Add(new Hit(line, identifier, reason));
@@ -59,6 +77,15 @@ internal static partial class ForbiddenIdentifierScanner
 
     public static IReadOnlyList<string> Words(string identifier) =>
         [.. WordPattern().Matches(identifier).Select(w => w.Value.ToLowerInvariant())];
+
+    // The name as the compiler compares it (§6.4.3): escapes decoded, formatting characters removed.
+    internal static string NameAsCompiled(string identifier)
+    {
+        string decoded = EscapePattern().Replace(identifier, e => e.Groups[1].Success
+            ? ((char)Convert.ToInt32(e.Groups[1].Value, 16)).ToString()
+            : char.ConvertFromUtf32(Convert.ToInt32(e.Groups[2].Value, 16)));
+        return string.Concat(decoded.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.Format));
+    }
 
     private static string? ForbiddenReason(IReadOnlyList<string> words)
     {
@@ -88,8 +115,9 @@ internal static partial class ForbiddenIdentifierScanner
         _ => word,
     };
 
-    // Replaces comments, literals and directives with spaces, keeping newlines so line numbers hold.
-    // The code in an interpolated string's holes is kept (see AppendString).
+    // Replaces comments, literals and directives' text with spaces, keeping newlines so line numbers
+    // hold. The code in an interpolated string's holes and the symbols of #define, #undef, #if and
+    // #elif lines are kept.
     internal static string RemoveNonCode(string s) => RemoveNonCode(s, inHole: false);
 
     private static string RemoveNonCode(string s, bool inHole)
@@ -102,7 +130,17 @@ internal static partial class ForbiddenIdentifierScanner
             char c = s[i];
             if (!inHole && atLineStart && c == '#')
             {
-                i = Blank(s, i, s.IndexOf('\n', i) is int nl and >= 0 ? nl : s.Length, output);
+                int lineEnd = s.IndexOf('\n', i) is int nl and >= 0 ? nl : s.Length;
+                if (EndOfSymbolDirectiveName(s, i, lineEnd) is int nameEnd and > 0)
+                {
+                    // Only "#" and the directive's name are blanked: its symbols, and any comment
+                    // ending the line, are read like other code.
+                    i = Blank(s, i, nameEnd, output);
+                    atLineStart = false;
+                    continue;
+                }
+
+                i = Blank(s, i, lineEnd, output);
                 continue;
             }
 
@@ -138,15 +176,9 @@ internal static partial class ForbiddenIdentifierScanner
                 continue;
             }
 
-            if (char.IsDigit(c) && (i == 0 || !IsIdentifierChar(s[i - 1])))
+            if (char.IsAsciiDigit(c) && (i == 0 || !IsIdentifierChar(s[i - 1])))
             {
-                int end = i;
-                while (end < s.Length && (char.IsLetterOrDigit(s[end]) || s[end] is '_' or '.'))
-                {
-                    end++;
-                }
-
-                i = Blank(s, i, end, output);
+                i = Blank(s, i, EndOfNumber(s, i), output);
                 atLineStart = false;
                 continue;
             }
@@ -157,6 +189,90 @@ internal static partial class ForbiddenIdentifierScanner
         }
 
         return output.ToString();
+    }
+
+    // If the directive starting with '#' at i is #define, #undef, #if or #elif (spaces may follow the
+    // '#', §6.5.1), returns the index after its name; otherwise 0.
+    private static int EndOfSymbolDirectiveName(string s, int i, int lineEnd)
+    {
+        int j = i + 1;
+        while (j < lineEnd && s[j] is not ('\r' or '\n') && char.IsWhiteSpace(s[j]))
+        {
+            j++;
+        }
+
+        int nameStart = j;
+        while (j < lineEnd && char.IsAsciiLetterLower(s[j]))
+        {
+            j++;
+        }
+
+        bool nameEnds = j == lineEnd || !IsIdentifierChar(s[j]);
+        return nameEnds && s[nameStart..j] is "define" or "undef" or "if" or "elif" ? j : 0;
+    }
+
+    // Returns the index after the number starting at i, which ends where C# ends it (§6.4.5.3 and
+    // §6.4.5.4). A '.' belongs to the number only before a digit, so 1..pan and 1.Pan() end it at 1.
+    private static int EndOfNumber(string s, int i)
+    {
+        if (s[i] == '0' && Peek(s, i + 1) is 'x' or 'X')
+        {
+            return EndOfIntegerSuffix(s, SkipDigits(s, i + 2, char.IsAsciiHexDigit));
+        }
+
+        if (s[i] == '0' && Peek(s, i + 1) is 'b' or 'B')
+        {
+            return EndOfIntegerSuffix(s, SkipDigits(s, i + 2, d => d is '0' or '1'));
+        }
+
+        i = SkipDigits(s, i, char.IsAsciiDigit);
+        bool real = false;
+        if (Peek(s, i) == '.' && char.IsAsciiDigit(Peek(s, i + 1)))
+        {
+            i = SkipDigits(s, i + 1, char.IsAsciiDigit);
+            real = true;
+        }
+
+        if (Peek(s, i) is 'e' or 'E')
+        {
+            int j = Peek(s, i + 1) is '+' or '-' ? i + 2 : i + 1;
+            if (char.IsAsciiDigit(Peek(s, j)))
+            {
+                i = SkipDigits(s, j, char.IsAsciiDigit);
+                real = true;
+            }
+        }
+
+        if (Peek(s, i) is 'F' or 'f' or 'D' or 'd' or 'M' or 'm')
+        {
+            return i + 1;
+        }
+
+        return real ? i : EndOfIntegerSuffix(s, i);
+    }
+
+    // Digits and the '_' separators between them.
+    private static int SkipDigits(string s, int i, Func<char, bool> isDigit)
+    {
+        while (i < s.Length && (isDigit(s[i]) || s[i] == '_'))
+        {
+            i++;
+        }
+
+        return i;
+    }
+
+    // U, L, UL or LU in any case.
+    private static int EndOfIntegerSuffix(string s, int i)
+    {
+        char a = char.ToLowerInvariant(Peek(s, i));
+        char b = char.ToLowerInvariant(Peek(s, i + 1));
+        if ((a == 'u' && b == 'l') || (a == 'l' && b == 'u'))
+        {
+            return i + 2;
+        }
+
+        return a is 'u' or 'l' ? i + 1 : i;
     }
 
     // Length of the prefix ($, @, $@, @$ then ") if a string literal starts at i, else 0.
@@ -331,5 +447,10 @@ internal static partial class ForbiddenIdentifierScanner
 
     private static char Peek(string s, int i) => i < s.Length ? s[i] : '\0';
 
-    private static bool IsIdentifierChar(char c) => char.IsLetterOrDigit(c) || c == '_';
+    // A character that can be part of an identifier (§6.4.3), so a digit after it is not a number.
+    private static bool IsIdentifierChar(char c) => char.GetUnicodeCategory(c) is
+        UnicodeCategory.UppercaseLetter or UnicodeCategory.LowercaseLetter or UnicodeCategory.TitlecaseLetter
+        or UnicodeCategory.ModifierLetter or UnicodeCategory.OtherLetter or UnicodeCategory.LetterNumber
+        or UnicodeCategory.DecimalDigitNumber or UnicodeCategory.ConnectorPunctuation
+        or UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.Format;
 }

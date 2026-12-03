@@ -62,7 +62,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 415 of 420.** Source text only: 0. Not reviewed: 5.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -214,11 +214,11 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FolderJournalSourceTests.Move_IntoAFolderThatIsALink_IsRefused_AndMovesNothing` | behavior | no | When archive/ or quarantine/ is a link to another client's folder, MoveAsync throws an IOException that names no file. The file stays and the other folder stays empty. |
 | `FolderJournalSourceTests.Move_ToAQuarantine_UnderAnotherName` | behavior | no | A file moves into quarantine/ under the new name it is given, with its content. |
 | `FolderJournalSourceTests.Move_ToATakenName_UsesTheLowestFreeNumber_AndOverwritesNothing` | behavior | no | With day1 and day1.2 already taken, the moves get day1.1 and then day1.3, and all four files keep their own content. |
-| `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound` | source rule | no | Runs the test-side ForbiddenIdentifierScanner on 32 hand-written C# snippets and checks it reports exactly one hit with the expected identifier: forbidden words in any casing, snake case, run-together cardnumber/cardholder, plurals (PANs, Expiries), an @-prefixed name, names after tricky char, verbatim, escaped and nested literals, and names declared inside interpolation holes (lambda, out variable, pattern). |
-| `ForbiddenIdentifierTests.Hits_ReportTheirLineNumber` | source rule | no | Runs the scanner on a four-line snippet (a comment, then a verbatim string spanning two lines, then `int pan;`) and checks it gives one hit, reported on line 4. |
-| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | source rule | no | Runs the scanner on 14 snippets and checks it finds nothing: look-alike words (Span, expand, Company, Pane, panel and plurals such as spans, URLs), forbidden words only in line, block and doc comments, in string, verbatim and char literals, in an interpolated string's text, in a comment inside a hole, on a #region line, a hex literal, and card, number and holder as separate identifiers. |
-| `ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers` | source rule | no | Reads every .cs file under src/ (at least 5, bin and obj skipped) as text and checks the scanner, which strips comments, literals and directives and splits identifiers into words, finds no pan, card number, cardholder, cvv or expiry word or plural in any identifier. |
-| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | source rule | no | Runs the scanner on a snippet holding a raw string literal and checks it throws NotSupportedException instead of skipping the code. |
+| `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound` | not reviewed |  |  |
+| `ForbiddenIdentifierTests.Hits_ReportTheirLineNumber` | not reviewed |  |  |
+| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | not reviewed |  |  |
+| `ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers` | not reviewed |  |  |
+| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | not reviewed |  |  |
 | `FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows` | behavior | no | With no smoothing or holdout, an unseen symbol gets window log-likelihood negative infinity, a score equal to FraudScorer.Confidence and tail 1/(n + 1). |
 | `FraudScorerTests.BaselineTail_CountsTiesAsAtMostAsLikely` | behavior | no | BaselineTail on the baseline -5, -3, -3, -1 gives 1/5, 2/5, 4/5, 5/5 and 1/5 for -6, -5, -3, 0 and negative infinity, so ties count as at most as likely. |
 | `FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay` | behavior | no | With W 3, the baseline equals the sorted means of three conditioned steps (from the model's own StepLogLikelihoods) for every window ending in the held-out part. |

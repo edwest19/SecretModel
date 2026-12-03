@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; PRIV-006-b's rows added
-// 2026-12-02, after the independent review. AI-generated.
+// 2026-12-02, after the independent review; PRIV-006-e's rows (names after numbers, directives'
+// symbols, Unicode escapes, formatting characters) added 2026-12-03. AI-generated.
 //
 // Tests for README SM-PRIV-006. The first test scans the real server source; the others check the
 // scanner itself, so a scanner that silently found nothing would fail here.
@@ -65,6 +66,24 @@ public sealed class ForbiddenIdentifierTests
     [DataRow("string s = $\"{(o is int pan ? 1 : 0)}\";", "pan")]        // by a pattern
     [DataRow("string s = $@\"{(o is int pan ? 1 : 0)}\";", "pan")]       // in a verbatim interpolated string
     [DataRow("string s = $\"{$\"{(o is int pan ? 1 : 0)}\"}\";", "pan")] // in a string inside a hole
+    [DataRow("var r = a[1..pan];", "pan")]                               // PRIV-006-e: a name after a number
+    [DataRow("var r = items.Take(0..cvv);", "cvv")]
+    [DataRow("var r = a[0x1F..pan];", "pan")]                            // after a hex number
+    [DataRow("var r = a[1..x.Expiry.Days];", "Expiry")]                  // a dotted name after a number
+    [DataRow("var r = 1.Pan();", "Pan")]                                 // a member of a number
+    [DataRow("var r = 1.5e3.Pan();", "Pan")]                             // a member of a real number
+    [DataRow("int x = 1pan;", "pan")]          // not valid C#: the number ends where C# ends it, at 1
+    [DataRow("#define pan", "pan")]                                      // directives' symbols
+    [DataRow("#undef PAN", "PAN")]
+    [DataRow("#if DEBUG && CardNumber", "CardNumber")]
+    [DataRow("#elif !cvv", "cvv")]
+    [DataRow("  #  if (x || Expiry) // note", "Expiry")]                 // spaces around #, a comment
+    [DataRow("int \\u0070an;", "\\u0070an")]                             // Unicode escapes, reported as written
+    [DataRow("int \\U00000070an;", "\\U00000070an")]
+    [DataRow("string Card\\u004Eumber;", "Card\\u004Eumber")]
+    [DataRow("int @\\u0070an;", "\\u0070an")]
+    [DataRow("int pa\u200Dn;", "pa\u200Dn")]   // a zero-width joiner (U+200D, a formatting character) in the name
+    [DataRow("int pa\\u200Dn;", "pa\\u200Dn")] // the same, written as an escape
     public void ForbiddenIdentifiers_AreFound(string code, string expectedIdentifier)
     {
         IReadOnlyList<ForbiddenIdentifierScanner.Hit> hits = ForbiddenIdentifierScanner.Scan(code);
@@ -88,6 +107,9 @@ public sealed class ForbiddenIdentifierTests
     [DataRow("Span<byte> spans; int expands; string Companies; Pane[] panes; string URLs; int IDs;")]
     [DataRow("string s = $\"{x} pans cvvs card numbers\";")]           // plural words in a string's text
     [DataRow("string s = $@\"{x /* pan */}\";")]                       // a comment inside a hole
+    [DataRow("#error pan cvv\n#warning card number\n#endregion pan")]  // PRIV-006-e: directives' free text
+    [DataRow("#if DEBUG // the pan")]                                  // a comment on a directive line
+    [DataRow("string s = \"\\u0022pan\\u0022\"; // \\u000A cvv")]   // escapes stay text: a quote in a string, a newline in a comment
     public void OtherWords_CommentsAndStrings_AreNotHits(string code)
     {
         Assert.IsEmpty(ForbiddenIdentifierScanner.Scan(code), $"Unexpected hit in: {code}");

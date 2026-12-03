@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.33 by Claude Opus 5.5, 2026-11-25 to 2026-12-02. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.34 by Claude Opus 5.5, 2026-11-25 to 2026-12-03. AI-generated. -->
 
 # SecretModel
 
@@ -71,8 +71,8 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.33
-**Date:** 2026-12-02
+**Version:** 0.34
+**Date:** 2026-12-03
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
 
@@ -141,7 +141,7 @@ enabled for both `journal/` and `models/`. Its SFTP endpoint bills hourly while 
 | SM-PRIV-003 | The server MUST NOT persist any value other than: tokens, amount bins, observation symbols, sequence numbers (journal `seq`, at most 12 digits), timestamp buckets, country codes, merchant category codes, and derived model parameters; and, in the ingestion audit log (SM-JRNL-008), file names that follow §8.2, file SHA-256 hashes, times, counts, line numbers and reasons. |
 | SM-PRIV-004 | Rejection responses MUST NOT echo the rejected value in the body, headers, or logs. |
 | SM-PRIV-005 | No log statement at any level MAY emit a field that failed SM-PRIV-002. |
-| SM-PRIV-006 | No identifier in the server source (`src/`) MAY name a PAN-bearing concept (`pan`, `card_number`, `cardholder`, `cvv`, `expiry`). Enforced by a test that splits identifiers into words (`cardNumber` → `card`, `number`) and fails on a forbidden word or its plural (`CardNumbers`, `PANs`). The code inside an interpolated string's holes is scanned too; the string's own text is not. A raw substring search is not acceptable, because it matches `Span` and `expand`. |
+| SM-PRIV-006 | No identifier in the server source (`src/`) MAY name a PAN-bearing concept (`pan`, `card_number`, `cardholder`, `cvv`, `expiry`). Enforced by a test that splits identifiers into words (`cardNumber` → `card`, `number`) and fails on a forbidden word or its plural (`CardNumbers`, `PANs`). It reads names as the C# compiler does: a number ends where C# ends it, so the name in `a[1..pan]` or `1.Pan()` is scanned; a Unicode escape is decoded (`\u0070an` is `pan`); and a formatting character inside a name, such as a zero-width joiner, is ignored. The code inside an interpolated string's holes is scanned too, and so are the symbols in `#define`, `#undef`, `#if` and `#elif` lines; the string's own text and the text of other directives (`#region`, `#error`, `#pragma` and so on) are not. A raw substring search is not acceptable, because it matches `Span` and `expand`. |
 
 **Tests:** parameterized negative tests over a set of malformed tokens, including raw PANs in
 plain, spaced, hyphenated and `tok_`-prefixed form; a reflection/serialization test asserting the
@@ -1091,6 +1091,13 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.34 (2026-12-03)**
+- SM-PRIV-006: the scan also finds a name right after a number (`a[1..pan]`, `1.Pan()`), the
+  symbols in `#define`, `#undef`, `#if` and `#elif` lines, names written with Unicode escapes
+  (`\u0070an`), and names with a formatting character inside (`pa`, a zero-width joiner, `n`, which
+  C# reads as `pan`). The independent review (group 8) found the first three; Claude found the
+  fourth while measuring for the fix (PRIV-006-e). Design approved by Edwin.
 
 **v0.33 (2026-12-02)**
 - The repository layout lists `SECURITY.md`, the security policy (documentation only).
