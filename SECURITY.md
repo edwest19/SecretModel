@@ -173,7 +173,7 @@ alone tells the maintainer nothing new.
   the independent review, `docs/verification/review.md`, Group 8), and names with an invisible
   formatting character inside (found by Claude while fixing them). A search of `src/` found none
   of them in code. Edwin West chose to fix all four together; the scan finds them since README
-  v0.34.
+  v0.34 (PR #36).
 - **Not tested yet:** Home-mode store writers in separate processes (README §9.1); in Azure mode,
   listing order with a hierarchical namespace and SFTP access between clients (README §8.3); and
   two servers on different addresses sharing the same folders, which should not be done

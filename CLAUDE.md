@@ -53,8 +53,9 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
 
 ## Privacy rules (never break these)
 
-- No identifier or conditional-compilation symbol in `src/` may name a PAN-bearing concept, singular
-  or plural: `pan`, `card_number`, `cardholder`, `cvv`, `expiry` (SM-PRIV-006).
+- No identifier in `src/`'s C# files, including a symbol in a `#define`, `#undef`, `#if` or `#elif`
+  line, may name a PAN-bearing concept, singular or plural: `pan`, `card_number`, `cardholder`,
+  `cvv`, `expiry` (SM-PRIV-006).
 - Never log or echo a value that failed token validation (SM-PRIV-004, SM-PRIV-005).
 - The tokenization vault secret never goes to the server (SM-OPS-003).
 - Test data is synthetic only. Use published test PANs (such as `4111111111111111`) only as

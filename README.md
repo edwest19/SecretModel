@@ -1097,7 +1097,11 @@ Design approved by Edwin on 2026-11-30.
   symbols in `#define`, `#undef`, `#if` and `#elif` lines, names written with Unicode escapes
   (`\u0070an`), and names with a formatting character inside (`pa`, a zero-width joiner, `n`, which
   C# reads as `pan`). The independent review (group 8) found the first three; Claude found the
-  fourth while measuring for the fix (PRIV-006-e). Design approved by Edwin.
+  fourth while measuring for the fix (PRIV-006-e). Design approved by Edwin. PRIV-006-e to -i
+  recorded at `c4c1b0d`; 123 breaks recorded in all.
+- The five SM-PRIV-006 tests were reviewed again by a fresh agent (group 9 in `review.md`), so
+  SM-VER-002 is met again. Met: 87 of 91. Edwin kept the four scanner tests' kind as
+  `source rule`; the review's other findings are recorded in `review.md`.
 
 **v0.33 (2026-12-02)**
 - The repository layout lists `SECURITY.md`, the security policy (documentation only).

@@ -108,6 +108,66 @@
   ]
  },
  {
+  "id": "PRIV-006-e",
+  "requirement": "SM-PRIV-006",
+  "what": "a conditional-compilation symbol PAN, defined by #define at the top of a file in src/",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.\n",
+    "new": "// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.\n#define PAN\n"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-006-f",
+  "requirement": "SM-PRIV-006",
+  "what": "a conditional-compilation symbol CVV, tested by #if around a line in src/",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "int w = profile.WindowLength;",
+    "new": "\n#if !CVV\n        int w = profile.WindowLength;\n#endif"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-006-g",
+  "requirement": "SM-PRIV-006",
+  "what": "a local named pan in src/, written with a Unicode escape (\\u0070an)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "int w = profile.WindowLength;",
+    "new": "int \\u0070an = profile.WindowLength; int w = \\u0070an;"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-006-h",
+  "requirement": "SM-PRIV-006",
+  "what": "a local named pa, a zero-width joiner (U+200D), n in src/, which C# reads as pan",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "int w = profile.WindowLength;",
+    "new": "int pa\u200dn = profile.WindowLength; int w = pa\u200dn;"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-006-i",
+  "requirement": "SM-PRIV-006",
+  "what": "a name declared outside src/ (MSAL's TokenCacheNotificationArgs.SuggestedCacheExpiry) used right after a number and .. in a range in src/",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Storage/BlobErrors.cs",
+    "old": "        string.Equals(e.ErrorCode, code.ToString(), StringComparison.Ordinal);\n",
+    "new": "        string.Equals(e.ErrorCode, code.ToString(), StringComparison.Ordinal);\n\n    internal static int RangeEnd(int[] a, Microsoft.Identity.Client.TokenCacheNotificationArgs n) =>\n        a[1..n.SuggestedCacheExpiry.GetHashCode()].Length;\n"
+   }
+  ]
+ },
+ {
   "id": "AUTH-001-a",
   "requirement": "SM-AUTH-001",
   "what": "a GET to any path skips the certificate check",

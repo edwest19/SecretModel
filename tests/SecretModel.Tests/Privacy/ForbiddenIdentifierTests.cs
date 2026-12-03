@@ -3,7 +3,9 @@
 // symbols, Unicode escapes, formatting characters) added 2026-12-03. AI-generated.
 //
 // Tests for README SM-PRIV-006. The first test scans the real server source; the others check the
-// scanner itself, so a scanner that silently found nothing would fail here.
+// scanner itself. A scanner that silently found nothing would fail ForbiddenIdentifiers_AreFound and
+// Hits_ReportTheirLineNumber; OtherWords_CommentsAndStrings_AreNotHits checks that it finds no more
+// than it should (header corrected 2026-12-03, after review group 9).
 
 namespace SecretModel.Tests.Privacy;
 
