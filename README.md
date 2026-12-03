@@ -1098,10 +1098,14 @@ Design approved by Edwin on 2026-11-30.
   tool never writes. SM-SCORE-012's split comes from the default options, so its `101` check fails
   if the default holdout changes. The Development-environment test checks the whole error body,
   `{"error":"internal"}` (§3.1). Two audit tests check for leaked content before their exact match.
-  `IngestionLoopTests` names its bad-name test for what it checks: a bad name never reaches the loop,
-  and the end-to-end test checks that none is logged. SM-PRIV-006: a char-literal row that can fail
+  `IngestionLoopTests` names its bad-name test for what it checks (a bad name never reaches the loop,
+  and the end-to-end test checks that none is logged) and checks for a logged hash first. SM-PRIV-006: a char-literal row that can fail
   replaces one that couldn't, and the raw-string test also covers `$"""` and `$$"""` (review group 9).
-  Design approved by Edwin.
+  Design approved by Edwin. PS-003-b, SCORE-012-b, PRIV-004-b, JRNL-008-b and PRIV-002-b recorded at
+  `696e194`, PRIV-005-b at `49050d2`; 129 breaks recorded in all.
+- The eight changed test methods were reviewed again by fresh agents (groups 10 and 11 in
+  `review.md`), so SM-VER-002 is met again. Met: 87 of 91. SM-PRIV-004's kind is now
+  `behavior, known answer`; the reviews' other findings are recorded in `review.md`.
 
 **v0.34 (2026-12-03)**
 - SM-PRIV-006: the scan also finds a name right after a number (`a[1..pan]`, `1.Pan()`), the

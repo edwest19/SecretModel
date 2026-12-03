@@ -24,6 +24,28 @@
   ]
  },
  {
+  "id": "PRIV-002-b",
+  "requirement": "SM-PRIV-002",
+  "what": "a bad-name entry keeps the file's name, and the audit records it",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/AuditEntry.cs",
+    "old": "if (file is not null && !JournalNames.IsValidFileName(file))",
+    "new": "if (file is not null && outcome != AuditOutcome.BadName && !JournalNames.IsValidFileName(file))"
+   },
+   {
+    "file": "src/SecretModel.Core/Journal/AuditEntry.cs",
+    "old": "public static AuditEntry BadName(DateTimeOffset time, string sha256) =>\n        new(time, null, sha256,",
+    "new": "public static AuditEntry BadName(DateTimeOffset time, string sha256, string? file = null) =>\n        new(time, file, sha256,"
+   },
+   {
+    "file": "src/SecretModel.Core/Journal/JournalIngestor.cs",
+    "old": "return AuditEntry.BadName(time.GetUtcNow(), sha256);",
+    "new": "return AuditEntry.BadName(time.GetUtcNow(), sha256, file.Name);"
+   }
+  ]
+ },
+ {
   "id": "PRIV-003-a",
   "requirement": "SM-PRIV-003",
   "what": "the profile file also stores a client name",
@@ -48,6 +70,18 @@
   ]
  },
  {
+  "id": "PRIV-004-b",
+  "requirement": "SM-PRIV-004",
+  "what": "the server's own exception handler is removed, so an error's body is whatever the framework gives",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "        app.UseExceptionHandler(new ExceptionHandlerOptions\n        {\n            ExceptionHandler = context => WriteErrorAsync(context, StatusCodes.Status500InternalServerError, \"internal\"),\n        });\n",
+    "new": ""
+   }
+  ]
+ },
+ {
   "id": "PRIV-005-a",
   "requirement": "SM-PRIV-005",
   "what": "the log guard lets a line with a 13-digit run through",
@@ -56,6 +90,18 @@
     "file": "src/SecretModel.Api/Hosting/LogGuard.cs",
     "old": "if (TokenValidator.HasLongDigitRun(text))",
     "new": "if (TokenValidator.HasLongDigitRun(text) && Environment.ProcessId < 0)"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-005-b",
+  "requirement": "SM-PRIV-005",
+  "what": "the ingestion loop's line for a file with a bad name logs the file's SHA-256",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/IngestionLoop.cs",
+    "old": "\"A journal file for {Client} has a name that breaks the rules: moved to quarantine under its SHA-256, unread.\",\n                    file.ClientId);",
+    "new": "\"A journal file for {Client} has a name that breaks the rules: moved to quarantine under its SHA-256 {Sha256}, unread.\",\n                    file.ClientId, entry.Sha256);"
    }
   ]
  },
@@ -792,6 +838,18 @@
   ]
  },
  {
+  "id": "SCORE-012-b",
+  "requirement": "SM-SCORE-012",
+  "what": "the default holdout fraction is 0.25, not the README's 0.33",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/ScoringOptions.cs",
+    "old": "public double HoldoutFraction { get; init; } = 0.33;",
+    "new": "public double HoldoutFraction { get; init; } = 0.25;"
+   }
+  ]
+ },
+ {
   "id": "SCORE-013-a",
   "requirement": "SM-SCORE-013",
   "what": "the feature backoff and the uniform backoff swap",
@@ -920,6 +978,18 @@
     "file": "src/SecretModel.Core/Journal/JournalIngestor.cs",
     "old": "await audit.AppendAsync(file.ClientId, entry, cancellationToken);",
     "new": "if (Environment.ProcessId < 0)\n                {\n                    await audit.AppendAsync(file.ClientId, entry, cancellationToken);\n                }"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-008-b",
+  "requirement": "SM-JRNL-008",
+  "what": "the audit writer adds a transaction field, country_code US, to every entry",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/AuditFile.cs",
+    "old": "writer.WriteString(\"outcome\", OutcomeName(entry.Outcome));",
+    "new": "writer.WriteString(\"outcome\", OutcomeName(entry.Outcome));\n            writer.WriteString(\"country_code\", \"US\");"
    }
   ]
  },
@@ -1141,6 +1211,18 @@
     "file": "tools/SecretModel.Harness/HarnessScoring.cs",
     "old": "case \"LEGIT\": c.Legit++; break;",
     "new": "case \"LEGIT\": c.Review++; break;"
+   }
+  ]
+ },
+ {
+  "id": "PS-003-b",
+  "requirement": "SM-PS-003",
+  "what": "the harness tool's https error repeats the address that was typed",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "error.WriteLine(\"--url must be an https address.\");",
+    "new": "error.WriteLine(\"--url must be an https address. You typed: \" + url);"
    }
   ]
  },
