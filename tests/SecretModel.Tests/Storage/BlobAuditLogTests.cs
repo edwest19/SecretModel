@@ -1,10 +1,12 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; the last test's SM-STOR-004 tag
+// replaced by SM-STOR-007, 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for the Azure-mode audit log, run against Azurite (README §9.2): SM-JRNL-008 (one entry per
 // file, the same bytes as the Home-mode log), SM-STOR-001 (the blob name comes from the client hash
 // only), SM-STOR-002 (an append that lost a race fails loudly and drops no other writer's line) and
 // SM-STOR-006 (each client has its own log). The last test runs the ingestor on the three Azure
-// stores and on the three Home stores and compares every byte they store. Azurite must be listening
+// stores and on the three Home stores and compares every byte they store: the profile (SM-STOR-007),
+// the history (SM-STOR-008) and the audit log (SM-JRNL-008). Azurite must be listening
 // on 127.0.0.1:10000; if it isn't, every test here fails and says how to start it, and none is
 // skipped. Each test uses its own new container and deletes it afterwards.
 
@@ -177,8 +179,8 @@ public sealed class BlobAuditLogTests
 
     [TestMethod]
     [TestCategory("SM-JRNL-008")]
+    [TestCategory("SM-STOR-007")]
     [TestCategory("SM-STOR-008")]
-    [TestCategory("SM-STOR-004")]
     public async Task TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores()
     {
         // The same journal, ingested once into the Home-mode folders and once into the blob container.

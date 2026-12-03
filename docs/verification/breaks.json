@@ -94,18 +94,6 @@
   ]
  },
  {
-  "id": "PRIV-005-b",
-  "requirement": "SM-PRIV-005",
-  "what": "the ingestion loop's line for a file with a bad name logs the file's SHA-256",
-  "edits": [
-   {
-    "file": "src/SecretModel.Api/Hosting/IngestionLoop.cs",
-    "old": "\"A journal file for {Client} has a name that breaks the rules: moved to quarantine under its SHA-256, unread.\",\n                    file.ClientId);",
-    "new": "\"A journal file for {Client} has a name that breaks the rules: moved to quarantine under its SHA-256 {Sha256}, unread.\",\n                    file.ClientId, entry.Sha256);"
-   }
-  ]
- },
- {
   "id": "PRIV-006-a",
   "requirement": "SM-PRIV-006",
   "what": "a constant named CvvLength is added to src/",

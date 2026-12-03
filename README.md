@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.35 by Claude Opus 5.5, 2026-11-25 to 2026-12-03. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.36 by Claude Opus 5.5, 2026-11-25 to 2026-12-03. AI-generated. -->
 
 # SecretModel
 
@@ -71,7 +71,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.35
+**Version:** 0.36
 **Date:** 2026-12-03
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -300,7 +300,8 @@ properties in a fixed order, `transaction_token`, `fraud_score`, `verdict`, `con
 At cold start, `window_log_likelihood`, `baseline_tail` and `expected_range` are `null` and
 `viterbi_path` is `[]`. Numbers are written
 as .NET writes a `double`, which can differ in text from Python (`1` and `5E-05` against `1.0` and
-`5e-05`, measured), so clients compare numbers, not text. Approved by Edwin.
+`5e-05`, measured), so clients compare numbers, not text. Every number is finite: `ScoreResponse`
+refuses one that isn't. Approved by Edwin.
 
 **Latency** (SM-SCORE-010): for a warm card with a 300-transaction history, over real TLS on one
 connection, 200 timed requests after 20 to warm up. Measured in Claude's Linux workspace: median
@@ -507,7 +508,8 @@ of length-20 log-likelihoods, saturating the sigmoid.
 
 `tools/SecretModel.ScoringStudy` builds profiles for synthetic shoppers (`tools/SecretModel.Synthetic`),
 scores later habitual purchases and injected anomalies, and reports AUC and how often each verdict
-comes out. Full output: `docs/studies/scoring-study.md`. History 300, 10 shoppers per row:
+comes out. Each shopper is made from a seed: the same seed gives the same purchases, and another seed
+different ones. Full output: `docs/studies/scoring-study.md`. History 300, 10 shoppers per row:
 
 | Design | AUC | Normal REVIEW+ | Normal FRAUD | Anomaly REVIEW+ | Anomaly FRAUD |
 |---|---|---|---|---|---|
@@ -709,6 +711,8 @@ Written against an `IModelStore` abstraction (`SecretModel.Core.Storage`). Each 
   SHA-256 of the `client_id`'s UTF-8 bytes, as 64 lowercase hex characters. Both tokens must pass
   SM-PRIV-001 and be of the right kind (`tok_cus_`, `tok_card_`), so a path can't leave its folder,
   and a rejected token is never repeated in an error.
+- **No profile:** no file means no profile, and the card is scored as a cold start (SM-SCORE-005). A
+  file that can't be read is reported, never taken for no profile (SM-STOR-007).
 - **Version:** the SHA-256 of the file's bytes, as lowercase hex. A write names the version it read,
   or none to create, and fails with a conflict when the stored version differs (SM-STOR-002).
   Because the version comes from the content, a file put back byte for byte counts as unchanged.
@@ -728,8 +732,8 @@ operating-system lock, but that is not tested yet. Azure mode is tested in §9.2
 
 - **Blob name:** the same path as §9.1, `{client hash}/{customer token}/{card token}.profile.json`,
   stored as a block blob with content type `application/json` in one container. The deployment
-  creates the container; the server never creates or deletes one. A missing container is an error,
-  never "no profile".
+  creates the container; the server never creates or deletes one. Only a missing blob means no
+  profile: a missing container is an error, never "no profile".
 - **Version:** the blob's ETag. A create sends `If-None-Match: *`, and a replace sends `If-Match`
   with the version that was read. Blob Storage itself refuses a write that lost a race: 409 when a
   profile already exists, 412 when it was changed or removed (measured on Azurite). The store reports
@@ -1091,6 +1095,26 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.36 (2026-12-03)**
+- Requirement tags that didn't fit, found by the independent review, now fit; no requirement changes,
+  and no test changes other than their tags. `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests`
+  no longer carries SM-AUTH-006 (§3.3, two servers). `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused`
+  no longer carries SM-SCORE-008: it checks the answer format's rule that every number is finite,
+  which §3.2 now states. `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes`
+  no longer carries SM-SCORE-006, whose verdict names `VerdictName_IsTheDocumentedName` still checks.
+  The two damaged-profile store tests carry SM-STOR-007 instead of SM-STOR-005, and
+  `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` carries
+  SM-STOR-007 instead of SM-STOR-004. `FraudScorerTests.SyntheticShoppers_AreReproducible` no longer
+  carries SM-SCORE-004 (§7.1, which now says a shopper is made from its seed).
+  `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` no longer
+  carries SM-PRIV-005, because no value that fails SM-PRIV-002 can reach the loop; break PRIV-005-b,
+  which fails only that test and doesn't break SM-PRIV-005, moves from the break records to
+  `docs/verification/README.md`. Four store tests with no path assertion no longer carry SM-STOR-001
+  (§9.1 and §9.2, which now say what no profile means). SM-SCORE-006's kind is now `behavior`.
+  Design approved by Edwin.
+- The twelve changed test methods are not reviewed until a fresh agent reviews them, so SM-VER-002 is
+  not met. Met: 86 of 91.
 
 **v0.35 (2026-12-03)**
 - Assertions that couldn't fail, found by the independent review, now can; no requirement changes.

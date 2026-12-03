@@ -1,8 +1,10 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; two tests' tags corrected,
+// 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for the Home-mode model store: README SM-STOR-001 (path), SM-STOR-002 (optimistic
 // concurrency), SM-STOR-003 (no in-process state; model and history in one file), SM-STOR-005
-// (restart doesn't change scores) and SM-STOR-006 (tenant isolation at the storage layer).
+// (restart doesn't change scores), SM-STOR-006 (tenant isolation at the storage layer) and SM-STOR-007
+// (a damaged profile is reported, never treated as missing); and that no file means no profile (§9.1).
 // Each test uses its own new folder under the system temp folder and deletes it afterwards.
 
 using System.Diagnostics;
@@ -34,7 +36,6 @@ public sealed class FileModelStoreTests
     private static string Sha256Hex(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
     [TestMethod]
-    [TestCategory("SM-STOR-001")]
     public async Task Get_WhenNothingIsStored_ReturnsNull()
     {
         Assert.IsNull(await new FileModelStore(root).GetAsync(Key()));
@@ -278,7 +279,7 @@ public sealed class FileModelStoreTests
     }
 
     [TestMethod]
-    [TestCategory("SM-STOR-005")]
+    [TestCategory("SM-STOR-007")]
     public async Task ADamagedProfileFile_IsReported_NotTreatedAsMissing()
     {
         var store = new FileModelStore(root);

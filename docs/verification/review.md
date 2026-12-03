@@ -76,7 +76,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 408 of 420.** Source text only: 0. Not reviewed: 12.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -91,10 +91,10 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `BlobAuditLogTests.AnAppendThatLostTheRaceToStartTheLog_FailsLoudly_AndLeavesTheWinnersLine` | behavior, known answer | no | If another writer creates the log between this first append's read and write, this append throws the "started at the same time" conflict and the blob holds only the winner's line, which is the docs/formats/audit-v1.md example line. |
 | `BlobAuditLogTests.AnEmptyClientId_IsRejected_AndNothingIsWritten` | behavior | no | An empty or blank client id makes the append throw ArgumentException for clientId, and the container stays empty. |
 | `BlobAuditLogTests.Append_AddsOneLinePerEntry_InOneBlobNamedFromTheClientHashOnly` | behavior, known answer | no | Four appends for "abc" make one blob, {SHA-256("abc")}/audit.jsonl, holding the four documented lines with content type application/x-ndjson. The hash is the FIPS 180-2 vector (cited) and the lines are the docs/formats/audit-v1.md example. |
-| `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` | behavior | no | Ingesting the same 16-record journal into the Home stores and the Azure stores gives the expected blob names, byte-identical profile, history and audit log, and an audit line showing archived, 16 records and 1 card trained. The expectation is the Home output, not an independent source. |
+| `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` | not reviewed |  |  |
 | `BlobAuditLogTests.TwoClients_HaveSeparateLogs` | behavior, known answer | no | Appends for two clients through two instances go to two different blobs, each holding only its own client's lines in order. The lines come from docs/formats/audit-v1.md. |
 | `BlobHistoryStoreTests.ADamagedHistoryBlob_IsReported_NotTreatedAsMissing` | behavior | no | A history blob overwritten with truncated JSON makes GetAsync throw InvalidDataException instead of returning null. |
-| `BlobHistoryStoreTests.AMissingContainer_IsAnError_NotAMissingHistory` | behavior | no | Get and Put against a container that doesn't exist both throw ContainerNotFound, so it isn't treated as "no history". |
+| `BlobHistoryStoreTests.AMissingContainer_IsAnError_NotAMissingHistory` | not reviewed |  |  |
 | `BlobHistoryStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound` | behavior | no | Over 10 rounds, 8 separate instances write from the same ETag at once. Each round exactly one wins, and the stored version and bytes are the winner's. |
 | `BlobHistoryStoreTests.Get_ReadsTheDocumentedHistory_WithItsETag` | behavior, known answer | no | A blob holding the documented history JSON reads back as the documented seq and symbols, with the blob's ETag as the version. The values come from docs/formats/history-v1.md. |
 | `BlobHistoryStoreTests.Get_WhenNothingIsStored_ReturnsNull` | behavior | no | Reading a card that has no history blob returns null. |
@@ -118,11 +118,11 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `BlobJournalSourceTests.Move_WhenTheClientReplacesOrRemovesTheFileBeforeTheDelete_KeepsTheCopyAndAnyNewFile` | behavior | no | If the original is replaced or removed between the copy and the delete, the move still succeeds, the archive holds what was read, and any replacement stays in place. |
 | `BlobJournalSourceTests.Read_GivesTheListedVersion` | behavior | no | Reading a listed, unchanged file returns its exact bytes, CRLF included. |
 | `BlobJournalSourceTests.Read_OfAFileChangedOrRemovedSinceItWasListed_FailsWithoutNamingIt` | behavior | no | Reading a listed file that was then replaced or deleted throws IOException with a fixed message that names no file and carries no inner exception. |
-| `BlobModelStoreTests.ADamagedProfileBlob_IsReported_NotTreatedAsMissing` | behavior | no | A profile blob overwritten with truncated JSON makes GetAsync throw InvalidDataException instead of returning null. |
-| `BlobModelStoreTests.AMissingContainer_IsAnError_NotAMissingProfile` | behavior | no | Get and Put against a container that doesn't exist both throw ContainerNotFound. |
+| `BlobModelStoreTests.ADamagedProfileBlob_IsReported_NotTreatedAsMissing` | not reviewed |  |  |
+| `BlobModelStoreTests.AMissingContainer_IsAnError_NotAMissingProfile` | not reviewed |  |  |
 | `BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically` | behavior | no | A profile read back by a new instance scores all 512 symbols bit-identically to the original in-memory profile. |
 | `BlobModelStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound` | behavior | no | 8 instances write from the same ETag for 10 rounds. Each round exactly one wins, and the stored version and bytes are the winner's. |
-| `BlobModelStoreTests.Get_WhenNothingIsStored_ReturnsNull` | behavior | no | Reading a card that has no profile blob returns null. |
+| `BlobModelStoreTests.Get_WhenNothingIsStored_ReturnsNull` | not reviewed |  |  |
 | `BlobModelStoreTests.NoInProcessState_EachInstanceSeesTheOthersWrites` | behavior | no | Each of two instances reads the other's latest version and content. |
 | `BlobModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged` | behavior | no | A create over an existing profile throws a conflict with the fixed message, and the stored version and baseline stay. |
 | `BlobModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged` | behavior | no | A write that names an old ETag throws a conflict, and the newer profile stays. |
@@ -210,10 +210,10 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FileHistoryStoreTests.Put_WritesTheHistoryFile_AtThePathFromTheKeyOnly` | behavior, known answer | no | A put writes the documented JSON at {root}/{SHA-256("abc")}/{customer}/{card}.history.json and returns the file's SHA-256 as the version. Only that file and an empty lock exist afterwards. The hash is FIPS 180-2 (cited) and the JSON is from docs/formats/history-v1.md. |
 | `FileHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateFileWithItsOwnVersionAndLock` | behavior | no | History and profile are separate files with separate locks in one folder, and writing either one leaves the other unchanged. |
 | `FileHistoryStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersHistory` | behavior | no | With the same tokens, two clients get separate paths and folders, can't see each other's history and don't change it. |
-| `FileModelStoreTests.ADamagedProfileFile_IsReported_NotTreatedAsMissing` | behavior | no | A profile file overwritten with truncated JSON makes GetAsync throw InvalidDataException. |
+| `FileModelStoreTests.ADamagedProfileFile_IsReported_NotTreatedAsMissing` | not reviewed |  |  |
 | `FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically` | behavior | no | A profile read back by a new store object scores all 512 symbols bit-identically to the original. |
 | `FileModelStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound` | behavior | no | 8 store objects write from the same version for 10 rounds. Each round exactly one wins with its bytes stored, and no temporary files are left. |
-| `FileModelStoreTests.Get_WhenNothingIsStored_ReturnsNull` | behavior | no | Reading a card that has no profile file returns null. |
+| `FileModelStoreTests.Get_WhenNothingIsStored_ReturnsNull` | not reviewed |  |  |
 | `FileModelStoreTests.NoInProcessState_EachStoreSeesTheOthersWrites` | behavior | no | Each of two store objects reads the other's latest version and baseline. |
 | `FileModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged` | behavior | no | A create over an existing profile throws a conflict with the fixed message, and the stored version (the content hash) doesn't change. |
 | `FileModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged` | behavior | no | A write that names an old version throws a conflict, and the newer profile stays. |
@@ -249,7 +249,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` | behavior | no | Builds a profile with W = 3 from a synthetic shopper, then scores symbol 9 with options carrying W = 1, 3 and 5. It checks that the profile keeps W = 3, the Viterbi path has 3 states, and the window log-likelihood equals the mean of the last 3 forward steps from the model's own StepLogLikelihoods over history + 9. It also checks that every result field (score, verdict, confidence, factors, tail, percentiles, path) is bit-identical to scoring with W = 3. |
 | `FraudScorerTests.Scoring_DoesNotChangeTheProfile` | behavior | no | After each of 74 scores, the profile's recent symbols, state before the window and baseline are unchanged, and its model still writes the same bytes. |
 | `FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper` | behavior | no | For each synthetic shopper 1 to 20, scoring all 512 symbols gives more than one verdict. |
-| `FraudScorerTests.SyntheticShoppers_AreReproducible` | behavior | no | The synthetic shopper tool gives the same 50-symbol history for the same seed and a different one for another seed; no scoring code runs. |
+| `FraudScorerTests.SyntheticShoppers_AreReproducible` | not reviewed |  |  |
 | `FraudScorerTests.Thresholds_AreConfigurable_AndMustBeOrdered` | behavior | no | With thresholds 0.5 and 0.9, Classify gives LEGIT, REVIEW and FRAUD_SUSPECTED for 0.4, 0.8 and 0.9, and Validate refuses LegitBelow above FraudAtOrAbove. |
 | `FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi` | behavior | no | For every third symbol, the scored path equals the model's Viterbi path started from the profile's state before the window, and at least one differs from the path started from pi. |
 | `FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW` | behavior | no | For W 1, 3 and 6, the window log-likelihood equals the mean of the last W steps of the model's own StepLogLikelihoods over the history plus the new symbol. |
@@ -316,7 +316,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HmmModelFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented model gives exactly the 134-byte JSON in docs/formats/hmm-model-v1.md. |
 | `IngestionLoopTests.ARunThatFails_IsLogged_AndTheNextRunTriesAgain` | behavior | no | After a stand-in run throws IOException, an Error entry with the fixed text and the exception type is logged, and a second run happens. |
 | `IngestionLoopTests.ARun_StartsAsTheLoopStarts` | behavior | no | With the server already started, a stand-in run begins within 10 seconds of the loop starting. |
-| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | behavior | no | Runs the real IngestionLoop with a stand-in run that returns four handled files (archived, retry, rejected, bad name). It checks that the loop writes exactly one log line per file, each with the exact level and text for its outcome: the file, the client, the counts, "Delete it by hand" for a rejected file, and a bad-name line that names only the client. It also checks that no SHA-256 prefix reaches the log. |
+| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | not reviewed |  |  |
 | `IngestionLoopTests.NoRun_StartsBeforeTheServerHasStarted` | behavior | no | No run happens in the 300 ms before ApplicationStarted fires, and a run happens once it fires. |
 | `IngestionLoopTests.Runs_AreOneAtATime_WithTheIntervalBetweenTheEndOfOneAndTheStartOfTheNext` | behavior | no | With runs longer than the interval, never two run at once, and each starts at least the interval (less 15 ms) after the previous one ended. |
 | `IngestionLoopTests.Stopping_BeforeTheServerHasStarted_EndsAtOnce_WithNoRun` | behavior | no | Stopping while the loop waits for the server to start finishes in under 5 seconds, with no run and no log entry. |
@@ -425,10 +425,10 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ReferenceTextTests.RandomMixedStrings_LowercaseAsPythonDoes` | behavior, known answer | no | 400 mixed strings lowercase to the outputs in GoldenVectors/lowercase.json, which were generated with Python's str.lower(). |
 | `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` | behavior, known answer | no | The constant PythonLowercaseData.UnicodeVersion equals the golden file's unicode_version (15.1.0, taken from Python's unicodedata). |
 | `ScoreResponseTests.VerdictName_IsTheDocumentedName` | behavior | no | Each Verdict value maps to LEGIT, REVIEW or FRAUD_SUSPECTED. |
-| `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` | behavior | no | Writing a response whose window log-likelihood is negative infinity or NaN throws ArgumentException. |
-| `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes` | behavior, known answer | no | ScoreResponse.Write gives examples A, B and C byte for byte; the expected texts, byte counts and SHA-256 hashes are those of docs/formats/score-response-v1.md, which says Python computed the counts and hashes. |
+| `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` | not reviewed |  |  |
+| `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes` | not reviewed |  |  |
 | `ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun` | behavior | no | With a 200 ms interval, a journal renamed into client-a's folder after the first run is archived later, and its card then scores warm with the scorer's answer for the stored profile. |
-| `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` | behavior | no | A second server on a port already in use fails to start with IOException and leaves its waiting journal file in place, with no archive folder. |
+| `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` | not reviewed |  |  |
 | `ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm` | behavior | no | Files present at start are handled: the good one archived and trained to the same profile CardProfile.Build gives, the card-number and bad-name files quarantined, 3 audit lines, a history file, a warm score equal to the scorer's, the expected log lines, and no card number in the log. |
 | `ServerIngestionTests.StoppingTheServer_DoesNotWaitForTheNextRun` | behavior | no | Stopping a server whose next ingestion run is 5 minutes away takes under 10 seconds. |
 | `ServerIngestionTests.TheServersLoop_WaitsFiveMinutesBetweenRuns` | behavior | no | The server's single IngestionLoop is configured with a 5-minute interval. |

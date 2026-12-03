@@ -1,7 +1,9 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; SCORE-003-b's assertions added
-// 2026-12-01, after the independent review. AI-generated.
+// 2026-12-01, and one test's SM-SCORE-004 tag removed 2026-12-03, after the independent review.
+// AI-generated.
 //
-// Tests for README §7 (SM-SCORE). Shoppers and anomalies come from tools/SecretModel.Synthetic.
+// Tests for README §7 (SM-SCORE). Shoppers and anomalies come from tools/SecretModel.Synthetic; that
+// a shopper is made from its seed is checked here too (§7.1; no requirement ID).
 
 using System.Diagnostics;
 using SecretModel.Core.Hmm;
@@ -145,7 +147,6 @@ public sealed class FraudScorerTests
     }
 
     [TestMethod]
-    [TestCategory("SM-SCORE-004")]
     public void SyntheticShoppers_AreReproducible()
     {
         CollectionAssert.AreEqual(new SyntheticShopper(9).History(50), new SyntheticShopper(9).History(50));

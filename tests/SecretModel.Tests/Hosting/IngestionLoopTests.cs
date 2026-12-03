@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test renamed to what it checks,
-// and its hash check moved ahead of its exact match, 2026-12-03, after the independent review. AI-generated.
+// its hash check moved ahead of its exact match, and its SM-PRIV-005 tag removed (no value that fails
+// SM-PRIV-002 can reach the loop), 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for the server's ingestion loop (README §3.3): no run before the server has started, a run
 // once it has, then one each time the
@@ -179,7 +180,6 @@ public sealed class IngestionLoopTests
     }
 
     [TestMethod]
-    [TestCategory("SM-PRIV-005")]
     public async Task EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient()
     {
         // A bad name never reaches the loop: AuditEntry refuses one (AuditFileTests) and a bad-name

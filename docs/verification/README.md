@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit). AI-generated. -->
 
 # Verification records
 
@@ -113,3 +113,22 @@ with each one in place.
 One recorded break failed only another requirement's test: QNT-008-a (amounts of $10,000 or more
 get bin 0) failed SM-QNT-007's table test, but none of SM-QNT-008's own tests, which check amounts
 up to $600. QNT-008-b (the prototype's wrap-around at $500) fails SM-QNT-008's own tests.
+
+## Breaks of behavior with no requirement ID
+
+`breaks.json` holds only breaks of a requirement in the README. A break of behavior that the README
+describes without a requirement ID, checked by a test in the coverage matrix's table of tests with no
+requirement ID, is listed here instead, with what it made fail.
+
+| Break | What was broken | Run | What it made fail |
+|---|---|---|---|
+| PRIV-005-b | the ingestion loop's line for a file with a bad name logs the file's SHA-256 (`src/SecretModel.Api/Hosting/IngestionLoop.cs`) | at `49050d2` on 2026-12-03, in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10); the baseline, 1,131 test cases, passed; 69 seconds | 1 of 1,131 test cases: `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` |
+
+PRIV-005-b was recorded under SM-PRIV-005 in #37, while that test carried SM-PRIV-005. The independent
+review (groups 10 and 11 in `review.md`) found that no value that fails SM-PRIV-002 can reach the
+ingestion loop, so the test can't show SM-PRIV-005, and a logged SHA-256 doesn't break it. The pull
+request on the tags that didn't fit removed the test's SM-PRIV-005 tag and moved this break here from
+`breaks.json` and `break-run.json`; its exact edit and its record are in those files at `da57d52`. The
+behavior it breaks is README §3.3's log line for a file with a bad name, which names only the client
+and the outcome. That a bad name is never logged is checked end to end, under SM-PRIV-005, by
+`ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm`.

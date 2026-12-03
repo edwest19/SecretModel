@@ -1,10 +1,12 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test's SM-STOR-001 tag
+// removed, 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for the Azure-mode symbol history store, run against Azurite (README §9.2): SM-STOR-001
 // (blob name), SM-STOR-002 (optimistic concurrency with ETags), SM-STOR-003 (no in-process state),
 // SM-STOR-004 (instances behave identically), SM-STOR-006 (tenant isolation) and SM-STOR-008 (the
-// history file). Azurite must be listening on 127.0.0.1:10000; if it isn't, every test here fails and
-// says how to start it, and none is skipped. Each test uses its own new container and deletes it.
+// history file); and that a missing container is an error (§9.2). Azurite must be listening on
+// 127.0.0.1:10000; if it isn't, every test here fails and says how to start it, and none is skipped.
+// Each test uses its own new container and deletes it.
 
 using Azure;
 using Azure.Storage.Blobs;
@@ -82,7 +84,6 @@ public sealed class BlobHistoryStoreTests
     }
 
     [TestMethod]
-    [TestCategory("SM-STOR-001")]
     public async Task AMissingContainer_IsAnError_NotAMissingHistory()
     {
         var store = new BlobHistoryStore(new BlobServiceClient(BlobModelStoreTests.Azurite).GetBlobContainerClient("missing" + Guid.NewGuid().ToString("N")));

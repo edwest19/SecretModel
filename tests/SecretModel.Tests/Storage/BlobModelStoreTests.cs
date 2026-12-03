@@ -1,10 +1,13 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated. The Azurite
-// constant and check made internal on 2026-11-27 so the other Blob test classes share them.
+// constant and check made internal on 2026-11-27 so the other Blob test classes share them. Four
+// tests' tags corrected, 2026-12-03, after the independent review.
 //
 // Tests for the Azure-mode model store, run against Azurite, Microsoft's local Blob Storage
 // emulator (README §9.2): SM-STOR-001 (blob name), SM-STOR-002 (optimistic concurrency with ETags),
 // SM-STOR-003 (no in-process state; model and history in one blob), SM-STOR-004 (instances behave
-// identically), SM-STOR-005 (restart doesn't change scores) and SM-STOR-006 (tenant isolation).
+// identically), SM-STOR-005 (restart doesn't change scores), SM-STOR-006 (tenant isolation) and
+// SM-STOR-007 (a damaged profile is reported, never treated as missing); and that only a missing blob
+// means no profile, a missing container being an error (§9.2).
 // Azurite must be listening on 127.0.0.1:10000. If it isn't, every test here fails and says how to
 // start it; none is skipped. Each test uses its own new container and deletes it afterwards.
 
@@ -67,7 +70,6 @@ public sealed class BlobModelStoreTests
         new(new BlobServiceClient(Azurite).GetBlobContainerClient(container.Name));
 
     [TestMethod]
-    [TestCategory("SM-STOR-001")]
     public async Task Get_WhenNothingIsStored_ReturnsNull()
     {
         Assert.IsNull(await NewInstance().GetAsync(Key()));
@@ -93,7 +95,6 @@ public sealed class BlobModelStoreTests
     }
 
     [TestMethod]
-    [TestCategory("SM-STOR-001")]
     public async Task AMissingContainer_IsAnError_NotAMissingProfile()
     {
         var store = new BlobModelStore(new BlobServiceClient(Azurite).GetBlobContainerClient("missing" + Guid.NewGuid().ToString("N")));
@@ -325,7 +326,7 @@ public sealed class BlobModelStoreTests
     }
 
     [TestMethod]
-    [TestCategory("SM-STOR-005")]
+    [TestCategory("SM-STOR-007")]
     public async Task ADamagedProfileBlob_IsReported_NotTreatedAsMissing()
     {
         BlobModelStore store = NewInstance();

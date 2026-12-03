@@ -131,18 +131,6 @@
     "total_cases": 1131,
     "failed_cases": 0
    }
-  },
-  {
-   "commit": "49050d243d9333e7bdbac9eba2dedd731e6d6990",
-   "date": "2026-12-03",
-   "where": "Claude's cloud Linux workspace",
-   "os": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
-   "sdk": "10.0.404",
-   "powershell": "7.6.10",
-   "baseline": {
-    "total_cases": 1131,
-    "failed_cases": 0
-   }
   }
  ],
  "breaks": [
@@ -2280,18 +2268,6 @@
     "JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName"
    ],
    "seconds": 73
-  },
-  {
-   "id": "PRIV-005-b",
-   "requirement": "SM-PRIV-005",
-   "commit": "49050d243d9333e7bdbac9eba2dedd731e6d6990",
-   "build_exit": 0,
-   "total_cases": 1131,
-   "failed_cases": 1,
-   "failed_tests": [
-    "IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient"
-   ],
-   "seconds": 69
   }
  ]
 }
