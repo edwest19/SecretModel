@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; two audit tests check for leaks
+// before the exact match, 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for Home-mode journal ingestion (README §8.2): SM-JRNL-003 (idempotent; SeqConflict),
 // SM-JRNL-004 (grouped by client, customer and card, ordered by seq, retrained on the full history),
@@ -246,13 +247,13 @@ public sealed class JournalIngestorTests
             $"{{\"time\":\"2026-11-26T20:15:03Z\",\"file\":\"day1.jsonl\",\"sha256\":\"{Sha256Hex(content)}\",\"outcome\":\"archived\"," +
             "\"records\":14,\"new\":14,\"quarantined\":[[4,\"SeqConflict\"],[15,\"SeqConflict\"],[17,\"UnknownProperty\"],[18,\"InvalidMerchantCategory\"]],\"cards_trained\":0}\n";
         string audit = AuditText();
-        Assert.AreEqual(expected, audit);
-
         string[] forbidden = [CusX, CusY, CardA, CardB, "tok_txn_", "US", "country_code", "Grocery", .. Quantizer.CategoryNames];
         foreach (string value in forbidden)
         {
             Assert.DoesNotContain(value, audit);
         }
+
+        Assert.AreEqual(expected, audit);
     }
 
     // ---- SM-JRNL-004: grouping and order ---------------------------------------------------------
@@ -576,8 +577,8 @@ public sealed class JournalIngestorTests
         await Ingestor().RunAsync();
 
         string audit = AuditText();
-        Assert.AreEqual($"{{\"time\":\"2026-11-26T20:15:03Z\",\"file\":null,\"sha256\":\"{sha}\",\"outcome\":\"bad_name\"}}\n", audit);
         Assert.DoesNotContain(Path.GetFileNameWithoutExtension(name), audit);
+        Assert.AreEqual($"{{\"time\":\"2026-11-26T20:15:03Z\",\"file\":null,\"sha256\":\"{sha}\",\"outcome\":\"bad_name\"}}\n", audit);
         Assert.IsFalse(File.Exists(landed));
         Assert.AreEqual(content, File.ReadAllText(Quarantined(sha + ".jsonl")));
         Assert.IsNull(await HistoryOf(Key()), "Its content was not read.");

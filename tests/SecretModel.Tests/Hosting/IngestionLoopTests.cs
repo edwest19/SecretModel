@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test renamed to what it checks,
+// 2026-12-03, after the independent review. AI-generated.
 //
 // Tests for the server's ingestion loop (README §3.3): no run before the server has started, a run
 // once it has, then one each time the
@@ -179,8 +180,10 @@ public sealed class IngestionLoopTests
 
     [TestMethod]
     [TestCategory("SM-PRIV-005")]
-    public async Task EachFileHandled_GetsOneLogLine_AndABadNameIsNeverLogged()
+    public async Task EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient()
     {
+        // A bad name never reaches the loop: AuditEntry refuses one (AuditFileTests) and a bad-name
+        // entry holds none. That no bad name is logged is checked end to end, in ServerIngestionTests.
         IngestedFile[] files =
         [
             new("client-a", AuditEntry.Archived(Time, "day1.jsonl", Sha256, 300, 290, [new QuarantinedLine(7, JournalQuarantineReason.InvalidHour)], 2)),

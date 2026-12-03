@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; the Development test checks the
+// whole error body, 2026-12-03, after the independent review. AI-generated.
 //
 // End-to-end tests of the Home-mode server (README §3.1) over real TLS on 127.0.0.1: /health needs
 // no certificate (SM-AUTH-001, SM-OPS-001); every other request needs a handshake certificate that
@@ -286,6 +287,7 @@ public sealed class ServerTests
             string body = await response.Content.ReadAsStringAsync();
             Assert.DoesNotContain(RunningServer.ThrownMessage, body);
             Assert.DoesNotContain(nameof(InvalidOperationException), body);
+            Assert.AreEqual("{\"error\":\"internal\"}", body, "README §3.1: any exception is 500 {\"error\":\"internal\"}, with no detail.");
         }
     }
 

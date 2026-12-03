@@ -72,7 +72,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 412 of 420.** Source text only: 0. Not reviewed: 8.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -141,7 +141,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CardProfileFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented profile gives exactly the 295-byte JSON in docs/formats/profile-v1.md. |
 | `CardProfileTests.Defaults_AreTheMeasuredSettings` | behavior | no | ScoringOptions defaults are W 1, feature backoff, lambda 0.3, mu 0.01, holdout 0.33, alpha 0.05 and thresholds 0.3 and 0.7, as README section 7 states. |
 | `CardProfileTests.FeatureBackoff_IsADistribution_ForEveryState` | behavior | no | For every state of a built profile's model, the feature-backoff vector sums to 1 and is strictly positive, and the smoothed model's rows sum to 1. |
-| `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` | behavior | no | Build's model is bit-identical to one trained (with the same code) on the first 101 of 150 symbols and then smoothed, and the baseline has 49 windows when W = 1. |
+| `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` | not reviewed |  |  |
 | `CardProfileTests.Options_RejectInvalidSmoothingAndHoldout` | behavior | no | Validate rejects lambda 0 with data held out, lambda 1, holdout 1, mu 0, feature backoff with 256 symbols, alpha 0 and W 0, and accepts lambda 0 with no holdout and uniform backoff with 256 symbols. |
 | `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` | behavior | no | Each smoothed emission equals 0.7 times the trained one plus 0.3 times the code's own FeatureBackoff value, at four symbols per state, and transition column 0 is unchanged. |
 | `CardProfileTests.TooShortAHistory_IsRejected_AtTheDocumentedMinimum` | behavior, known answer | no | The default minimum history is 14 (worked out in the test's comment from holdout 0.33 and the 10-transaction training minimum, and stated in README section 8.2); Build accepts 14 and refuses 13; the minimum is 10 with no holdout and 12 with W 12. |
@@ -226,9 +226,9 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FolderJournalSourceTests.Move_ToATakenName_UsesTheLowestFreeNumber_AndOverwritesNothing` | behavior | no | With day1 and day1.2 already taken, the moves get day1.1 and then day1.3, and all four files keep their own content. |
 | `ForbiddenIdentifierTests.ForbiddenIdentifiers_AreFound` | source rule | no | Runs the word-splitting scanner (`ForbiddenIdentifierScanner`) on 50 C# snippets (plain, camel, snake and capital forms, plurals, names declared in interpolation holes, names after numbers, `#define`/`#undef`/`#if`/`#elif` symbols, Unicode escapes, a zero-width joiner) and checks it reports exactly one hit, naming the expected identifier as written. |
 | `ForbiddenIdentifierTests.Hits_ReportTheirLineNumber` | source rule | no | Scans a snippet where the forbidden name follows a comment and a two-line verbatim string and checks the single hit is reported on line 4, so blanking keeps line breaks. |
-| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | source rule | no | Checks the scanner reports nothing for look-alike words (`Span`, `expand`, `panel`, `spans`, `panes`), forbidden words split across separate identifiers, and forbidden words that occur only in comments, string or char text, `#region`/`#error`/`#warning` text, a comment on a directive line, or escapes inside a string or comment. |
+| `ForbiddenIdentifierTests.OtherWords_CommentsAndStrings_AreNotHits` | not reviewed |  |  |
 | `ForbiddenIdentifierTests.ServerSource_HasNoForbiddenIdentifiers` | source rule | no | Reads every `.cs` file under `src/` (bin and obj excluded, at least 5 files) as text and checks the scanner, which splits identifiers into words, finds no identifier or directive symbol naming pan, card number, cardholder, cvv or expiry, singular or plural. |
-| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | source rule | no | Checks the scanner throws `NotSupportedException` on a raw string literal (`"""raw"""`) instead of skipping code it cannot read. |
+| `ForbiddenIdentifierTests.UnsupportedRawStringLiteral_Throws` | not reviewed |  |  |
 | `FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows` | behavior | no | With no smoothing or holdout, an unseen symbol gets window log-likelihood negative infinity, a score equal to FraudScorer.Confidence and tail 1/(n + 1). |
 | `FraudScorerTests.BaselineTail_CountsTiesAsAtMostAsLikely` | behavior | no | BaselineTail on the baseline -5, -3, -3, -1 gives 1/5, 2/5, 4/5, 5/5 and 1/5 for -6, -5, -3, 0 and negative infinity, so ties count as at most as likely. |
 | `FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay` | behavior | no | With W 3, the baseline equals the sorted means of three conditioned steps (from the model's own StepLogLikelihoods) for every window ending in the held-out part. |
@@ -278,7 +278,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HarnessScoreTests.Score_AServerCertificateThatIsntPinned_IsRefused_AndNothingIsCounted` | behavior | no | `score` pinning a thumbprint other than the real server's exits 2, prints nothing, and its error mentions the pinned certificate. |
 | `HarnessScoreTests.Score_AServerThatIsntThere_Exit2_AndNothingIsCounted` | behavior | no | `score` against an address with no server exits 2 and prints nothing. |
 | `HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem` | behavior | no | `score` against the real server trained on 2 harness cards prints the same counts as an in-process run of the server's CardProfile and FraudScorer over the same purchases. |
-| `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing` | behavior | no | Eight bad `score` settings (no or wrong password, http or non-address URL, bad thumbprint, absent .pfx, an option it doesn't take) each exit 2 with the expected message, print nothing, and the error holds neither the card number nor the password. |
+| `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing` | not reviewed |  |  |
 | `HarnessScriptTests.AJournalNobodyIngests_FailsAtTheTimeLimit_Exit1_AndIsLeftForTheServer` | behavior | no | Invoke-Harness.ps1 with nothing ingesting exits 1, prints the not-ingested-within-2-s FAIL and the journal RESULT line, and leaves only the journal file in the folder. |
 | `HarnessScriptTests.AJournalThatVanishes_IsNotTakenAsIngested_EvenWithAnEarlierArchivedCopy` | behavior | no | With an identical copy already in archive/ and the new journal deleted rather than archived, the script exits 1 with the not-ingested FAIL. |
 | `HarnessScriptTests.AJournalTheServerQuarantines_Fails_Exit1` | behavior | no | When a stand-in moves the journal to quarantine/, the script exits 1 with the quarantined FAIL and the journal RESULT line. |
@@ -312,7 +312,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HmmModelFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented model gives exactly the 134-byte JSON in docs/formats/hmm-model-v1.md. |
 | `IngestionLoopTests.ARunThatFails_IsLogged_AndTheNextRunTriesAgain` | behavior | no | After a stand-in run throws IOException, an Error entry with the fixed text and the exception type is logged, and a second run happens. |
 | `IngestionLoopTests.ARun_StartsAsTheLoopStarts` | behavior | no | With the server already started, a stand-in run begins within 10 seconds of the loop starting. |
-| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndABadNameIsNeverLogged` | behavior | no | Four handled files (archived, kept for retry, rejected, bad name) give exactly four log lines with the expected levels, wording and counts, and no SHA-256 prefix is logged. |
+| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | not reviewed |  |  |
 | `IngestionLoopTests.NoRun_StartsBeforeTheServerHasStarted` | behavior | no | No run happens in the 300 ms before ApplicationStarted fires, and a run happens once it fires. |
 | `IngestionLoopTests.Runs_AreOneAtATime_WithTheIntervalBetweenTheEndOfOneAndTheStartOfTheNext` | behavior | no | With runs longer than the interval, never two run at once, and each starts at least the interval (less 15 ms) after the previous one ended. |
 | `IngestionLoopTests.Stopping_BeforeTheServerHasStarted_EndsAtOnce_WithNoRun` | behavior | no | Stopping while the loop waits for the server to start finishes in under 5 seconds, with no run and no log entry. |
@@ -351,7 +351,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14` | behavior | no | A card left cold at 13 is trained on all 14 transactions when a second file adds one: the profile bytes equal CardProfile.Build's, and the audit lines agree. |
 | `JournalIngestorTests.ADamagedStoredHistory_IsReported_AndTheFileStaysForRetry` | behavior | no | A truncated stored history gives a retry entry with cards_failed 1. The history is not overwritten, the file stays, and no profile is built. |
 | `JournalIngestorTests.ADamagedStoredProfile_IsReported_AndTheFileStaysForRetry` | behavior | no | A truncated stored profile gives a retry entry with cards_failed 1. The profile is left untouched and the new file stays. |
-| `JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName` | behavior | no | A file whose name breaks the rules moves unread to quarantine/ as its SHA-256 plus .jsonl, and its audit line is the bad_name form with file null. |
+| `JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName` | not reviewed |  |  |
 | `JournalIngestorTests.AFolderWhoseNameIsNotAClientId_IsLeftAlone` | behavior | no | Files in folders whose names are not client ids are not handled, moved or recorded, and nothing is written under the model root. |
 | `JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory` | behavior | no | Two files, handled in name order, merge into one history of 21 in seq order, and the profile is rebuilt on all 21 (compared with CardProfile.Build's bytes). |
 | `JournalIngestorTests.ALinkToAnotherClientsFile_IsLeftAlone` | behavior | no | A symlink in client A to client B's archived file is not handled: A gets no history and no audit log, and both the link and B's file stay. |
@@ -360,7 +360,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `JournalIngestorTests.LinesThatDisagreeAboutASeq_AreAllSeqConflicts_AndARepeatCountsOnce` | behavior | no | All lines that give a new seq different symbols are SeqConflicts and none is used, an identical repeat is stored once, and the audit counts and reasons agree. |
 | `JournalIngestorTests.Records_AreGroupedByCustomerAndCard_AndOrderedBySeq` | behavior | no | Interleaved lines in reverse order go into one seq-ordered history per (customer, card), and the trained profile equals one trained in seq order, not file order. |
 | `JournalIngestorTests.ReprocessingAFile_ChangesNoModelState` | behavior | no | Sending the same file again, then a partial repeat, leaves the history and profile bytes unchanged. The audit shows new 0, and the second copy is archived as day1.1.jsonl. |
-| `JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent` | behavior | no | The audit text equals a hand-written line (counts, plus SeqConflict and reader reasons in line order) and holds no tokens, categories or other content from the file. |
+| `JournalIngestorTests.TheAuditLog_HoldsCountsAndReasons_AndNoTransactionContent` | not reviewed |  |  |
 | `JournalIngestorTests.TheDocumentedJournal_IsArchived_WithTheDocumentedAuditLine` | behavior, known answer | no | Ingesting the journal format's example writes exactly line 1 of the docs/formats/audit-v1.md example, archives the file unchanged, and stores its three records in two untrained histories. |
 | `JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays` | behavior | no | A later line that gives a stored seq another symbol is a SeqConflict and the stored symbol stays. A repeat with the same symbol is not new, and a new seq is added. |
 | `JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs` | behavior | no | The same file in two client folders gives each client its own history, profile, audit log and model folder. |
@@ -474,7 +474,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerTests.AzureMode_RefusesToStart` | behavior | no | Mode "Azure" in any case or with spaces makes ServerHost.Create throw with the exact "not built yet" message. |
 | `ServerTests.CertificatesFromTheTool_WorkWithTheServer` | behavior | no | With the server certificate, authority and allowlist from CertificateSet.Write, the running server accepts the allowlisted client-a and refuses client-b with 403. |
 | `ServerTests.ClientId_NeverComesFromAHeaderOrTheQuery` | behavior | no | client-a's request naming client-b in the query and two headers is still identified as client-a. |
-| `ServerTests.DevelopmentEnvironment_IsNeverUsed_SoNoErrorShowsItsDetails` | behavior | no | With ASPNETCORE_ENVIRONMENT=Development the server still runs as Production, and a thrown exception gives 500 with a body holding neither its message nor its type. |
+| `ServerTests.DevelopmentEnvironment_IsNeverUsed_SoNoErrorShowsItsDetails` | not reviewed |  |  |
 | `ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate` | behavior | no | A request whose only certificate is a forged X-ARR-ClientCert header gets 401 with the same status, content type and body as one without the header. |
 | `ServerTests.ForgedHeader_DoesNotChangeTheClient` | behavior | no | client-b's handshake certificate with a forged header for client-a is still identified as client-b. |
 | `ServerTests.ForgedHeader_DoesNotHelpARejectedHandshakeCertificate` | behavior | no | An unlisted handshake certificate with a forged header for client-a still gets 403 certificate_not_accepted. |

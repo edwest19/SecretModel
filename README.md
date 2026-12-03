@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.34 by Claude Opus 5.5, 2026-11-25 to 2026-12-03. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.35 by Claude Opus 5.5, 2026-11-25 to 2026-12-03. AI-generated. -->
 
 # SecretModel
 
@@ -71,7 +71,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.34
+**Version:** 0.35
 **Date:** 2026-12-03
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -1091,6 +1091,17 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.35 (2026-12-03)**
+- Assertions that couldn't fail, found by the independent review, now can; no requirement changes.
+  The harness's bad-settings test checks that nothing typed is repeated (§11.1), not for text the
+  tool never writes. SM-SCORE-012's split comes from the default options, so its `101` check fails
+  if the default holdout changes. The Development-environment test checks the whole error body,
+  `{"error":"internal"}` (§3.1). Two audit tests check for leaked content before their exact match.
+  `IngestionLoopTests` names its bad-name test for what it checks: a bad name never reaches the loop,
+  and the end-to-end test checks that none is logged. SM-PRIV-006: a char-literal row that can fail
+  replaces one that couldn't, and the raw-string test also covers `$"""` and `$$"""` (review group 9).
+  Design approved by Edwin.
 
 **v0.34 (2026-12-03)**
 - SM-PRIV-006: the scan also finds a name right after a number (`a[1..pan]`, `1.Pan()`), the
