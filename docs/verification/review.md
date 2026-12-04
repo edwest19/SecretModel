@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault). AI-generated. -->
 
 # Independent review of the tests
 
@@ -23,13 +23,14 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   changed for assertions that couldn't fail at `696e194`, and group 11 the one of them changed again
   after group 10's finding, at `49050d2` (#37). Group 12 reviewed the twelve methods whose
   requirement tags changed for the tags that didn't fit, at `95b78fd`, and group 13 the one of them
-  widened after group 12's finding, at `0ae0072` (#38).
+  widened after group 12's finding, at `0ae0072` (#38). Group 14 reviewed the twelve methods changed
+  for the Hosting tests that couldn't catch their own fault, at `ec3929b` (#39).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
   Each reports that it only read files and stayed in the copy; that can't be checked from here.
-  Group 12 reports one attempt to list a folder with Bash, which the brief doesn't allow; it was
-  refused.
+  Groups 12 and 14 each report one attempt to list a folder with Bash, which the brief doesn't
+  allow; it was refused.
 - **What they decided for each test method:**
   - **Kind**, one or more of:
     - `behavior`: the test runs the code under test and checks what it does;
@@ -57,6 +58,7 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 11 | One of them, changed again after group 10 (#37) | 1 |
 | 12 | Twelve methods whose requirement tags changed (#38) | 12 |
 | 13 | One of them, widened after group 12 (#38) | 1 |
+| 14 | Twelve methods changed for the Hosting tests that couldn't catch their own fault (#39) | 12 |
 
 ## Changes after the review
 
@@ -82,7 +84,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 408 of 420.** Source text only: 0. Not reviewed: 12.
+**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -162,7 +164,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CertificateSetTests.Problem_RefusesABadClientId_WithoutRepeatingIt` | behavior | no | A client id that breaks the client-id rule (card number, space, path, empty) gives one fixed message that does not contain the id. |
 | `CertificateSetTests.Problem_RefusesAFolderInsideAGitRepository` | behavior | no | A target folder at or below a folder holding a `.git` folder or `.git` file is refused with the fixed message. |
 | `CertificateSetTests.Problem_RefusesAFolderThatIsNotEmpty` | behavior | no | A folder that already holds something is refused with the fixed message. |
-| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | not reviewed |  |  |
+| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | behavior | no | Runs the TestCerts tool's `CertificateSet.Write`. Checks the six files it writes, the authority subject, the server's private key and `CN=localhost`, and that each client `.pfx`/`.cer` pair has the same thumbprint. Each client is accepted by the real `ClientCertificateValidator` as its own client id, is valid from now minus 5 minutes to now plus 1 year, and has its thumbprint printed. |
 | `ClientCertificateValidatorTests.Check_AcceptsAnAllowlistedCertificateFromTheAuthority_AsItsCommonName` | behavior | no | An allowlisted, authority-issued, currently valid certificate is accepted with its CN as the client id and no rejection. |
 | `ClientCertificateValidatorTests.Check_AcceptsTheLongestClientId` | behavior | no | A 64-character CN is accepted as the client id and a 65-character one is refused as NotAClientId. |
 | `ClientCertificateValidatorTests.Check_MatchesAThumbprintWrittenInLowercase` | behavior | no | An allowlist entry written in lowercase hex matches the certificate's uppercase SHA-256 thumbprint. |
@@ -322,7 +324,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HmmModelFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented model gives exactly the 134-byte JSON in docs/formats/hmm-model-v1.md. |
 | `IngestionLoopTests.ARunThatFails_IsLogged_AndTheNextRunTriesAgain` | behavior | no | After a stand-in run throws IOException, an Error entry with the fixed text and the exception type is logged, and a second run happens. |
 | `IngestionLoopTests.ARun_StartsAsTheLoopStarts` | behavior | no | With the server already started, a stand-in run begins within 10 seconds of the loop starting. |
-| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | not reviewed |  |  |
+| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | behavior | no | Feeds the real `IngestionLoop` a stand-in run that returns archived, retry, rejected and bad-name audit entries, each with distinct numbers. Checks that the log holds exactly the four expected lines in order, with the right level, outcome and counts, and no part of the file hash. |
 | `IngestionLoopTests.NoRun_StartsBeforeTheServerHasStarted` | behavior | no | No run happens in the 300 ms before ApplicationStarted fires, and a run happens once it fires. |
 | `IngestionLoopTests.Runs_AreOneAtATime_WithTheIntervalBetweenTheEndOfOneAndTheStartOfTheNext` | behavior | no | With runs longer than the interval, never two run at once, and each starts at least the interval (less 15 ms) after the previous one ended. |
 | `IngestionLoopTests.Stopping_BeforeTheServerHasStarted_EndsAtOnce_WithNoRun` | behavior | no | Stopping while the loop waits for the server to start finishes in under 5 seconds, with no run and no log entry. |
@@ -434,11 +436,11 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` | behavior | no | For each of the answer's six double values (fraud_score, confidence, window_log_likelihood, baseline_tail, both ends of expected_range), each set in turn to +infinity, -infinity or NaN, `ScoreResponse.Write` throws exactly `ArgumentException`, while the same result with every number finite is written (README §3.2 rule that every number is finite). |
 | `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes` | behavior, known answer | no | ScoreResponse.Write for examples A, B and C gives byte-for-byte the texts in docs/formats/score-response-v1.md. The in-test texts are first checked against the document's byte counts and SHA-256 hashes, which Python computed. |
 | `ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun` | behavior | no | With a 200 ms interval, a journal renamed into client-a's folder after the first run is archived later, and its card then scores warm with the scorer's answer for the stored profile. |
-| `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` | not reviewed |  |  |
+| `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` | behavior | no | Starts a second in-process server on a port the first server holds and checks that its start throws `IOException`. It then waits three times as long as the first server took to ingest the same journal (at least 500 ms) and checks that the second server's journal file was not moved, no `archive/` folder was made, and its model folder is still empty. |
 | `ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm` | behavior | no | Files present at start are handled: the good one archived and trained to the same profile CardProfile.Build gives, the card-number and bad-name files quarantined, 3 audit lines, a history file, a warm score equal to the scorer's, the expected log lines, and no card number in the log. |
 | `ServerIngestionTests.StoppingTheServer_DoesNotWaitForTheNextRun` | behavior | no | Stopping a server whose next ingestion run is 5 minutes away takes under 10 seconds. |
 | `ServerIngestionTests.TheServersLoop_WaitsFiveMinutesBetweenRuns` | behavior | no | The server's single IngestionLoop is configured with a 5-minute interval. |
-| `ServerProcessTests.ARestartOfTheServerProcess_ChangesNoAnswer_ByteForByte` | not reviewed |  |  |
+| `ServerProcessTests.ARestartOfTheServerProcess_ChangesNoAnswer_ByteForByte` | behavior | no | Runs the built server as its own process. It ingests the harness journal, then all 401 harness purchases are scored, and the test checks that every answer is warm except the unknown card's. The process is then killed and restarted on the same folders, and every answer must match the first run byte for byte. The password must never be shown. |
 | `ServerProcessTests.ASettingsFileThatIsntThere_StopsTheServer_WithExitCode1_NamingTheVariable` | behavior | no | The server process exits with code 1 and a message naming SECRETMODEL_SETTINGS when the settings file is missing, without printing the password. |
 | `ServerProcessTests.AnAddressAnotherProgramIsUsing_StopsTheServer_WithExitCode1` | behavior | no | With its port held by another listener, the server process prints "The server could not start:" and exits with code 1, without printing the password. |
 | `ServerProcessTests.AsEdwinRunsIt_TheServerIngestsAJournalPlacedBeforeItStarts_AndScoresItsCards` | behavior | no | The built server process, with TestCerts-made certificates, archives a harness journal placed before start, and the harness's checks hold: no failed answers, at least 90 % of habitual purchases LEGIT and of takeovers FRAUD_SUSPECTED, the unknown card a cold-start REVIEW. |
@@ -446,13 +448,13 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerProcessTests.WithoutACertificate_TheServerProcessAnswers401_AndHealthAnswers200WithNothingElse` | behavior | no | The server process answers /health with 200 `{"status":"ok"}` and a score request without a certificate with 401 `{"error":"certificate_required"}`. |
 | `ServerScoreTests.ABodyOver4096Bytes_Is413` | behavior | no | A 4,096-byte body is 200 and a 4,097-byte body is 413 with the request_too_large body. |
 | `ServerScoreTests.ABodyOver4096Bytes_Is413_EvenWithoutALength` | behavior | no | Chunked bodies with no Content-Length: 4,096 bytes is 200; 4,097 and 100,000 bytes are 413 (status only). |
-| `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` | not reviewed |  |  |
+| `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` | behavior | no | Posts broken scoring bodies over real TLS, including rows that break two rules and are written in reverse order so that the rule checked first comes last in the text. Checks for 400, the documented content type and the exact body `{"error":"invalid_request","reason":...}` naming the first broken rule in the order of `docs/formats/journal-v1.md`. |
 | `ServerScoreTests.ACardNumber_Is400_AndNeverRepeated` | behavior | no | A card number in a token property (plain, tok_-prefixed, spaced) gets 400 PossibleCardNumber, and "1111" is in neither the response headers nor the server's logs. |
 | `ServerScoreTests.AContentTypeOtherThanJson_Is415` | behavior | no | No content type, or any type other than application/json with at most charset=utf-8, gets 415 with the unsupported_media_type body. |
-| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | not reviewed |  |  |
+| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | Writes a profile file that isn't a valid profile, then scores that card over real TLS. Checks for 500, the documented content type and the exact body `{"error":"internal"}`, that the log names `(System.IO.InvalidDataException)`, and that the log does not hold the file's text. |
 | `ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens` | behavior, known answer | no | client-b gets the documented cold start (example C of docs/formats/score-response-v1.md) for tokens only client-a trained; once both train, each gets the scorer's answer for its own profile, and the two differ. |
 | `ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | An exception thrown by an endpoint gives 500 `{"error":"internal"}`, logged by exception type without its message. |
-| `ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | not reviewed |  |  |
+| `ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | behavior, known answer | no | Scores a card with no profile over real TLS. Checks for 200, the documented content type and a body identical byte for byte to example C of `docs/formats/score-response-v1.md` (`ScoreResponseTests.ExampleC`, whose byte count and SHA-256 hash were computed by Python, as the document says). |
 | `ServerScoreTests.EveryLogEntryOfTheServer_PassesTheGuard` | behavior | no | Entries written through the server's own logger factory at every level, with a card number in the text or the exception, reach the log only as withheld or as message plus exception type. |
 | `ServerScoreTests.GetOnTheScorePath_Is405` | behavior | no | GET on /v1/score with an accepted certificate is 405 (status only). |
 | `ServerScoreTests.JsonWithOrWithoutUtf8Charset_IsAccepted` | behavior | no | application/json with no parameter or with charset=utf-8, in any case, is accepted with 200. |
@@ -488,13 +490,13 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate` | behavior | no | A request whose only certificate is a forged X-ARR-ClientCert header gets 401 with the same status, content type and body as one without the header. |
 | `ServerTests.ForgedHeader_DoesNotChangeTheClient` | behavior | no | client-b's handshake certificate with a forged header for client-a is still identified as client-b. |
 | `ServerTests.ForgedHeader_DoesNotHelpARejectedHandshakeCertificate` | behavior | no | An unlisted handshake certificate with a forged header for client-a still gets 403 certificate_not_accepted. |
-| `ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse` | not reviewed |  |  |
+| `ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse` | behavior | no | `GET /health` with no certificate, an allowlisted certificate, an unlisted one and one whose CN is a card number. Each must give 200, the documented content type, the exact body `{"status":"ok"}` and no `Server` header. |
 | `ServerTests.LocalhostAddress_IsServed` | behavior | no | A server set to https://localhost on a free port listens on that port and answers /health and the client-id endpoint. |
 | `ServerTests.MicrosoftLogs_AreOnlyWarningsOrWorse` | behavior | no | Across start, a few requests and stop, no Microsoft.* entry below Warning reaches the log. |
-| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | not reviewed |  |  |
-| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | not reviewed |  |  |
-| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | not reviewed |  |  |
-| `ServerTests.WrongMethodOnHealth_Is405` | not reviewed |  |  |
+| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | behavior | no | Requests with no client certificate, over several methods and paths (including one that holds a test card number). Each must give 401, the documented content type and the exact body `{"error":"certificate_required"}`. |
+| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | behavior | no | Presents certificates that are unlisted, from another authority, self-signed, expired, not yet valid, or have a card-number CN. Each must give 403 with the exact `certificate_not_accepted` body. The log must hold the reason and the first 12 characters of the thumbprint, but not the full thumbprint or the CN. |
+| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | behavior | no | An authenticated `GET` to an unknown path that holds a test card number. It must give 404, the documented content type and the exact body `{"error":"not_found"}`. |
+| `ServerTests.WrongMethodOnHealth_Is405` | behavior | no | `POST /health` with no certificate. It must give 405, the documented content type and the exact body `{"error":"method_not_allowed"}`. |
 | `SplitMix64Tests.Outputs_MatchThePublishedReference` | behavior, known answer | no | 50 outputs from the published seed match splitmix64.json, copied from the rand_xoshiro crate's test of the reference splitmix64.c. |
 | `SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53` | behavior | no | For 1,000 draws, NextUnitInterval equals ((NextUInt64 >> 11) + 1) / 2^53 from a twin generator and lies in (0, 1]. |
 | `TokenValidatorTests.DigitsOutsideTheBasicPlane_CountToo` | behavior | no | 16 mathematical bold digits (surrogate pairs) are classed as a long digit run. |
@@ -672,6 +674,16 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 None.
 
+### Group 14: twelve methods changed for the Hosting tests that couldn't catch their own fault (#39)
+
+- **Kind, a close call:** several of these tests compare answer bodies with literal strings the README documents. Examples are `{"error":"certificate_required"}`, the 400 reason names and their order in `docs/formats/journal-v1.md`, and `{"status":"ok"}`. I marked those `behavior` only, because they are fixed protocol constants and rule names, not results checked against an independently computed answer. Only `ColdStart_GivesTheDocumentedAnswer_ByteForByte` compares with a documented example whose bytes were checked independently (example C, with a Python-computed byte count and SHA-256), so only it is `known answer`.
+- **`ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly`** (tests/SecretModel.Tests/Hosting/ServerScoreTests.cs:366): `Assert.DoesNotContain("not a profile", server.Logs.All)` can't fail. None of the reader's `InvalidDataException` messages (src/SecretModel.Core/Scoring/CardProfileFile.cs:58-105) ever includes the file's content. For this file the message would be "The profile file must have exactly these properties, in this order: ...". So the "by type only" part of the name is checked only by finding `(System.IO.InvalidDataException)` at line 365. Nothing checks that the exception's message is absent from the log.
+- **`CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts`** (tests/SecretModel.Tests/Hosting/CertificateSetTests.cs:46-49): two problems.
+  - The expected authority subject is `TestCertificates.AuthorityName`, a constant from the tool under test, not an independent value.
+  - The server certificate is checked only for a private key, `CN=localhost` and its printed thumbprint. README §3.1 says `server.pfx` is for `localhost`, `127.0.0.1`, `::1` and the computer's name and is valid for a year. Nothing checks its subject alternative names, its validity, or that it is issued by `ca.cer`. The name's "a server" claims more than that.
+- **`ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged`** (tests/SecretModel.Tests/Hosting/ServerTests.cs:124-128): "Only" claims more than the test checks. It checks that the reason and the 12-character thumbprint start are present, and that the full thumbprint and the CN are absent. It does not check that nothing else about the certificate is logged, such as its issuer, serial or full subject string.
+- **`ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest`** (ServerTests.cs:64-66) and **`ServerTests.UnknownPath_Is404_WithoutRepeatingIt`** (ServerTests.cs:241-243): "without repeating" is checked only through the exact body. The response headers are never checked for the path that holds `4111111111111111`, unlike `ACardNumber_Is400_AndNeverRepeated` (ServerScoreTests.cs:191-192). A header that echoed the path would pass both tests.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -806,3 +818,16 @@ SM-SCORE-006 and SM-STOR-007.
 
 Group 13 reviewed the widened test at `0ae0072` and found nothing else; its kind, `behavior`, is the one
 the first review gave the test.
+
+Group 14's findings were read against the code at `ec3929b`. #39 changed the Hosting tests that the
+first review (group 1) and groups 11 and 12 found couldn't catch their own fault; breaks S3.2-b,
+S3.3-a, S3.3-b, S3.2-c and S3.1-a, recorded at `ec3929b`, failed the changed tests, and at `a391dd4`
+four of them failed none of those tests (`docs/verification/README.md`, "Breaks of behavior with no
+requirement ID"). The kinds are the ones the first review gave these tests.
+- The first is the close call on kind: `behavior` only for documented constants, as group 1 decided.
+- The second is real and older than #39: `DoesNotContain("not a profile")` can't fail, because no
+  message of the profile reader holds the file's text. Left for later (Hosting).
+- The third is real and older than #39: the authority's subject is the tool's own constant, and the
+  server certificate's other names, validity and issuer aren't checked. Left for later (Hosting).
+- The fourth and fifth are real and older than #39: "only" and "without repeating" are checked on what
+  the tests name, not on everything logged or on the answer's headers. Left for later (Hosting).
