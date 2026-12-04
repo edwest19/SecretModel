@@ -100,9 +100,9 @@ every scoring on purpose), and the 82 breaks at `73084b6` took 80 minutes in all
 
 A break that no test catches shows a missing test, or code that can't matter. It isn't kept in
 `breaks.json` while nothing catches it, since it shows nothing about its requirement; it is listed
-here instead. The first three were run at `73084b6` on 2026-11-30, and the last two at `f89902e` on
-2026-12-01 for the independent review (`review.md`, breaks X1 and X6 there). The whole suite passed
-with each one in place.
+here instead. The first three were run at `73084b6` on 2026-11-30, and the next two at `f89902e` on
+2026-12-01 for the independent review (`review.md`, breaks X1 and X6 there); VER-005-c's runs are in
+its row. The whole suite passed with each one in place.
 
 | Break | What was broken | Why nothing caught it |
 |---|---|---|
@@ -111,6 +111,7 @@ with each one in place.
 | PS-006-a | the harness tool's `ClientCertificates` emptied | Code that can't matter: the tool's certificate selection callback always gives the client certificate, so `ClientCertificates` has no effect. PS-006-b (the callback gives none) is caught. |
 | SCORE-003-b | the scorer divides the window's log-likelihood by the options' window length, not the profile's | A missing test: every scoring test uses options whose window length equals the profile's, and `ScoringUsesTheProfilesW_WhateverTheOptionsSay` checks only the Viterbi path's length. Found by the independent review. **Fixed by PR #33:** the test now checks the window's log-likelihood and the whole result for options saying W = 1, 3 and 5, SCORE-003-b failed it at `931fa89`, and SCORE-003-b is now in `breaks.json` and the record. |
 | PRIV-006-b | an identifier `CardNumbers` in `src/` | A gap in SM-PRIV-006's scan: it compares whole words, so plurals (`CardNumbers`, `cardholders`, `Pans`) are not hits, and `PANs` splits into `pa` and `ns`. Names declared inside an interpolated string's holes aren't scanned either. Found by the independent review. **Fixed by PR #34:** the scan counts plurals, keeps `PANs` whole and scans the code in holes; PRIV-006-b, -c (`PANs`) and -d (a name declared in a hole) each failed `ServerSource_HasNoForbiddenIdentifiers` at `537a9fa` and are now in `breaks.json` and the record. |
+| VER-005-c | SM-OPS-003's "Added in" names `#999`, a pull request that doesn't exist (`docs/verification/coverage-matrix.md`), run at `6d0c9b4` and again at `9fdc0b0` on 2026-12-04 | As designed, not a missing test: whether a pull request added the tests is in `main`'s history, which no test has (CI checks out one commit, and `run_breaks.py` copies the repository without `.git`). `CoverageMatrixTests` checks only that "Added in" is empty or `#N` numbers. Edwin West decided on 2026-12-04 (PR F, Verification and Privacy) to leave it so. |
 
 One recorded break failed only another requirement's test: QNT-008-a (amounts of $10,000 or more
 get bin 0) failed SM-QNT-007's table test, but none of SM-QNT-008's own tests, which check amounts
@@ -240,3 +241,32 @@ tests caught them only because the expected message no longer matched; they were
 second line, as above, before either run. Both runs were in Claude's cloud Linux workspace (.NET SDK
 10.0.404, PowerShell 7.6.10, Azurite 3.38.0); each baseline, 1,151 test cases, passed. The script's
 breaks ran under PowerShell 7 only, not under Windows PowerShell 5.1.
+
+## Verification and Privacy tests that couldn't catch their own fault
+
+Ten breaks in `breaks.json` were added for the Verification and Privacy tests that couldn't catch
+their own fault (#43; `review.md`, groups 2, 3, 5 and 6), and recorded in `break-run.json` at
+`9fdc0b0`. Each failed the test #43 changed. Run the same way at `6d0c9b4`, before #43, with the tests
+as they were, none of them failed anything:
+
+| Break | What was broken | Failed at `9fdc0b0` |
+|---|---|---|
+| VER-005-b | SM-PS-006, met for Home mode only, loses its note | `CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues` |
+| VER-001-b | SM-TOK-008 put on the `VaultSecretTests` class | `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId` |
+| VER-001-c | SM-TOK-008 put on the test assembly | the same, and `EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` |
+| VER-002-f | a review entry of kind `behavior` says `yes` (source text only) while SM-VER-002 is not met | `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` |
+| OPS-003-d | the server references the client library in Debug only (`_ = typeof(ClientTokenizer)` under `#if DEBUG`, which the compiler drops, so only the build output and its dependency list show it) | `VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary` |
+| OPS-003-h | the same, with `GC.KeepAlive(typeof(ClientTokenizer))`, which the compiler keeps | both `VaultSecretTests` |
+| OPS-003-e | Core refers to `HKDF.Extract`, on a branch never taken | `VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash` |
+| OPS-003-f | Core refers to `Kmac256.HashData`, on a branch never taken | the same |
+| OPS-003-g | Core refers to `Rfc2898DeriveBytes.Pbkdf2`, on a branch never taken | the same |
+| TOK-008-b | the table and the golden file both labelled Python 3.12 / Unicode 15.0 | `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` |
+
+The first change commit, `62eb3bb`, required the kind `inspection` for an entry that says `yes`;
+review group 18 found that the review brief calls such a test `source rule`, and `9fdc0b0` changed the
+rule. At `62eb3bb` the nine breaks then written each failed the same test as above. OPS-003-h was
+added after OPS-003-d showed that `_ = typeof(...)` leaves no reference in the assembly. VER-005-c is
+under "Breaks nothing caught". Python 3.12 gives the same lowercase hashes as 3.13 (measured
+2026-12-04), so TOK-008-b stands for a table and golden file both regenerated with it. All runs were
+in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite 3.38.0); each
+baseline, 1,151 test cases, passed.

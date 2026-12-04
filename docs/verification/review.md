@@ -28,7 +28,9 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   the six methods changed for the Storage and Journal tests that couldn't catch their own fault, at
   `694ab19` (#40). Group 16 reviewed the eight methods changed for the Scoring and HMM tests that
   couldn't catch their own fault, at `f8bbe5d` (#41). Group 17 reviewed the seven methods changed for the
-  Harness tests that couldn't catch their own fault, at `86feab1` (#42).
+  Harness tests that couldn't catch their own fault, at `86feab1` (#42). Group 18 reviewed the eight
+  methods changed for the Verification and Privacy tests that couldn't catch their own fault, at
+  `62eb3bb`, and group 19 the one of them changed again after group 18's sixth finding, at `9fdc0b0` (#43).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -91,7 +93,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 412 of 420.** Source text only: 0. Not reviewed: 8.
+**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -200,14 +202,14 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CoverageMatrixTests.AMetRequirement_HasTestsAKind_AndThePullRequestsThatAddedThem` | inspection | no | Every matrix row marked Met or Met (Home mode) has a kind, a non-empty well-formed "Added in" list, and tests (or only the CI record kind with a "CI run N" note). |
 | `CoverageMatrixTests.EachRequirementsKind_IsTheKindsTheReviewGaveItsTests` | inspection | no | Reads coverage-matrix.md and review.md: only the SM-VER-002 row may have the kind "review", and for each row whose tests are all reviewed, the row's kinds (leaving out "CI record" and "review") must equal, in the fixed order, all the kinds the review gave that row's tests. |
 | `CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests` | inspection | no | Each row's "Fresh break" cell equals the break IDs break-run.json records for that requirement, and each met row (not CI record) has a recorded break whose failed tests include one of the row's tests. |
-| `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId` | not reviewed |  |  |
-| `CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues` | not reviewed |  |  |
+| `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId` | inspection | no | Each coverage-matrix row lists exactly, in ordinal order, the test methods that carry its requirement ID as a TestCategory (method, class or assembly), found by reflection over the test assembly. |
+| `CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues` | inspection | no | Each matrix row's Status and Kind are from the allowed lists, only SM-PRIV-006 has kind source rule, Added in is empty or a PR list, and Not met or Met (Home mode) rows have a note. |
 | `CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest` | inspection | no | breaks.json IDs are unique and name README requirements and were all run; every recorded run's baseline passed; every recorded break matches the list, has a run at its commit, is recorded as built and as failing at least one test. |
 | `CoverageMatrixTests.EveryRequirementInTheReadme_HasOneRow_InTheReadmesOrder` | inspection | no | The README defines each SM- ID once, and the matrix has exactly one row per README ID, in the README's order. |
-| `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` | not reviewed |  |  |
-| `CoverageMatrixTests.EveryTestCategory_IsARequirementInTheReadme` | not reviewed |  |  |
+| `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` | inspection | no | Reads docs/verification/review.md (and test categories by reflection) and checks each entry: a "not reviewed" entry has empty other cells; a reviewed entry has one or more of the four test kinds, unrepeated and in the set order, "yes" or "no" for source text only, the kind "source rule" alone when source text only is "yes", a non-empty "What it checks", and "source rule" only on a test carrying SM-PRIV-006. |
+| `CoverageMatrixTests.EveryTestCategory_IsARequirementInTheReadme` | inspection | no | Every TestCategory found by reflection on any test method is a requirement ID defined in a README table. |
 | `CoverageMatrixTests.EveryTestNamedInTheRecord_StillExists` | inspection | no | Every test name in break-run.json's failed_tests is a test method that still exists in the assembly. |
-| `CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` | not reviewed |  |  |
+| `CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` | inspection | no | The matrix's untagged-test table lists exactly the test methods with no category, in ordinal order, each with a README section number that exists as a heading. |
 | `CoverageMatrixTests.SmVer002_IsMetOnlyWhenEveryTestIsReviewed_AndNoneChecksOnlySourceText` | inspection | no | If the matrix marks SM-VER-002 as anything but "Not met", no review entry may be "not reviewed" or have source text only "yes", and the row's kind must include "review". |
 | `CoverageMatrixTests.TheReview_ListsEveryTestMethod_OnceInOrdinalOrder` | inspection | no | The test names in review.md must be exactly the TestMethod methods that reflection finds in the test assembly (as Class.Method), each listed once, in ordinal order. |
 | `CoverageMatrixTests.TheReviewsSummary_CountsItsEntries` | inspection | no | review.md must have exactly one line starting with "**Reviewed: ", and that line must give the reviewed, total, source-text-only "yes" and not-reviewed counts worked out from the review's own table. |
@@ -438,7 +440,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ReferenceTextTests.KnownCases` | behavior, known answer | no | ΟΔΟΣ, ΣΟΣ and İ lowercase as Python does (a final sigma, a non-final sigma, and i with a combining dot). The values are typed by hand and credited to Python's str.lower(). |
 | `ReferenceTextTests.LoneSurrogates_AreLeftUnchanged_AsPythonLeavesThem` | behavior, known answer | no | Lone surrogates pass through unchanged while the letters around them are lowercased, matching the Python result quoted in the test's comment. |
 | `ReferenceTextTests.RandomMixedStrings_LowercaseAsPythonDoes` | behavior, known answer | no | 400 mixed strings lowercase to the outputs in GoldenVectors/lowercase.json, which were generated with Python's str.lower(). |
-| `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` | not reviewed |  |  |
+| `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` | inspection | no | The Unicode version label compiled into PythonLowercaseData equals the golden file's (from the Python generator) and the 15.1.0 the README names for SM-TOK-008 (held as a constant copied into the test). |
 | `ScoreResponseTests.VerdictName_IsTheDocumentedName` | behavior | no | Each Verdict value maps to LEGIT, REVIEW or FRAUD_SUSPECTED. |
 | `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` | behavior | no | For each of the answer's six double values (fraud_score, confidence, window_log_likelihood, baseline_tail, both ends of expected_range), each set in turn to +infinity, -infinity or NaN, `ScoreResponse.Write` throws exactly `ArgumentException`, while the same result with every number finite is written (README §3.2 rule that every number is finite). |
 | `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes` | behavior, known answer | no | ScoreResponse.Write for examples A, B and C gives byte-for-byte the texts in docs/formats/score-response-v1.md. The in-test texts are first checked against the document's byte counts and SHA-256 hashes, which Python computed. |
@@ -513,8 +515,8 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `TokenValidatorTests.TokensFromTheTokenizer_AreValid` | behavior | no | Card, customer and merchant tokens made by the client tokenizer pass the server's validator. |
 | `TokenValidatorTests.ValuesThatMayCarryACardNumber_AreFlagged` | behavior | no | Card numbers that are raw, spaced, hyphenated, dotted, slashed, split by no-break or zero-width spaces, full-width, tok_-prefixed, or 13 to 20 digits long are LongDigitRun and not valid. |
 | `TokenValidatorTests.WellFormedTokens_AreValid` | behavior | no | One well-formed token in each of the four domains, plus one made only of digits, is Valid. |
-| `VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash` | not reviewed |  |  |
-| `VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary` | not reviewed |  |  |
+| `VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash` | inspection | no | Builds SecretModel.Api in Debug and Release and reads the metadata of the SecretModel assemblies it references: none refers to a System.Security.Cryptography type outside X.509 and a four-type allowlist; a control confirms the scan finds HMACSHA256 in the client library. |
+| `VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary` | inspection | no | In the Debug and Release build output of SecretModel.Api, the assembly-reference walk reaches SecretModel.Core but not SecretModel.Client, no SecretModel.Client.dll is present, and deps.json lists Core but not Client. |
 
 ## What the reviewers found
 
@@ -712,6 +714,21 @@ None.
 2. `HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem` (HarnessScoreTests.cs lines 214-238): the expected counts come from the code under test (CardProfile.Build, FraudScorer.Score and Classify with default ScoringOptions, HarnessData.ScoredPurchases, and HarnessCounts.Write for the output text). The test name says this, and it does check that the tool counts each answer from the server under the right kind. But it can't catch a scorer that is wrong in the same way in both places. The unknown-card counts are hardcoded (lines 235-236). The Assert.AreNotEqual at lines 103-105 checks only the expected values, not the code's behavior.
 3. `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` (HarnessScriptTests.cs line 323): "TouchingNothing" is checked only on clientFolder. For the rows "no -JournalFolder" and "a -JournalFolder that isn't there" (lines 284 and 288), the script could create or write to {root}/missing, or to another folder, and the test would still pass. The expected message is checked only on standard output (line 322).
 4. `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` (HarnessCommandTests.cs line 94): "WritingNothing" is checked only on the temp root. For the rows with no --out folder (`""`, `journal`, `journal --out`, lines 74 and 76-77), a write to the working directory or anywhere else would go unnoticed. The first argument (the command word) is skipped by the repetition check (line 100), so a wrong command word that was echoed back would not be caught. No row uses an unknown command word other than `score`.
+
+### Group 18: eight methods changed for the Verification and Privacy tests that couldn't catch their own fault (#43)
+
+1. Kind close calls. `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` reads a compile-time constant (`PythonLowercaseData.UnicodeVersion`, `src/SecretModel.Core/Text/PythonLowercaseData.g.cs:12`) and runs no lowercasing, so I called it inspection rather than behavior or known answer, even though it compares with a value the README names. Both `VaultSecretTests` methods run `dotnet build`, but what they check is build output (deps.json and assembly metadata), and they do not run the server, so they are inspection. The five `CoverageMatrixTests` methods read documents and reflect over the test assembly, so they are clearly inspection.
+2. `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` (`tests/SecretModel.Tests/Text/ReferenceTextTests.cs:23`, `:79-80`): the README's version is a constant copied into the test, not read from README.md. If the README changes, the test still passes. The test also checks only the table's label, not that its data came from that version. Other tests cover the data: `EveryCodePoint_LowercasesAsPythonDoes` and the others.
+3. `VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash` (`tests/SecretModel.Tests/Privacy/VaultSecretTests.cs:84-99`): the name claims more than the test checks. It scans only static type references in SecretModel's own assemblies, and only those reached through static assembly references ("Loads" is really "references"). It would miss three things: an HMAC built by hand from the allowlisted `SHA256` (the header admits this at line 18), a keyed hash created by name through reflection (for example `Type.GetType` on a string), and any assembly loaded dynamically. Third-party assemblies are excluded on purpose.
+4. Both `VaultSecretTests`: SM-OPS-003 says "under any configuration", but only Debug and Release are built (`VaultSecretTests.cs:48`). The header admits this at lines 11-12.
+5. `CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues` (`tests/SecretModel.Tests/Verification/CoverageMatrixTests.cs:112-149`): the name says every cell, but the test checks only Status, Kind, Added in and whether Note is present. It doesn't check the Tests or Fresh break cells here; other tests and the loader's backtick check cover them.
+6. `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` (`CoverageMatrixTests.cs:327-333` and `:340-344`): it requires an entry marked source text only `yes` to have the kind `inspection` alone, and it allows `source rule` only for SM-PRIV-006 tests. The review brief's definitions say that any test that reads source code as text is `source rule` (and `inspection` only if it reads no source code), and they allow `yes` with any kind. So if a reviewer follows the brief on a non-SM-PRIV-006 test that reads source text, this test fails. The test's rules and the review instructions disagree.
+
+### Group 19: one of them, changed again after group 18 (#43)
+
+- Kind, close call: `inspection` alone, not `behavior`. The test runs nothing in `src/` or `tools/`. It parses a record (review.md) and uses reflection on the test assembly's `TestCategory` attributes (CoverageMatrixTests.cs lines 300-348 and 582-606). It reads no source code as text, so it is not `source rule`.
+- `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` (CoverageMatrixTests.cs line 335): "says what it checks" is checked only as `WhatItChecks.Length == 0`. Any non-empty text, even one character, passes, so the name claims a little more than the assertion checks. The other checks the test makes (lines 316-344) can each fail.
+- The same test passes trivially if review.md's table has no rows (the loop at line 304 then runs zero times). An empty review is caught only by the sibling test `TheReview_ListsEveryTestMethod_OnceInOrdinalOrder`, not by this one.
 
 ## How Claude checked the findings
 
@@ -922,3 +939,29 @@ in the coverage matrix is `behavior, known answer`.
   only. Left for later (Harness).
 - The fourth is real and older than #42: "writing nothing" is checked on the test's own folder only,
   and the command word isn't checked for repetition. Left for later (Harness).
+
+Group 18's findings were read against the code at `62eb3bb`, and group 19's at `9fdc0b0`. #43 changed
+the Verification and Privacy tests that groups 2, 3, 5 and 6 found couldn't catch their own fault;
+breaks VER-001-b, VER-001-c, VER-002-f, VER-005-b, OPS-003-d to OPS-003-h and TOK-008-b, recorded at
+`9fdc0b0`, each failed the test #43 changed, and at `6d0c9b4`, before #43, none of them failed anything
+(`docs/verification/README.md`, "Verification and Privacy tests that couldn't catch their own fault").
+One kind changes: `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` is now `inspection`
+(it reads a constant and runs no lowercasing), so SM-TOK-008's kind in the coverage matrix is
+`behavior, known answer, inspection`.
+- Group 18's first is the close call on kind, decided as the reviewer did.
+- The second and fourth are as designed and said in the test file's header (the design Edwin West
+  approved, point 5): no scan of metadata sees an HMAC written by hand from SHA-256, a type created by
+  name or an assembly loaded at run time, and only the two configurations the .NET SDK defines are
+  built. Left as they are.
+- The third is as designed (point 6): the README's 15.1.0 is a constant in the test that cites
+  SM-TOK-008; the table's data is checked by the three hash and vector tests.
+- The fifth is older than #43 (group 5's second finding): the Tests and Fresh break cells are checked
+  by other tests. No change.
+- The sixth was real, and Claude's mistake in the design: the brief calls a test that reads source
+  code `source rule`, and `inspection` one that reads none, so a test whose only assertions are text in
+  the source is `source rule`. `9fdc0b0` changed the rule to `source rule` alone, and group 19 reviewed
+  the method again. Break VER-002-f (`behavior` with `yes`) fails it at `9fdc0b0`.
+- Group 19's first is the close call on kind, decided as the reviewer did. Its second and third are
+  older than #43 (group 6's findings 1 to 3 describe how the five SM-VER-002 tests work together): a
+  non-empty "What it checks" is all a test can check, and an empty review fails
+  `TheReview_ListsEveryTestMethod_OnceInOrdinalOrder`. No change.

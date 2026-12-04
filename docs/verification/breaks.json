@@ -394,6 +394,28 @@
   ]
  },
  {
+  "id": "TOK-008-b",
+  "requirement": "SM-TOK-008",
+  "what": "the table and the golden file both labelled as measured from Python 3.12 (Unicode 15.0), as if both were regenerated with it; the data is unchanged (measured: 3.12 gives the same two hashes)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Text/PythonLowercaseData.g.cs",
+    "old": "public const string UnicodeVersion = \"15.1.0\";",
+    "new": "public const string UnicodeVersion = \"15.0.0\";"
+   },
+   {
+    "file": "tests/SecretModel.Tests/GoldenVectors/lowercase.json",
+    "old": "\"python_version\": \"3.13.18\"",
+    "new": "\"python_version\": \"3.12.3\""
+   },
+   {
+    "file": "tests/SecretModel.Tests/GoldenVectors/lowercase.json",
+    "old": "\"unicode_version\": \"15.1.0\"",
+    "new": "\"unicode_version\": \"15.0.0\""
+   }
+  ]
+ },
+ {
   "id": "QNT-001-a",
   "requirement": "SM-QNT-001",
   "what": "the amount bin and merchant group swap places in the symbol",
@@ -1215,6 +1237,76 @@
   ]
  },
  {
+  "id": "OPS-003-d",
+  "requirement": "SM-OPS-003",
+  "what": "the server references the client library in the Debug configuration only, with `_ = typeof(ClientTokenizer)` under #if DEBUG (the compiler drops that line, so the build ships the library but its assembly doesn't refer to it)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/SecretModel.Api.csproj",
+    "old": "    <ProjectReference Include=\"..\\SecretModel.Core\\SecretModel.Core.csproj\" />\n",
+    "new": "    <ProjectReference Include=\"..\\SecretModel.Core\\SecretModel.Core.csproj\" />\n    <ProjectReference Include=\"..\\SecretModel.Client\\SecretModel.Client.csproj\" Condition=\"'$(Configuration)' == 'Debug'\" />\n"
+   },
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "        var https = new HttpsConnectionAdapterOptions",
+    "new": "#if DEBUG\n        _ = typeof(SecretModel.Client.ClientTokenizer);\n#endif\n        var https = new HttpsConnectionAdapterOptions"
+   }
+  ]
+ },
+ {
+  "id": "OPS-003-h",
+  "requirement": "SM-OPS-003",
+  "what": "the server references the client library and keeps the tokenizer type (GC.KeepAlive), in the Debug configuration only, so the Debug build's assembly refers to it",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/SecretModel.Api.csproj",
+    "old": "    <ProjectReference Include=\"..\\SecretModel.Core\\SecretModel.Core.csproj\" />\n",
+    "new": "    <ProjectReference Include=\"..\\SecretModel.Core\\SecretModel.Core.csproj\" />\n    <ProjectReference Include=\"..\\SecretModel.Client\\SecretModel.Client.csproj\" Condition=\"'$(Configuration)' == 'Debug'\" />\n"
+   },
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "        var https = new HttpsConnectionAdapterOptions",
+    "new": "#if DEBUG\n        GC.KeepAlive(typeof(SecretModel.Client.ClientTokenizer));\n#endif\n        var https = new HttpsConnectionAdapterOptions"
+   }
+  ]
+ },
+ {
+  "id": "OPS-003-e",
+  "requirement": "SM-OPS-003",
+  "what": "the server's Core library refers to HKDF.Extract, an HMAC under another name (on a branch never taken, so the client hash is unchanged)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/ProfileKey.cs",
+    "old": "SHA256.HashData(Encoding.UTF8.GetBytes(clientId))",
+    "new": "(Environment.ProcessId < 0 ? HKDF.Extract(HashAlgorithmName.SHA256, Encoding.UTF8.GetBytes(clientId), new byte[32]) : SHA256.HashData(Encoding.UTF8.GetBytes(clientId)))"
+   }
+  ]
+ },
+ {
+  "id": "OPS-003-f",
+  "requirement": "SM-OPS-003",
+  "what": "the server's Core library refers to Kmac256, a keyed hash (on a branch never taken, so the client hash is unchanged)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/ProfileKey.cs",
+    "old": "SHA256.HashData(Encoding.UTF8.GetBytes(clientId))",
+    "new": "(Environment.ProcessId < 0 ? Kmac256.HashData(new byte[32], Encoding.UTF8.GetBytes(clientId), 32) : SHA256.HashData(Encoding.UTF8.GetBytes(clientId)))"
+   }
+  ]
+ },
+ {
+  "id": "OPS-003-g",
+  "requirement": "SM-OPS-003",
+  "what": "the server's Core library refers to Rfc2898DeriveBytes.Pbkdf2, HMAC-based key derivation (on a branch never taken)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/ProfileKey.cs",
+    "old": "SHA256.HashData(Encoding.UTF8.GetBytes(clientId))",
+    "new": "(Environment.ProcessId < 0 ? Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(clientId), new byte[16], 1000, HashAlgorithmName.SHA256, 32) : SHA256.HashData(Encoding.UTF8.GetBytes(clientId)))"
+   }
+  ]
+ },
+ {
   "id": "PS-001-b",
   "requirement": "SM-PS-001",
   "what": "every 50th journal purchase is a takeover anomaly",
@@ -1443,6 +1535,30 @@
   ]
  },
  {
+  "id": "VER-001-b",
+  "requirement": "SM-VER-001",
+  "what": "tests: SM-TOK-008 put on the VaultSecretTests class, so MSTest gives its two tests that ID, and the matrix doesn't list them under SM-TOK-008",
+  "edits": [
+   {
+    "file": "tests/SecretModel.Tests/Privacy/VaultSecretTests.cs",
+    "old": "[TestClass]\npublic sealed class VaultSecretTests",
+    "new": "[TestClass]\n[TestCategory(\"SM-TOK-008\")]\npublic sealed class VaultSecretTests"
+   }
+  ]
+ },
+ {
+  "id": "VER-001-c",
+  "requirement": "SM-VER-001",
+  "what": "tests: SM-TOK-008 put on the test assembly, so MSTest gives every test that ID",
+  "edits": [
+   {
+    "file": "tests/SecretModel.Tests/MSTestSettings.cs",
+    "old": "[assembly:",
+    "new": "[assembly: TestCategory(\"SM-TOK-008\")]\n[assembly:"
+   }
+  ]
+ },
+ {
   "id": "VER-003-a",
   "requirement": "SM-VER-003",
   "what": "record: PRIV-002-a failed no test",
@@ -1539,6 +1655,18 @@
   ]
  },
  {
+  "id": "VER-005-b",
+  "requirement": "SM-VER-005",
+  "what": "matrix: SM-PS-006, met for Home mode only, loses its note",
+  "edits": [
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "| Home mode only: putting a journal into Azure by SFTP is not built (\u00a711.1). Not counted as met. |",
+    "new": "|  |"
+   }
+  ]
+ },
+ {
   "id": "VER-002-a",
   "requirement": "SM-VER-002",
   "what": "review: one test's entry removed",
@@ -1600,6 +1728,23 @@
     "file": "docs/verification/coverage-matrix.md",
     "old": "| SM-VER-002 | Not met | inspection, review |",
     "new": "| SM-VER-002 | Met | inspection, review |"
+   }
+  ]
+ },
+ {
+  "id": "VER-002-f",
+  "requirement": "SM-VER-002",
+  "what": "review: an entry of kind behavior says its only assertion is text in the source, while SM-VER-002 is not met (the review's summary counted to match)",
+  "edits": [
+   {
+    "file": "docs/verification/review.md",
+    "old": "| `JournalNamesTests.ClientIds_Are1To64Characters` | behavior | no |",
+    "new": "| `JournalNamesTests.ClientIds_Are1To64Characters` | behavior | yes |"
+   },
+   {
+    "file": "docs/verification/review.md",
+    "old": "**Reviewed: 412 of 420.** Source text only: 0. Not reviewed: 8.",
+    "new": "**Reviewed: 412 of 420.** Source text only: 1. Not reviewed: 8."
    }
   ]
  },
