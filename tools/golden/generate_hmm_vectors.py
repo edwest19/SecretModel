@@ -1,7 +1,8 @@
-# Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+# Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; the prefix probabilities added
+# 2026-12-04 (PR F, Scoring and HMM). AI-generated.
 #
 # Generates tests/SecretModel.Tests/GoldenVectors/hmm.json: known answers for the HMM core
-# (README SM-HMM-001, -003 and the Baum-Welch update). It does not run a forward-backward or Viterbi
+# (README SM-HMM-001, -003, -012 and the Baum-Welch update). It does not run a forward-backward or Viterbi
 # algorithm. It enumerates every possible hidden-state path and adds up exact probabilities with
 # Python's fractions.Fraction, which is the "hand computation" the requirements ask for, done
 # mechanically. The fixture's probabilities are dyadic (k / 2^n), so they are exact as doubles too.
@@ -88,6 +89,10 @@ def main():
     check_model(PI, A, B)
 
     p1 = probability(PI, A, B, O1)
+    # P(o_0 .. o_t) for every prefix of O1 (SM-HMM-012): step t's log-likelihood conditioned on
+    # everything before it is log P(prefix t + 1) - log P(prefix t).
+    prefixes = [probability(PI, A, B, O1[:t + 1]) for t in range(len(O1))]
+    assert prefixes[-1] == p1
     ll1 = math.log(p1.numerator) - math.log(p1.denominator)   # exact fraction, no float underflow
 
     # Cross-check against the prototype's forward algorithm (reference/python), which should agree on
@@ -123,6 +128,7 @@ def main():
             "observations": O1,
             "probability": f"{p1.numerator}/{p1.denominator}",
             "log_likelihood": ll1,
+            "prefix_probabilities": [f"{p.numerator}/{p.denominator}" for p in prefixes],
         },
         "viterbi_fixture": {
             "observations": O1,

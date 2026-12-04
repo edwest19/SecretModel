@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; what each number in the file is,
+// checked 2026-12-04 (PR F, Scoring and HMM). AI-generated.
 //
 // Tests for the card profile file (docs/formats/profile-v1.md): README SM-STOR-007 (locked format),
 // SM-STOR-003 (the model and its likelihood history in one file), SM-STOR-005 (a profile read back
@@ -93,7 +94,8 @@ public sealed class CardProfileFileTests
     [TestCategory("SM-PRIV-003")]
     public void File_HoldsOnlySymbolsCountsAndModelParameters()
     {
-        using JsonDocument document = JsonDocument.Parse(CardProfileFile.Write(RealProfileW4.Value));
+        CardProfile profile = RealProfileW4.Value;
+        using JsonDocument document = JsonDocument.Parse(CardProfileFile.Write(profile));
         JsonElement root = document.RootElement;
 
         // Every property, and what it holds in SM-PRIV-003's terms.
@@ -109,6 +111,18 @@ public sealed class CardProfileFileTests
         CollectionAssert.AreEqual(
             new[] { "format", "version", "states", "symbols", "pi", "a", "b" },
             root.GetProperty("model").EnumerateObject().Select(p => p.Name).ToArray());
+
+        // What each number is: each property holds exactly the profile's part of the kind it is listed as.
+        Assert.AreEqual(profile.WindowLength, root.GetProperty("window").GetInt32(), "window: the model parameter W");
+        Assert.AreEqual(profile.HistoryLength, root.GetProperty("history").GetInt32(), "history: the count of transactions");
+        CollectionAssert.AreEqual(
+            profile.RecentSymbols.ToArray(), root.GetProperty("recent").EnumerateArray().Select(e => e.GetInt32()).ToArray(), "recent: observation symbols");
+        CollectionAssert.AreEqual(
+            profile.SeenSymbols.ToArray(), root.GetProperty("seen").EnumerateArray().Select(e => e.GetInt32()).ToArray(), "seen: observation symbols");
+        AssertBitIdentical(profile.StateBeforeWindow, [.. root.GetProperty("state_before").EnumerateArray().Select(e => e.GetDouble())], "state_before");
+        AssertBitIdentical(profile.Baseline, [.. root.GetProperty("baseline").EnumerateArray().Select(e => e.GetDouble())], "baseline");
+        Assert.AreEqual(
+            Encoding.UTF8.GetString(HmmModelFile.Write(profile.Model)), root.GetProperty("model").GetRawText(), "model: the HMM's parameters, as the model file");
 
         // The only strings anywhere are the two format names; everything else is a number.
         var strings = new List<string>();

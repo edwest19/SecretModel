@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; each step checked against an
+// exact value, 2026-12-04 (PR F, Scoring and HMM). AI-generated.
 //
 // README SM-HMM-012: per-step log-likelihoods conditioned on everything before them, the filtered
 // hidden state after a sequence, and continuing from it. The scorer's windows rely on these.
@@ -22,6 +23,28 @@ public sealed class ConditionalLikelihoodTests
         Assert.HasCount(golden.Forward.Observations.Length, steps);
         Assert.AreEqual(golden.Forward.LogLikelihood, steps.Sum(), 1e-9);
         Assert.AreEqual(model.LogLikelihood(golden.Forward.Observations), steps.Sum(), 1e-12);
+
+        // Each step on its own: step t is log P(o_0 .. o_t) - log P(o_0 .. o_t-1), from hmm.json's exact
+        // prefix probabilities (every state path enumerated in fractions by tools/golden), so steps
+        // split wrongly with the right total fail here.
+        string[] prefixes = golden.Forward.PrefixProbabilities;
+        Assert.HasCount(steps.Length, prefixes);
+        double before = 0;
+        for (int t = 0; t < steps.Length; t++)
+        {
+            double logPrefix = LogOfFraction(prefixes[t]);
+            Assert.AreEqual(logPrefix - before, steps[t], 1e-12, $"step {t}");
+            before = logPrefix;
+        }
+    }
+
+    // "n/d" with d a power of two, as hmm.json writes it.
+    private static double LogOfFraction(string fraction)
+    {
+        string[] parts = fraction.Split('/');
+        Assert.HasCount(2, parts, fraction);
+        return Math.Log(double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture))
+            - Math.Log(double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
     }
 
     [TestMethod]

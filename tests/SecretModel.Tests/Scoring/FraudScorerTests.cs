@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; SCORE-003-b's assertions added
-// 2026-12-01, and one test's SM-SCORE-004 tag removed 2026-12-03, after the independent review.
+// 2026-12-01, and one test's SM-SCORE-004 tag removed 2026-12-03, after the independent review; the
+// scored window, the Viterbi path and the pinned shoppers checked, 2026-12-04 (PR F, Scoring and HMM).
 // AI-generated.
 //
 // Tests for README §7 (SM-SCORE). Shoppers and anomalies come from tools/SecretModel.Synthetic; that
@@ -35,6 +36,18 @@ public sealed class FraudScorerTests
 
         CollectionAssert.AreEqual(history[^3..], profile.RecentSymbols.ToArray());
         Assert.HasCount(4, result.ViterbiPath);
+
+        // The window the scorer scored is the last three history symbols then 7: its log-likelihood,
+        // from the state before the window, divided by W, and its Viterbi path.
+        int[] window = [.. history[^3..], 7];
+        double[] state = [.. profile.StateBeforeWindow];
+        double expected = profile.Model.StepLogLikelihoods(window, state).Sum() / 4;
+        Assert.AreEqual(expected, result.WindowLogLikelihood!.Value, 1e-12);
+        CollectionAssert.AreEqual(profile.Model.Viterbi(window, state).Path, result.ViterbiPath.ToArray());
+
+        // Otherwise a window that left out the new symbol could pass.
+        double withoutSeven = profile.Model.StepLogLikelihoods([.. history[^3..], 0], state).Sum() / 4;
+        Assert.IsGreaterThan(1e-6, Math.Abs(expected - withoutSeven), "Symbols 7 and 0 must give different windows.");
     }
 
     [TestMethod]
@@ -151,6 +164,17 @@ public sealed class FraudScorerTests
     {
         CollectionAssert.AreEqual(new SyntheticShopper(9).History(50), new SyntheticShopper(9).History(50));
         CollectionAssert.AreNotEqual(new SyntheticShopper(9).History(50), new SyntheticShopper(10).History(50));
+
+        // The same shoppers in every process, on every machine: GoldenVectors/synthetic.json was made by
+        // tools/golden/generate_synthetic_vectors.py, an independent Python port of SplitMix64 and the
+        // shopper, checked against the published SplitMix64 outputs.
+        GoldenVectors.SyntheticFile golden = GoldenVectors.Synthetic();
+        CollectionAssert.AreEqual(new ulong[] { 9, 10 }, golden.Shoppers.Select(s => s.Seed).ToArray());
+        foreach (GoldenVectors.SyntheticShopperVector shopper in golden.Shoppers)
+        {
+            Assert.HasCount(50, shopper.History);
+            CollectionAssert.AreEqual(shopper.History, new SyntheticShopper(shopper.Seed).History(50), $"shopper {shopper.Seed}");
+        }
     }
 
     [TestMethod]
@@ -261,6 +285,13 @@ public sealed class FraudScorerTests
 
         Assert.HasCount(profile.WindowLength, r.ViterbiPath);
         Assert.IsTrue(r.ViterbiPath.All(s => s >= 0 && s < profile.Model.StateCount));
+
+        // The path is the most likely one over the window [42], from the state before the window.
+        double[] state = [.. profile.StateBeforeWindow];
+        int[] conditioned = profile.Model.Viterbi([42], state).Path;
+        CollectionAssert.AreEqual(conditioned, r.ViterbiPath.ToArray());
+        CollectionAssert.AreNotEqual(new int[1], conditioned, "Otherwise a path of state 0 only could pass.");
+        CollectionAssert.AreNotEqual(profile.Model.Viterbi([42]).Path, conditioned, "Otherwise a path from pi could pass.");
         double[] sorted = [.. profile.Baseline];
         double low = r.ExpectedLow!.Value;
         double high = r.ExpectedHigh!.Value;
