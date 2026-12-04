@@ -167,6 +167,18 @@
     "total_cases": 1151,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "date": "2026-12-04",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1151,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -2554,6 +2566,182 @@
     "CardProfileFileTests.Write_MatchesTheDocumentedBytes"
    ],
    "seconds": 36
+  },
+  {
+   "id": "PS-001-a",
+   "requirement": "SM-PS-001",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken",
+    "HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList"
+   ],
+   "seconds": 42
+  },
+  {
+   "id": "PS-001-c",
+   "requirement": "SM-PS-001",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken",
+    "HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "PS-001-d",
+   "requirement": "SM-PS-001",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken",
+    "HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList"
+   ],
+   "seconds": 42
+  },
+  {
+   "id": "PS-001-e",
+   "requirement": "SM-PS-001",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken"
+   ],
+   "seconds": 40
+  },
+  {
+   "id": "PS-001-f",
+   "requirement": "SM-PS-001",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList"
+   ],
+   "seconds": 39
+  },
+  {
+   "id": "PS-001-g",
+   "requirement": "SM-PS-001",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing"
+   ],
+   "seconds": 40
+  },
+  {
+   "id": "PS-001-h",
+   "requirement": "SM-PS-001",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 7,
+   "failed_tests": [
+    "HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing",
+    "HarnessNegativeTests.Negative_RefusesBadSettings_Exit2_RepeatingNothing",
+    "HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "PS-003-c",
+   "requirement": "SM-PS-003",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 3,
+   "failed_tests": [
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "ServerProcessTests.AsEdwinRunsIt_TheServerIngestsAJournalPlacedBeforeItStarts_AndScoresItsCards"
+   ],
+   "seconds": 42
+  },
+  {
+   "id": "PS-003-d",
+   "requirement": "SM-PS-003",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing"
+   ],
+   "seconds": 40
+  },
+  {
+   "id": "PS-003-e",
+   "requirement": "SM-PS-003",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing"
+   ],
+   "seconds": 42
+  },
+  {
+   "id": "PS-003-f",
+   "requirement": "SM-PS-003",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 3,
+   "failed_tests": [
+    "HarnessNegativeTests.Negative_RefusesBadSettings_Exit2_RepeatingNothing",
+    "HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing"
+   ],
+   "seconds": 40
+  },
+  {
+   "id": "PS-005-d",
+   "requirement": "SM-PS-005",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing"
+   ],
+   "seconds": 41
+  },
+  {
+   "id": "PS-005-e",
+   "requirement": "SM-PS-005",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing"
+   ],
+   "seconds": 39
+  },
+  {
+   "id": "PS-005-f",
+   "requirement": "SM-PS-005",
+   "commit": "86feab1f2ad81f5ce5d5633ba434797930ab01eb",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing"
+   ],
+   "seconds": 43
   }
  ]
 }

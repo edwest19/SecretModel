@@ -1783,5 +1783,188 @@
     "new": "int window = HmmModelFile.ReadCount(root, \"window\") - 1;"
    }
   ]
+ },
+ {
+  "id": "PS-001-a",
+  "requirement": "SM-PS-001",
+  "what": "the journal's hours shifted by one within each time bucket (hour = 6 x bucket + (n + 1) mod 6)",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessData.cs",
+    "old": "6 * timeBucket + (int)(number % 6)",
+    "new": "6 * timeBucket + (int)((number + 1) % 6)"
+   }
+  ]
+ },
+ {
+  "id": "PS-001-c",
+  "requirement": "SM-PS-001",
+  "what": "the harness's token label uses / in place of : after secretmodel-harness",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessData.cs",
+    "old": "$\"secretmodel-harness:{kind}:{owner}:{number}\"",
+    "new": "$\"secretmodel-harness/{kind}:{owner}:{number}\""
+   }
+  ]
+ },
+ {
+  "id": "PS-001-d",
+  "requirement": "SM-PS-001",
+  "what": "the harness's tokens take the last 24 hex digits of the SHA-256, not the first",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessData.cs",
+    "old": "Convert.ToHexStringLower(hash)[..24]",
+    "new": "Convert.ToHexStringLower(hash)[^24..]"
+   }
+  ]
+ },
+ {
+  "id": "PS-001-e",
+  "requirement": "SM-PS-001",
+  "what": "a space after seq's comma in each harness journal line",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessData.cs",
+    "old": "                writer.Write(',');\n",
+    "new": "                writer.Write(\", \");\n"
+   }
+  ]
+ },
+ {
+  "id": "PS-001-f",
+  "requirement": "SM-PS-001",
+  "what": "the unknown card's card token uses the label unknown, not unknown-card",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessData.cs",
+    "old": "Token(\"card\", \"unknown-card\", 0)",
+    "new": "Token(\"card\", \"unknown\", 0)"
+   }
+  ]
+ },
+ {
+  "id": "PS-001-g",
+  "requirement": "SM-PS-001",
+  "what": "the --history and --seed limit messages repeat the value typed",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessData.cs",
+    "old": "$\"--history must be 1 to {MaxHistory}.\"",
+    "new": "$\"--history must be 1 to {MaxHistory}, not {history}.\""
+   },
+   {
+    "file": "tools/SecretModel.Harness/HarnessData.cs",
+    "old": "$\"--seed must be 0 to {MaxSeed}.\"",
+    "new": "$\"--seed must be 0 to {MaxSeed}, not {firstSeed}.\""
+   }
+  ]
+ },
+ {
+  "id": "PS-001-h",
+  "requirement": "SM-PS-001",
+  "what": "after the usage, a line repeats each value read that isn't a whole number",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "            error.WriteLine(Usage);\n            return 2;\n        }\n\n        if (HarnessData.Problem",
+    "new": "            error.WriteLine(Usage);\n            error.WriteLine(string.Join(' ', values.Values.Where(v => !v.All(char.IsAsciiDigit))));\n            return 2;\n        }\n\n        if (HarnessData.Problem"
+   }
+  ]
+ },
+ {
+  "id": "PS-003-c",
+  "requirement": "SM-PS-003",
+  "what": "HarnessCounts.For swaps habitual and takeover",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessScoring.cs",
+    "old": "ScoredKind.Habitual => Habitual,",
+    "new": "ScoredKind.Habitual => Takeover,"
+   },
+   {
+    "file": "tools/SecretModel.Harness/HarnessScoring.cs",
+    "old": "ScoredKind.Takeover => Takeover,",
+    "new": "ScoredKind.Takeover => Habitual,"
+   }
+  ]
+ },
+ {
+  "id": "PS-003-d",
+  "requirement": "SM-PS-003",
+  "what": "after the thumbprint message, a second line repeats --url",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "SHA-256 thumbprint: 64 hex digits.\");",
+    "new": "SHA-256 thumbprint: 64 hex digits.\");\n            error.WriteLine(\"Server: \" + url);"
+   }
+  ]
+ },
+ {
+  "id": "PS-003-e",
+  "requirement": "SM-PS-003",
+  "what": "after the password message, a second line repeats --client-pfx",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "password of the client's .pfx file.\");",
+    "new": "password of the client's .pfx file.\");\n            error.WriteLine(\"File: \" + pfx);"
+   }
+  ]
+ },
+ {
+  "id": "PS-003-f",
+  "requirement": "SM-PS-003",
+  "what": "after the https message, a second line repeats --server-thumbprint",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "error.WriteLine(\"--url must be an https address.\");",
+    "new": "error.WriteLine(\"--url must be an https address.\");\n            error.WriteLine(\"Server certificate: \" + thumbprint);"
+   }
+  ]
+ },
+ {
+  "id": "PS-005-d",
+  "requirement": "SM-PS-005",
+  "what": "the script repeats -ClientPfx or -OtherClientPfx on a second line when it isn't a file",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "Write-Output \"Can't run: -ClientPfx isn't a file.\"\n",
+    "new": "Write-Output \"Can't run: -ClientPfx isn't a file.\"\n    Write-Output (\"File: \" + $ClientPfx)\n"
+   },
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "Write-Output \"Can't run: -OtherClientPfx isn't a file.\"\n",
+    "new": "Write-Output \"Can't run: -OtherClientPfx isn't a file.\"\n    Write-Output (\"File: \" + $OtherClientPfx)\n"
+   }
+  ]
+ },
+ {
+  "id": "PS-005-e",
+  "requirement": "SM-PS-005",
+  "what": "the script repeats an unknown argument on a second line",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "Write-Output \"Can't run: an argument isn't one of the harness's parameters.\"\n",
+    "new": "Write-Output \"Can't run: an argument isn't one of the harness's parameters.\"\n    Write-Output (\"Arguments: \" + ($args -join ' '))\n"
+   }
+  ]
+ },
+ {
+  "id": "PS-005-f",
+  "requirement": "SM-PS-005",
+  "what": "the script repeats -JournalFolder on a second line when it isn't a folder",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "Write-Output \"Can't run: -JournalFolder isn't a folder.\"\n",
+    "new": "Write-Output \"Can't run: -JournalFolder isn't a folder.\"\n    Write-Output (\"Folder: \" + $JournalFolder)\n"
+   }
+  ]
  }
 ]

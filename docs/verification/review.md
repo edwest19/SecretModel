@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); seven entries marked not reviewed 2026-12-04 (Harness tests that couldn't catch their own fault). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault). AI-generated. -->
 
 # Independent review of the tests
 
@@ -27,13 +27,16 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   for the Hosting tests that couldn't catch their own fault, at `ec3929b` (#39). Group 15 reviewed
   the six methods changed for the Storage and Journal tests that couldn't catch their own fault, at
   `694ab19` (#40). Group 16 reviewed the eight methods changed for the Scoring and HMM tests that
-  couldn't catch their own fault, at `f8bbe5d` (#41).
+  couldn't catch their own fault, at `f8bbe5d` (#41). Group 17 reviewed the seven methods changed for the
+  Harness tests that couldn't catch their own fault, at `86feab1` (#42).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
   Each reports that it only read files and stayed in the copy; that can't be checked from here.
   Groups 12 and 14 each report one attempt to list a folder with Bash, which the brief doesn't
-  allow; it was refused.
+  allow; it was refused. Group 17's first agent found no list (Claude hadn't written it yet), reported
+  one attempt to open `group-16.txt`, which didn't exist in its folder, and wrote nothing; a second
+  fresh agent did the review.
 - **What they decided for each test method:**
   - **Kind**, one or more of:
     - `behavior`: the test runs the code under test and checks what it does;
@@ -88,7 +91,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 413 of 420.** Source text only: 0. Not reviewed: 7.
+**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -268,24 +271,24 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne` | behavior | no | With W = 4, the profile's recent symbols are the last 3 history symbols, and the score's window log-likelihood and Viterbi path equal those of [last 3 history symbols, 7] computed from the profile's state before the window and divided by 4. A guard checks that symbols 7 and 0 give different windows. Expected values come from the same model code. |
 | `HarnessCommandTests.Journal_Defaults_Are20Cards_Seed1_300PurchasesEach` | behavior | no | `journal --out` alone exits 0 and writes harness-seed1-cards20.jsonl, which the server's journal reader reads as 6,000 records on 20 cards. |
 | `HarnessCommandTests.Journal_RefusesAFolderInsideAGitRepository` | behavior | no | `journal` with an output folder under a folder holding .git exits 2, prints nothing, says to use a folder outside any git repository, and creates no folder. |
-| `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` | not reviewed |  |  |
+| `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` | behavior | no | Runs HarnessCommand.Run with 12 bad command lines (no command, wrong command, missing or bad values, out-of-range numbers, unknown option, a card number as --cards) and checks exit code 2, empty standard output, an empty temp folder, and that no typed value (over one character, other than option names) appears in the error text. |
 | `HarnessCommandTests.Journal_WritesTheFile_AndPrintsItsPath` | behavior | no | `journal` with 2 cards, seed 4, 15 purchases exits 0, prints the full path of harness-seed4-cards2.jsonl, and the file's bytes equal what HarnessData.WriteJournal writes for the same arguments. |
 | `HarnessDataTests.FileName_IsTheApprovedName_AndFollowsTheJournalNameRule` | behavior | no | HarnessData.FileName gives harness-seed1-cards20.jsonl and harness-seed999999999999-cards1000.jsonl, and the server's journal name rule accepts those names. |
 | `HarnessDataTests.Journal_FollowsEachSeedsSyntheticShopper` | behavior | no | For 3 cards from seed 10, each card's 50 journal lines quantize to the same symbols as SyntheticShopper(seed).History(50) for its own seed. |
 | `HarnessDataTests.Journal_HoldsOneCardPerSeed_WithSeq1ToHistoryInOrder` | behavior | no | A 4-card, 30-purchase journal has 4 cards, each with seq 1 to 30 in order and one customer token, 4 customers in all, and 120 distinct transaction tokens. |
 | `HarnessDataTests.Journal_ReadsBackWithEveryLineValid` | behavior | no | Journals of three sizes are read by the server's JournalFile.Read without rejection or quarantined lines, with cards times history records. |
-| `HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken` | not reviewed |  |  |
+| `HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken` | behavior, known answer | no | Checks that HarnessData.WriteJournal gives the same bytes twice, and that for 2 cards, seed 9, history 50 its first line, byte count and SHA-256 match GoldenVectors/harness.json, made by tools/golden/generate_harness_vectors.py (an independent Python port). Also checks that seeds 1 and 2 each give 42 distinct tokens and share none. |
 | `HarnessDataTests.Problem_AcceptsTheLimits` | behavior | no | HarnessData.Problem returns null at the smallest and largest allowed cards, seed and history. |
 | `HarnessDataTests.Problem_RefusesArgumentsOutOfRange` | behavior | no | Just past each limit (cards 0 and 1,001, history 0 and 100,001, a 13-digit seed) Problem returns a reason and WriteJournal and ScoredPurchases throw ArgumentOutOfRangeException. |
 | `HarnessDataTests.ScoredPurchases_Are100HabitualThen100TakeoverPerCard_ThenOneUnknownCard` | behavior | no | For 3 cards the list has 601 purchases: per card 100 labeled Habitual then 100 labeled Takeover, then one labeled UnknownCard. |
 | `HarnessDataTests.ScoredPurchases_AreValidRequests_OnTheJournalsCards_WithNewTransactionTokens` | behavior | no | Every body passes the server's request reader, each card's 200 use that card's journal card and customer tokens, the unknown card's tokens are in no journal line, and no transaction token repeats across journal and purchases. |
 | `HarnessDataTests.ScoredPurchases_HabitualContinueTheShopper_TakeoversAreTakeovers` | behavior | no | Each card's 100 habitual purchases quantize to the shopper's next 100 symbols after its history, and each takeover has amount bin 6 or 7 and category travel, online_market or atm. |
-| `HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList` | not reviewed |  |  |
+| `HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList` | behavior, known answer | no | Checks that HarnessData.ScoredPurchases gives an equal list twice, and that for the harness.json arguments its count, first habitual body, first takeover body, unknown-card body and SHA-256 over the joined bodies match harness.json (from the independent Python port, tools/golden/generate_harness_vectors.py). |
 | `HarnessNegativeTests.Negative_ACardNumberRepeatedInTheBodyOrAHeader_IsReportedAsEchoed` | behavior | no | Against a stand-in that answers 400 and repeats the request in its body or a header, `negative` exits 0, reports both card-number requests as echoed, and its own output and errors never hold the card number. |
 | `HarnessNegativeTests.Negative_AServerThatAcceptsAnything_IsReportedAsItAnswered` | behavior | no | Against a stand-in that requires any certificate and calls everything LEGIT, `negative` exits 0 and reports no answer for the certificate-less requests, 200 for the rest, and the other client's LEGIT without cold start. |
 | `HarnessNegativeTests.Negative_AServerThatIsntThere_Exit2_AndNothingIsReported` | behavior | no | `negative` against an address with no server exits 2, prints nothing, and says it couldn't reach the server. |
 | `HarnessNegativeTests.Negative_AgainstTheRealServer_GetsEveryAnswerTheServerMustGive` | behavior, known answer | no | Against the real Home-mode server with client-a's card trained, `negative` exits 0 and prints exactly example A of docs/formats/harness-negative-v1.md (401, 403, 401, 400 not echoed twice, 200 REVIEW cold start). |
-| `HarnessNegativeTests.Negative_RefusesBadSettings_Exit2_RepeatingNothing` | not reviewed |  |  |
+| `HarnessNegativeTests.Negative_RefusesBadSettings_Exit2_RepeatingNothing` | behavior | no | Runs the harness tool's `negative` command with 6 bad settings (missing or unopenable other-client .pfx, a .pfx with no private key, a missing client .pfx, an option it doesn't take, a card number as --url). Checks exit 2, empty output, the expected message, and that the error text holds no card digits, no password and no typed setting value. |
 | `HarnessNegativeTests.Negative_TheDocumentedExamples_GiveTheDocumentedBytes` | behavior, known answer | no | NegativeResult.Write for the fields of examples A and B gives the exact text, byte count and SHA-256 documented in docs/formats/harness-negative-v1.md (computed by Python). |
 | `HarnessScoreTests.Answer_NotInTheLockedFormat_IsNotRead` | behavior | no | Ten edits of score-response example C (another token, unknown verdict or factor, missing, extra or reordered property, number as text, short range, fractional path, not JSON) make ScoreAnswer.Read return null. |
 | `HarnessScoreTests.Answer_TheLockedFormatsExamples_AreRead` | behavior, known answer | no | ScoreAnswer.Read on the three examples of docs/formats/score-response-v1.md returns each example's verdict and whether it holds cold_start_no_history. |
@@ -293,8 +296,8 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HarnessScoreTests.Score_AClientTheServerRefuses_CountsEveryAnswerAsFailed` | behavior, known answer | no | `score` with an unlisted client certificate against the real trained server exits 0 and prints exactly example B of docs/formats/harness-counts-v1.md (200, 200 and 1 failed). |
 | `HarnessScoreTests.Score_AServerCertificateThatIsntPinned_IsRefused_AndNothingIsCounted` | behavior | no | `score` pinning a thumbprint other than the real server's exits 2, prints nothing, and its error mentions the pinned certificate. |
 | `HarnessScoreTests.Score_AServerThatIsntThere_Exit2_AndNothingIsCounted` | behavior | no | `score` against an address with no server exits 2 and prints nothing. |
-| `HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem` | not reviewed |  |  |
-| `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing` | not reviewed |  |  |
+| `HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem` | behavior | no | Starts the real Home-mode server trained on a 2-card harness journal, runs `score` against it, and checks exit 0 and that the printed counts equal counts computed in-process with CardProfile.Build and FraudScorer, sorted by position into habitual and takeover. The habitual and takeover expectations must differ. |
+| `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing` | behavior | no | Runs `score` with 8 bad settings (no or wrong password, http or non-address URL, bad thumbprints, missing .pfx, an option it doesn't take). Checks exit 2, empty output, the expected message, and that the error text holds no card digits, no typed setting value and no password. |
 | `HarnessScriptTests.AJournalNobodyIngests_FailsAtTheTimeLimit_Exit1_AndIsLeftForTheServer` | behavior | no | Invoke-Harness.ps1 with nothing ingesting exits 1, prints the not-ingested-within-2-s FAIL and the journal RESULT line, and leaves only the journal file in the folder. |
 | `HarnessScriptTests.AJournalThatVanishes_IsNotTakenAsIngested_EvenWithAnEarlierArchivedCopy` | behavior | no | With an identical copy already in archive/ and the new journal deleted rather than archived, the script exits 1 with the not-ingested FAIL. |
 | `HarnessScriptTests.AJournalTheServerQuarantines_Fails_Exit1` | behavior | no | When a stand-in moves the journal to quarantine/, the script exits 1 with the quarantined FAIL and the journal RESULT line. |
@@ -303,7 +306,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HarnessScriptTests.AServerThatRepeatsTheCardNumber_FailsBothCardNumberChecks_Exit1` | behavior | no | Against the echoing stand-in, the script exits 1, fails both card-number checks as "400, repeated", and its output and errors never hold the card number. |
 | `HarnessScriptTests.AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1` | behavior | no | Against an all-LEGIT stand-in, the script exits 1 with the answers and habitual checks passing, the takeover, unknown-card and all six negative checks failing with the reported values, and 8 of 11 failed. |
 | `HarnessScriptTests.AServerThatSaysReviewForEverything_FailsTheHabitualTakeoverAndUnknownCardChecks_Exit1` | behavior | no | Against an all-REVIEW stand-in, the script exits 1 with the answers check passing, habitual, takeover, unknown-card and other-client checks failing, and 9 of 11 failed. |
-| `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` | not reviewed |  |  |
+| `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` | behavior | no | Runs Invoke-Harness.ps1 in each available PowerShell with 11 unusable settings (no password, missing or bad parameters, -Cards 0 or a card number, an unknown parameter). Checks exit 2, the expected "Can't run" message, an empty client journal folder, no card digits, and that no typed value (over one character, not a parameter name, plus "Bogus") is printed. |
 | `HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0` | behavior | no | Against the real Home-mode server, each available PowerShell runs the script to exit 0 with all eleven PASS lines, "RESULT: PASS (11 of 11 checks)" and no FAIL, leaving one archived copy per run. |
 | `HarnessScriptTests.AnEarlierQuarantinedCopy_DoesNotFailARunWhoseCopyIsArchived` | behavior | no | With an identical earlier copy in quarantine/ and the new journal archived by a stand-in, the script prints the journal-ingested PASS. |
 | `HarnessScriptTests.AnOtherClientPfxTheToolCantOpen_Exit2_AfterScoring_WithNoResult` | behavior | no | With an -OtherClientPfx that is a file but not a .pfx, the script passes the journal check, exits 2 saying the negative suite stopped, and prints no RESULT. |
@@ -703,6 +706,13 @@ None.
 5. `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` (CardProfileFileTests.cs:102-110). The "Holds" label in each `allowed` tuple (the SM-PRIV-003 category) is never asserted; only the names are compared. The labels are documentation. The value checks at lines 116-125 show that each property equals the profile's corresponding part, but they don't show those parts fall within the SM-PRIV-003 categories. For example, the test never checks that recent and seen are in 0-511.
 6. `ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture` (GoldenVectors.cs:4-6). The header of GoldenVectors.cs says the golden files come from running the Python prototype through tools/golden/generate_golden_vectors.py. hmm.json's own description (line 64) and README §6 say that file comes from tools/golden/generate_hmm_vectors.py by exhaustive exact enumeration instead. That header is out of date for hmm.json and synthetic.json. It is not an error in the test itself.
 
+### Group 17: seven methods changed for the Harness tests that couldn't catch their own fault (#42)
+
+1. Close call on kind, `HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken` and `HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList` (HarnessDataTests.cs lines 73-79 and 194-201). I chose `known answer` because the expected values come from GoldenVectors/harness.json, which the test cites. tools/golden/generate_harness_vectors.py (lines 9-14) generates that file and calls itself "an independent Python port of tools/SecretModel.Harness/HarnessData.cs", written from README §11.1 and docs/formats/journal-v1.md. It does not call into the C#. But because it ports the code under test, it is less independent than a published source, and the token rule and the order of random draws for a takeover (lines 38-63) can only have come from reading the C#. It would catch a change to the C#. It would not catch a bug that was faithfully ported into the Python.
+2. `HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem` (HarnessScoreTests.cs lines 214-238): the expected counts come from the code under test (CardProfile.Build, FraudScorer.Score and Classify with default ScoringOptions, HarnessData.ScoredPurchases, and HarnessCounts.Write for the output text). The test name says this, and it does check that the tool counts each answer from the server under the right kind. But it can't catch a scorer that is wrong in the same way in both places. The unknown-card counts are hardcoded (lines 235-236). The Assert.AreNotEqual at lines 103-105 checks only the expected values, not the code's behavior.
+3. `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` (HarnessScriptTests.cs line 323): "TouchingNothing" is checked only on clientFolder. For the rows "no -JournalFolder" and "a -JournalFolder that isn't there" (lines 284 and 288), the script could create or write to {root}/missing, or to another folder, and the test would still pass. The expected message is checked only on standard output (line 322).
+4. `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` (HarnessCommandTests.cs line 94): "WritingNothing" is checked only on the temp root. For the rows with no --out folder (`""`, `journal`, `journal --out`, lines 74 and 76-77), a write to the working directory or anywhere else would go unnoticed. The first argument (the command word) is skipped by the repetition check (line 100), so a wrong command word that was echoed back would not be caught. No row uses an unknown command word other than `score`.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -892,3 +902,23 @@ SM-SCORE-013's kind in the coverage matrix is `behavior, known answer`.
   (`CardProfileFileTests.Read_RejectsAProfileThatBreaksARule`). Left for later.
 - The sixth is real and was fixed in the records commit at no test's expense: `GoldenVectors.cs`'s
   header now names every generator in `tools/golden`.
+
+Group 17's findings were read against the code at `86feab1`. #42 changed the Harness tests that
+groups 5 and 10 found couldn't catch their own fault; breaks PS-001-a, PS-001-c to PS-001-h,
+PS-003-c to PS-003-f and PS-005-d to PS-005-f, recorded at `86feab1`, each failed the test #42
+changed, and at `a2ef732`, before #42, none of them failed that test (`docs/verification/README.md`,
+"Harness tests that couldn't catch their own fault"). Two kinds change:
+`HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken` and
+`ScoredPurchases_SameArguments_GiveTheSameList` are now `behavior, known answer`, so SM-PS-001's kind
+in the coverage matrix is `behavior, known answer`.
+- The first is the close call on kind, decided as the reviewer did and as for group 16's second: the
+  port was written from README §11.1 and the C# source, so it shows the same bytes in every process
+  and on every machine, which is what §11.1 promises, not that the harness follows a separate
+  specification beyond §11.1.
+- The second is as designed (point 1 of the design Edwin West approved, and H8 for the server's
+  tests): the test shows the tool counts each answer under the right kind; the scorer has its own
+  known-answer tests. The guard checks that the expectation can show a swap, as designed. No change.
+- The third is real and older than #42: "touching nothing" is checked on the client's journal folder
+  only. Left for later (Harness).
+- The fourth is real and older than #42: "writing nothing" is checked on the test's own folder only,
+  and the command word isn't checked for repetition. Left for later (Harness).
