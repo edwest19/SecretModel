@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04. AI-generated. -->
 
 # Verification records
 
@@ -151,3 +151,22 @@ same way at `a391dd4`, before #39, S3.1-a and S3.3-a failed nothing, S3.2-b fail
 `ARestartOfTheServerProcess_ChangesNoAnswer_ByteForByte`, S3.2-c failed only the two journal reader
 tests, and S3.3-b failed the same three tests (`AServerThatCantTakeItsAddress_NeverIngests` caught it
 then because the early run finished within its 500 ms wait).
+
+## Storage and Journal tests that couldn't catch their own fault
+
+Six breaks in `breaks.json` were added for the Storage and Journal tests that couldn't catch their
+own fault (#40; `review.md`, groups 2, 3 and 12), and recorded in `break-run.json` at `694ab19`.
+Each failed the test #40 changed. Run the same way at `563454f`, before #40, with the tests as they
+were, none of them failed that test:
+
+| Break | What was broken | Failed at `563454f` | The test #40 changed |
+|---|---|---|---|
+| JRNL-008-c | the Home-mode audit log starts with a UTF-8 byte-order mark | 1 case: `FileAuditLogTests.Append_AddsOneLinePerEntry_AtThePathFromTheClientHashOnly` | `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` |
+| JRNL-006-b | the Blob journal source reads whatever version is current, ignoring the listed ETag | 2 cases: `BlobJournalSourceTests.Move_OfAFileChangedSinceItWasListed_MovesNothing`, `BlobJournalSourceTests.Read_OfAFileChangedOrRemovedSinceItWasListed_FailsWithoutNamingIt` | `BlobJournalSourceTests.Read_GivesTheListedVersion` |
+| JRNL-006-c | the Blob journal source doesn't sort clients or files | 1 case: `BlobJournalSourceTests.List_SortsClientsAndFilesByName_WhateverOrderTheListingComesIn` | `BlobJournalSourceTests.List_GivesOnlyJsonlBlobsDirectlyInEachClientFolder_InOrdinalOrder_WithTheirETags` |
+| JRNL-002-b | the journal reader keeps each quarantined line's text in a non-public member of the result | nothing | `JournalFileTests.TheResult_HoldsNoTextFromAQuarantinedLine` |
+| AUTH-003-b | a client id must be 2 to 64 characters | 2 cases of `JournalNamesTests.ClientIds_ThatFollowTheRule_AreValid` | `JournalNamesTests.ClientIds_Are1To64Characters` |
+| JRNL-008-d | a journal file name's stem must be 2 to 100 characters | 2 cases of `JournalNamesTests.FileNames_ThatFollowTheRule_AreValid` | `JournalNamesTests.FileNames_Are1To100CharactersBeforeTheExtension` |
+
+Both runs were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite
+3.38.0); each baseline, 1,151 test cases, passed.

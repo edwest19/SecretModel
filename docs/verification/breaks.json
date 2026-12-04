@@ -1602,5 +1602,97 @@
     "new": "| SM-VER-002 | Met | inspection, review |"
    }
   ]
+ },
+ {
+  "id": "JRNL-008-c",
+  "requirement": "SM-JRNL-008",
+  "what": "the Home-mode audit log starts with a UTF-8 byte-order mark",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/FileAuditLog.cs",
+    "old": "await File.AppendAllBytesAsync(path, AuditFile.WriteLine(entry), cancellationToken);",
+    "new": "await File.AppendAllBytesAsync(path, File.Exists(path) ? AuditFile.WriteLine(entry) : [0xEF, 0xBB, 0xBF, .. AuditFile.WriteLine(entry)], cancellationToken);"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-006-b",
+  "requirement": "SM-JRNL-006",
+  "what": "the Blob journal source reads whatever version is current, ignoring the listed ETag",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Storage/BlobJournalSource.cs",
+    "old": "var options = new BlobDownloadOptions { Conditions = new BlobRequestConditions { IfMatch = new ETag(file.Version) } };",
+    "new": "var options = new BlobDownloadOptions();"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-006-c",
+  "requirement": "SM-JRNL-006",
+  "what": "the Blob journal source keeps the listing's order: clients and files are not sorted",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Storage/BlobJournalSource.cs",
+    "old": "foreach (string client in clients.Order(StringComparer.Ordinal))",
+    "new": "foreach (string client in clients)"
+   },
+   {
+    "file": "src/SecretModel.Api/Storage/BlobJournalSource.cs",
+    "old": "files.AddRange(found.OrderBy(f => f.Name, StringComparer.Ordinal));",
+    "new": "files.AddRange(found);"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-002-b",
+  "requirement": "SM-JRNL-002",
+  "what": "the journal reader keeps each quarantined line's text in a non-public member of the result",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalReadResult.cs",
+    "old": "    internal static JournalReadResult Rejected(int lineNumber) => new(lineNumber, [], []);",
+    "new": "    internal List<string> QuarantinedText { get; } = [];\n\n    internal static JournalReadResult Rejected(int lineNumber) => new(lineNumber, [], []);"
+   },
+   {
+    "file": "src/SecretModel.Core/Journal/JournalFile.cs",
+    "old": "        var quarantined = new List<QuarantinedLine>();\n        int lineNumber = 0;",
+    "new": "        var quarantined = new List<QuarantinedLine>();\n        var quarantinedText = new List<string>();\n        int lineNumber = 0;"
+   },
+   {
+    "file": "src/SecretModel.Core/Journal/JournalFile.cs",
+    "old": "                quarantined.Add(new QuarantinedLine(lineNumber, outcome.Reason));",
+    "new": "                quarantined.Add(new QuarantinedLine(lineNumber, outcome.Reason));\n                quarantinedText.Add(System.Text.Encoding.UTF8.GetString(line));"
+   },
+   {
+    "file": "src/SecretModel.Core/Journal/JournalFile.cs",
+    "old": "        return JournalReadResult.Read(records, quarantined);\n    }",
+    "new": "        JournalReadResult result = JournalReadResult.Read(records, quarantined);\n        result.QuarantinedText.AddRange(quarantinedText);\n        return result;\n    }"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-003-b",
+  "requirement": "SM-AUTH-003",
+  "what": "a client id must be 2 to 64 characters, not 1 to 64",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalNames.cs",
+    "old": "value is { Length: >= 1 and <= MaxClientIdLength }",
+    "new": "value is { Length: >= 2 and <= MaxClientIdLength }"
+   }
+  ]
+ },
+ {
+  "id": "JRNL-008-d",
+  "requirement": "SM-JRNL-008",
+  "what": "a journal file name's stem must be 2 to 100 characters, not 1 to 100",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Journal/JournalNames.cs",
+    "old": "stem.Length is >= 1 and <= MaxFileStemLength",
+    "new": "stem.Length is >= 2 and <= MaxFileStemLength"
+   }
+  ]
  }
 ]
