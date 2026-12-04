@@ -1,12 +1,14 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test's SM-AUTH-006 tag
+// removed, 2026-12-03, after the independent review. AI-generated.
 //
 // End-to-end tests of ingestion inside the server (README §3.3): files waiting when the server starts
 // are ingested by the first run, files that arrive later by a later run, and the cards they train
 // are then scored warm over real TLS (SM-JRNL-006, SM-SCORE-001). A rejected file and a file whose
 // name breaks the rules are moved to quarantine, and neither their content nor the bad name reaches
-// the log (SM-JRNL-005, SM-PRIV-005). Journals are built from synthetic shoppers. All tokens are
-// made up; 4111111111111111 is the published Visa test number, used only as an input that must be
-// rejected.
+// the log (SM-JRNL-005, SM-PRIV-005). A second server that can't take its address never touches the
+// folders (§3.3, "Two servers"; no requirement ID). Journals are built from synthetic shoppers. All
+// tokens are made up; 4111111111111111 is the published Visa test number, used only as an input that
+// must be rejected.
 
 using System.Diagnostics;
 using System.Net;
@@ -101,7 +103,6 @@ public sealed class ServerIngestionTests
     }
 
     [TestMethod]
-    [TestCategory("SM-AUTH-006")]
     public async Task AServerThatCantTakeItsAddress_NeverIngests()
     {
         await using RunningServer first = await RunningServer.StartAsync();

@@ -94,18 +94,6 @@
   ]
  },
  {
-  "id": "PRIV-005-b",
-  "requirement": "SM-PRIV-005",
-  "what": "the ingestion loop's line for a file with a bad name logs the file's SHA-256",
-  "edits": [
-   {
-    "file": "src/SecretModel.Api/Hosting/IngestionLoop.cs",
-    "old": "\"A journal file for {Client} has a name that breaks the rules: moved to quarantine under its SHA-256, unread.\",\n                    file.ClientId);",
-    "new": "\"A journal file for {Client} has a name that breaks the rules: moved to quarantine under its SHA-256 {Sha256}, unread.\",\n                    file.ClientId, entry.Sha256);"
-   }
-  ]
- },
- {
   "id": "PRIV-006-a",
   "requirement": "SM-PRIV-006",
   "what": "a constant named CvvLength is added to src/",
@@ -766,6 +754,18 @@
   ]
  },
  {
+  "id": "SCORE-006-b",
+  "requirement": "SM-SCORE-006",
+  "what": "the verdict FRAUD_SUSPECTED is written FRAUD",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Scoring/ScoreResponse.cs",
+    "old": "Verdict.FraudSuspected => \"FRAUD_SUSPECTED\",",
+    "new": "Verdict.FraudSuspected => \"FRAUD\","
+   }
+  ]
+ },
+ {
   "id": "SCORE-007-a",
   "requirement": "SM-SCORE-007",
   "what": "a tiny random amount is added to each score",
@@ -1086,6 +1086,42 @@
     "file": "src/SecretModel.Core/Scoring/CardProfileFile.cs",
     "old": "writer.WriteNumber(\"version\", Version);",
     "new": "writer.WriteNumber(\"version\", Version + 1);"
+   }
+  ]
+ },
+ {
+  "id": "STOR-007-b",
+  "requirement": "SM-STOR-007",
+  "what": "the Home-mode store treats a damaged profile file as missing",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Storage/FileModelStore.cs",
+    "old": "return bytes is null ? null : new StoredProfile(CardProfileFile.Read(bytes), VersionedFile.VersionOf(bytes));",
+    "new": "try { return bytes is null ? null : new StoredProfile(CardProfileFile.Read(bytes), VersionedFile.VersionOf(bytes)); } catch (InvalidDataException) { return null; }"
+   }
+  ]
+ },
+ {
+  "id": "STOR-007-c",
+  "requirement": "SM-STOR-007",
+  "what": "the Azure-mode store treats a damaged profile blob as missing",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Storage/BlobModelStore.cs",
+    "old": "return new StoredProfile(CardProfileFile.Read(result.Content.ToMemory().Span), result.Details.ETag.ToString());",
+    "new": "try { return new StoredProfile(CardProfileFile.Read(result.Content.ToMemory().Span), result.Details.ETag.ToString()); } catch (InvalidDataException) { return null; }"
+   }
+  ]
+ },
+ {
+  "id": "STOR-007-d",
+  "requirement": "SM-STOR-007",
+  "what": "the Azure-mode store writes a newline after a profile, so the blob is not in the locked format",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Storage/BlobModelStore.cs",
+    "old": ".UploadAsync(BinaryData.FromBytes(CardProfileFile.Write(profile)), options, cancellationToken);",
+    "new": ".UploadAsync(BinaryData.FromBytes([.. CardProfileFile.Write(profile), (byte)10]), options, cancellationToken);"
    }
   ]
  },
