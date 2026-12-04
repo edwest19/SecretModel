@@ -82,7 +82,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 408 of 420.** Source text only: 0. Not reviewed: 12.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -162,7 +162,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CertificateSetTests.Problem_RefusesABadClientId_WithoutRepeatingIt` | behavior | no | A client id that breaks the client-id rule (card number, space, path, empty) gives one fixed message that does not contain the id. |
 | `CertificateSetTests.Problem_RefusesAFolderInsideAGitRepository` | behavior | no | A target folder at or below a folder holding a `.git` folder or `.git` file is refused with the fixed message. |
 | `CertificateSetTests.Problem_RefusesAFolderThatIsNotEmpty` | behavior | no | A folder that already holds something is refused with the fixed message. |
-| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheServerAccepts` | behavior | no | Write makes exactly ca.cer, server.pfx and a .pfx and .cer per client, with the right subjects, private keys, validity (now minus 5 minutes to now plus a year) and printed thumbprints, and ClientCertificateValidator accepts each client as its CN. |
+| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | not reviewed |  |  |
 | `ClientCertificateValidatorTests.Check_AcceptsAnAllowlistedCertificateFromTheAuthority_AsItsCommonName` | behavior | no | An allowlisted, authority-issued, currently valid certificate is accepted with its CN as the client id and no rejection. |
 | `ClientCertificateValidatorTests.Check_AcceptsTheLongestClientId` | behavior | no | A 64-character CN is accepted as the client id and a 65-character one is refused as NotAClientId. |
 | `ClientCertificateValidatorTests.Check_MatchesAThumbprintWrittenInLowercase` | behavior | no | An allowlist entry written in lowercase hex matches the certificate's uppercase SHA-256 thumbprint. |
@@ -322,7 +322,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HmmModelFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented model gives exactly the 134-byte JSON in docs/formats/hmm-model-v1.md. |
 | `IngestionLoopTests.ARunThatFails_IsLogged_AndTheNextRunTriesAgain` | behavior | no | After a stand-in run throws IOException, an Error entry with the fixed text and the exception type is logged, and a second run happens. |
 | `IngestionLoopTests.ARun_StartsAsTheLoopStarts` | behavior | no | With the server already started, a stand-in run begins within 10 seconds of the loop starting. |
-| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | behavior | no | IngestionLoop with a stand-in run returning four files (archived, retry, rejected, bad name) logs exactly four lines with the expected level, category and text, and never logs the file hash's first 12 characters. |
+| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | not reviewed |  |  |
 | `IngestionLoopTests.NoRun_StartsBeforeTheServerHasStarted` | behavior | no | No run happens in the 300 ms before ApplicationStarted fires, and a run happens once it fires. |
 | `IngestionLoopTests.Runs_AreOneAtATime_WithTheIntervalBetweenTheEndOfOneAndTheStartOfTheNext` | behavior | no | With runs longer than the interval, never two run at once, and each starts at least the interval (less 15 ms) after the previous one ended. |
 | `IngestionLoopTests.Stopping_BeforeTheServerHasStarted_EndsAtOnce_WithNoRun` | behavior | no | Stopping while the loop waits for the server to start finishes in under 5 seconds, with no run and no log entry. |
@@ -434,11 +434,11 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` | behavior | no | For each of the answer's six double values (fraud_score, confidence, window_log_likelihood, baseline_tail, both ends of expected_range), each set in turn to +infinity, -infinity or NaN, `ScoreResponse.Write` throws exactly `ArgumentException`, while the same result with every number finite is written (README §3.2 rule that every number is finite). |
 | `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes` | behavior, known answer | no | ScoreResponse.Write for examples A, B and C gives byte-for-byte the texts in docs/formats/score-response-v1.md. The in-test texts are first checked against the document's byte counts and SHA-256 hashes, which Python computed. |
 | `ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun` | behavior | no | With a 200 ms interval, a journal renamed into client-a's folder after the first run is archived later, and its card then scores warm with the scorer's answer for the stored profile. |
-| `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` | behavior | no | A second server built by ServerHost.Create on a port the first server already holds fails StartAsync with IOException, and 500 ms later its journal file is still in place with no archive folder. |
+| `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` | not reviewed |  |  |
 | `ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm` | behavior | no | Files present at start are handled: the good one archived and trained to the same profile CardProfile.Build gives, the card-number and bad-name files quarantined, 3 audit lines, a history file, a warm score equal to the scorer's, the expected log lines, and no card number in the log. |
 | `ServerIngestionTests.StoppingTheServer_DoesNotWaitForTheNextRun` | behavior | no | Stopping a server whose next ingestion run is 5 minutes away takes under 10 seconds. |
 | `ServerIngestionTests.TheServersLoop_WaitsFiveMinutesBetweenRuns` | behavior | no | The server's single IngestionLoop is configured with a 5-minute interval. |
-| `ServerProcessTests.ARestartOfTheServerProcess_ChangesNoAnswer_ByteForByte` | behavior | no | Answers to the same harness purchases are byte-identical before and after the server process is killed and restarted on the same folders, and the password never appears in its output. |
+| `ServerProcessTests.ARestartOfTheServerProcess_ChangesNoAnswer_ByteForByte` | not reviewed |  |  |
 | `ServerProcessTests.ASettingsFileThatIsntThere_StopsTheServer_WithExitCode1_NamingTheVariable` | behavior | no | The server process exits with code 1 and a message naming SECRETMODEL_SETTINGS when the settings file is missing, without printing the password. |
 | `ServerProcessTests.AnAddressAnotherProgramIsUsing_StopsTheServer_WithExitCode1` | behavior | no | With its port held by another listener, the server process prints "The server could not start:" and exits with code 1, without printing the password. |
 | `ServerProcessTests.AsEdwinRunsIt_TheServerIngestsAJournalPlacedBeforeItStarts_AndScoresItsCards` | behavior | no | The built server process, with TestCerts-made certificates, archives a harness journal placed before start, and the harness's checks hold: no failed answers, at least 90 % of habitual purchases LEGIT and of takeovers FRAUD_SUSPECTED, the unknown card a cold-start REVIEW. |
@@ -446,13 +446,13 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerProcessTests.WithoutACertificate_TheServerProcessAnswers401_AndHealthAnswers200WithNothingElse` | behavior | no | The server process answers /health with 200 `{"status":"ok"}` and a score request without a certificate with 401 `{"error":"certificate_required"}`. |
 | `ServerScoreTests.ABodyOver4096Bytes_Is413` | behavior | no | A 4,096-byte body is 200 and a 4,097-byte body is 413 with the request_too_large body. |
 | `ServerScoreTests.ABodyOver4096Bytes_Is413_EvenWithoutALength` | behavior | no | Chunked bodies with no Content-Length: 4,096 bytes is 200; 4,097 and 100,000 bytes are 413 (status only). |
-| `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` | behavior | no | Bodies that each break one journal rule get 400 with the invalid_request body naming that rule (UnknownProperty, BlankLine, NotJson, NotAnObject, InvalidHour and others). |
+| `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` | not reviewed |  |  |
 | `ServerScoreTests.ACardNumber_Is400_AndNeverRepeated` | behavior | no | A card number in a token property (plain, tok_-prefixed, spaced) gets 400 PossibleCardNumber, and "1111" is in neither the response headers nor the server's logs. |
 | `ServerScoreTests.AContentTypeOtherThanJson_Is415` | behavior | no | No content type, or any type other than application/json with at most charset=utf-8, gets 415 with the unsupported_media_type body. |
-| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | A corrupt stored profile gives 500 `{"error":"internal"}`, logged as InvalidDataException with none of the file's content. |
+| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | not reviewed |  |  |
 | `ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens` | behavior, known answer | no | client-b gets the documented cold start (example C of docs/formats/score-response-v1.md) for tokens only client-a trained; once both train, each gets the scorer's answer for its own profile, and the two differ. |
 | `ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | An exception thrown by an endpoint gives 500 `{"error":"internal"}`, logged by exception type without its message. |
-| `ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | behavior, known answer | no | A card with no profile gets 200 with a body that is byte for byte example C of docs/formats/score-response-v1.md. |
+| `ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | not reviewed |  |  |
 | `ServerScoreTests.EveryLogEntryOfTheServer_PassesTheGuard` | behavior | no | Entries written through the server's own logger factory at every level, with a card number in the text or the exception, reach the log only as withheld or as message plus exception type. |
 | `ServerScoreTests.GetOnTheScorePath_Is405` | behavior | no | GET on /v1/score with an accepted certificate is 405 (status only). |
 | `ServerScoreTests.JsonWithOrWithoutUtf8Charset_IsAccepted` | behavior | no | application/json with no parameter or with charset=utf-8, in any case, is accepted with 200. |
@@ -488,13 +488,13 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerTests.ForgedHeaderAlone_IsAnsweredExactlyAsNoCertificate` | behavior | no | A request whose only certificate is a forged X-ARR-ClientCert header gets 401 with the same status, content type and body as one without the header. |
 | `ServerTests.ForgedHeader_DoesNotChangeTheClient` | behavior | no | client-b's handshake certificate with a forged header for client-a is still identified as client-b. |
 | `ServerTests.ForgedHeader_DoesNotHelpARejectedHandshakeCertificate` | behavior | no | An unlisted handshake certificate with a forged header for client-a still gets 403 certificate_not_accepted. |
-| `ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse` | behavior | no | /health with no, accepted, unlisted or card-number-CN certificate is 200 `{"status":"ok"}` with no Server header. |
+| `ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse` | not reviewed |  |  |
 | `ServerTests.LocalhostAddress_IsServed` | behavior | no | A server set to https://localhost on a free port listens on that port and answers /health and the client-id endpoint. |
 | `ServerTests.MicrosoftLogs_AreOnlyWarningsOrWorse` | behavior | no | Across start, a few requests and stop, no Microsoft.* entry below Warning reaches the log. |
-| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | behavior | no | Requests without a certificate, for several methods and paths including one holding a card number, get 401 `{"error":"certificate_required"}`. |
-| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | behavior | no | Each kind of refused certificate gets 403 certificate_not_accepted, and the log holds its reason and the first 12 thumbprint characters but neither the full thumbprint nor the CN. |
-| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | behavior | no | An unknown path holding a card number gets 404 `{"error":"not_found"}`. |
-| `ServerTests.WrongMethodOnHealth_Is405` | behavior | no | POST /health gets 405 `{"error":"method_not_allowed"}`. |
+| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | not reviewed |  |  |
+| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | not reviewed |  |  |
+| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | not reviewed |  |  |
+| `ServerTests.WrongMethodOnHealth_Is405` | not reviewed |  |  |
 | `SplitMix64Tests.Outputs_MatchThePublishedReference` | behavior, known answer | no | 50 outputs from the published seed match splitmix64.json, copied from the rand_xoshiro crate's test of the reference splitmix64.c. |
 | `SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53` | behavior | no | For 1,000 draws, NextUnitInterval equals ((NextUInt64 >> 11) + 1) / 2^53 from a twin generator and lies in (0, 1]. |
 | `TokenValidatorTests.DigitsOutsideTheBasicPlane_CountToo` | behavior | no | 16 mathematical bold digits (surrogate pairs) are classed as a long digit run. |

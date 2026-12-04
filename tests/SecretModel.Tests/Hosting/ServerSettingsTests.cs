@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; a comment on what one test checks,
+// 2026-12-04 (PR F, Hosting). AI-generated.
 //
 // Tests for the Home-mode server's settings (README §3.1): the run mode comes from settings only
 // (SM-AUTH-010); the address, the certificate files and the allowlist are checked before the server
@@ -242,6 +243,10 @@ public sealed class ServerSettingsTests
         Assert.AreEqual("Each SecretModel:AllowedClientThumbprints entry must be a SHA-256 thumbprint: 64 hex characters.", Refused().Message);
     }
 
+    // The validator here is built in the test the way ServerHost builds the server's; it isn't the
+    // server. "WithSpaces" means spaces around the entry. The server itself is checked with the
+    // tool's certificates in ServerTests.CertificatesFromTheTool_WorkWithTheServer. The name stays as
+    // it is because the break record names it (CoverageMatrixTests).
     [TestMethod]
     [TestCategory("SM-AUTH-002")]
     public void Load_AcceptsAThumbprintInLowercaseWithSpaces_AndTheServerMatchesIt()

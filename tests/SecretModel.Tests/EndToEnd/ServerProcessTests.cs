@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by
-// Edwin West the same day (Task 11, decision D6a). AI-generated.
+// Edwin West the same day (Task 11, decision D6a); the restart test checks that its answers are warm,
+// 2026-12-04 (PR F, Hosting). AI-generated.
 //
 // The server run the way Edwin runs it (README §3.1): the built SecretModel.Api.dll started as its
 // own process with `dotnet`, its settings from the file named by SECRETMODEL_SETTINGS, the certificate
@@ -66,6 +67,17 @@ public sealed partial class ServerProcessTests
             await folder.WaitForArchiveAsync();
             before = await ScoreAllAsync(first.Url, folder, purchases);
             first.AssertThePasswordWasNeverShown();
+        }
+
+        // The answers before the restart must come from the stored profiles: a server that always
+        // cold-started would give the same bytes both times and show nothing about a restart.
+        for (int i = 0; i < purchases.Count; i++)
+        {
+            using JsonDocument answer = JsonDocument.Parse(before[i]);
+            bool cold = answer.RootElement.GetProperty("anomaly_factors").EnumerateArray().Any(f => f.GetString() == "cold_start_no_history");
+            bool unknownCard = purchases[i].Kind == ScoredKind.UnknownCard;
+            Assert.AreEqual(unknownCard, cold, $"Purchase {i} ({purchases[i].Kind}) was scored {(cold ? "cold" : "warm")}.");
+            Assert.AreEqual(unknownCard, answer.RootElement.GetProperty("window_log_likelihood").ValueKind == JsonValueKind.Null, $"Purchase {i} ({purchases[i].Kind}).");
         }
 
         // Killed, not stopped: nothing gets a chance to save state on the way out.

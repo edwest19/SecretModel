@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test's SM-AUTH-006 tag
-// removed, 2026-12-03, after the independent review. AI-generated.
+// removed, 2026-12-03, after the independent review; one test changed and one comment added, 2026-12-04,
+// for the tests that couldn't catch their own fault (PR F, Hosting). AI-generated.
 //
 // End-to-end tests of ingestion inside the server (README §3.3): files waiting when the server starts
 // are ingested by the first run, files that arrive later by a later run, and the cards they train
@@ -105,20 +106,31 @@ public sealed class ServerIngestionTests
     [TestMethod]
     public async Task AServerThatCantTakeItsAddress_NeverIngests()
     {
-        await using RunningServer first = await RunningServer.StartAsync();
+        // "Never" can't be watched for ever, so the wait is measured here: the first server ingests
+        // the same journal, and the second is watched for three times as long as that took (at least
+        // 500 ms) before its folders are checked.
+        string journal = Journal(Purchases(new SyntheticShopper(64), 20));
+        long starting = Stopwatch.GetTimestamp();
+        await using RunningServer first = await RunningServer.StartAsync((root, _) =>
+            File.WriteAllText(Path.Combine(Directory.CreateDirectory(Path.Combine(root, "journal", "client-a")).FullName, "day1.jsonl"), journal));
+        await WaitForAsync(() => File.Exists(Path.Combine(first.JournalFolder, "client-a", "archive", "day1.jsonl")));
+        TimeSpan ingested = Stopwatch.GetElapsedTime(starting);
+        TimeSpan watch = TimeSpan.FromTicks(Math.Max(TimeSpan.FromMilliseconds(500).Ticks, 3 * ingested.Ticks));
+
         (string folder, Dictionary<string, string?> settings) = RunningServer.Prepare();
         try
         {
             settings["SecretModel:Url"] = $"https://127.0.0.1:{first.Url.Port}";
             string client = Directory.CreateDirectory(Path.Combine(folder, "journal", "client-a")).FullName;
-            File.WriteAllText(Path.Combine(client, "day1.jsonl"), Journal(Purchases(new SyntheticShopper(64), 20)));
+            File.WriteAllText(Path.Combine(client, "day1.jsonl"), journal);
             await using WebApplication second = ServerHost.Create(RunningServer.Configuration(settings), TestPki.Password);
 
             await Assert.ThrowsAsync<IOException>(() => second.StartAsync());
-            await Task.Delay(500);
+            await Task.Delay(watch);
 
-            Assert.IsTrue(File.Exists(Path.Combine(client, "day1.jsonl")), "The file was moved.");
-            Assert.IsFalse(Directory.Exists(Path.Combine(client, "archive")));
+            Assert.IsTrue(File.Exists(Path.Combine(client, "day1.jsonl")), $"The file was moved within {watch.TotalMilliseconds:F0} ms.");
+            Assert.IsFalse(Directory.Exists(Path.Combine(client, "archive")), "An archive folder was made.");
+            Assert.IsEmpty(Directory.GetFileSystemEntries(Path.Combine(folder, "models")), "Something was written to the model folder.");
         }
         finally
         {
@@ -126,6 +138,9 @@ public sealed class ServerIngestionTests
         }
     }
 
+    // This reads the interval the server gives its loop; it doesn't watch a wait. The wait itself is
+    // timed in IngestionLoopTests.Runs_AreOneAtATime_WithTheIntervalBetweenTheEndOfOneAndTheStartOfTheNext.
+    // The name stays as it is because the break record names it (CoverageMatrixTests).
     [TestMethod]
     public async Task TheServersLoop_WaitsFiveMinutesBetweenRuns()
     {
