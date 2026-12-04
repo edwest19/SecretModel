@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04. AI-generated. -->
 
 # Verification records
 
@@ -129,6 +129,7 @@ requirement ID, is listed here instead, with what it made fail.
 | S3.2-c | the journal reader checks the hour before the other properties (`src/SecretModel.Core/Journal/JournalFile.cs`: the hour check also put before the transaction token's) | at `ec3929b` on 2026-12-04, in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10); the baseline, 1,151 test cases, passed; 39 seconds | 5 of 1,151 test cases: `JournalFileTests.Read_TheFirstBrokenRule_IsTheReason`, `ReadTransactionTests.ReadTransaction_TheFirstBrokenRule_IsTheReason`, `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` |
 | S3.3-a | the ingestion loop's retry line swaps records and new (`src/SecretModel.Api/Hosting/IngestionLoop.cs`) | at `ec3929b` on 2026-12-04, in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10); the baseline, 1,151 test cases, passed; 37 seconds | 1 of 1,151 test cases: `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` |
 | S3.3-b | the ingestion loop doesn't wait for the server to start (`src/SecretModel.Api/Hosting/IngestionLoop.cs`: `await started.Task;` removed) | at `ec3929b` on 2026-12-04, in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10); the baseline, 1,151 test cases, passed; 39 seconds | 3 of 1,151 test cases: `IngestionLoopTests.NoRun_StartsBeforeTheServerHasStarted`, `IngestionLoopTests.Stopping_BeforeTheServerHasStarted_EndsAtOnce_WithNoRun`, `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` |
+| S7.1-a | each synthetic shopper's seed is mixed with the process id (`tools/SecretModel.Synthetic/SyntheticShopper.cs`: `rng = new SplitMix64(seed);` became `rng = new SplitMix64(seed ^ (ulong)Environment.ProcessId);`) | at `f8bbe5d` on 2026-12-04, in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10); the baseline, 1,151 test cases, passed; 37 seconds | 3 of 1,151 test cases: `FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange`, `FraudScorerTests.SyntheticShoppers_AreReproducible`, `HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0` |
 
 PRIV-005-b was recorded under SM-PRIV-005 in #37, while that test carried SM-PRIV-005. The independent
 review (groups 10 and 11 in `review.md`) found that no value that fails SM-PRIV-002 can reach the
@@ -152,6 +153,15 @@ same way at `a391dd4`, before #39, S3.1-a and S3.3-a failed nothing, S3.2-b fail
 tests, and S3.3-b failed the same three tests (`AServerThatCantTakeItsAddress_NeverIngests` caught it
 then because the early run finished within its 500 ms wait).
 
+S7.1-a is named for README §7.1, whose synthetic shoppers are made from their seed; it has no
+requirement ID. It was recorded for the Scoring and HMM tests that couldn't catch their own fault
+(#41; `review.md`, group 12). It failed the test #41 changed, which now compares shoppers 9 and 10 with
+`GoldenVectors/synthetic.json`. Run the same way at `9fcacb5`, before #41, it failed the harness's
+end-to-end test and `FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi`, but not
+`SyntheticShoppers_AreReproducible`. The other tests it fails do so only because the shoppers' data
+changes, and which ones depends on the process id: at `f8bbe5d` it was
+`Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange`'s guards.
+
 ## Storage and Journal tests that couldn't catch their own fault
 
 Six breaks in `breaks.json` were added for the Storage and Journal tests that couldn't catch their
@@ -167,6 +177,34 @@ were, none of them failed that test:
 | JRNL-002-b | the journal reader keeps each quarantined line's text in a non-public member of the result | nothing | `JournalFileTests.TheResult_HoldsNoTextFromAQuarantinedLine` |
 | AUTH-003-b | a client id must be 2 to 64 characters | 2 cases of `JournalNamesTests.ClientIds_ThatFollowTheRule_AreValid` | `JournalNamesTests.ClientIds_Are1To64Characters` |
 | JRNL-008-d | a journal file name's stem must be 2 to 100 characters | 2 cases of `JournalNamesTests.FileNames_ThatFollowTheRule_AreValid` | `JournalNamesTests.FileNames_Are1To100CharactersBeforeTheExtension` |
+
+Both runs were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite
+3.38.0); each baseline, 1,151 test cases, passed.
+
+## Scoring and HMM tests that couldn't catch their own fault
+
+Seven breaks in `breaks.json` were added for the Scoring and HMM tests that couldn't catch their own
+fault (#41; `review.md`, groups 4, 10 and 12), and recorded in `break-run.json` at `f8bbe5d`. Each
+failed the test #41 changed. Run the same way at `9fcacb5`, before #41, with the tests as they were,
+none of them failed that test:
+
+| Break | What was broken | Failed at `9fcacb5` | The test #41 changed |
+|---|---|---|---|
+| SCORE-012-c | the baseline is built from the oldest windows, inside the training part, not the held-out ones | 3 tests: `FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay` and two end-to-end tests | `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` |
+| SCORE-001-b | the scorer scores symbol 0 in place of the new symbol | 9 tests, among them `FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW` | `FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne` |
+| HMM-012-b | the per-step log-likelihoods come out in reverse order, with the same total | 6 tests, among them `ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence` | `ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture` |
+| SCORE-013-b | the feature backoff is uniform (X2 in `review.md`) | 5 tests, among them `CardProfileTests.UnseenCombinationOfHabitualFeatures_IsMorePlausibleThanUnusualFeatures` | `CardProfileTests.FeatureBackoff_IsADistribution_ForEveryState`, `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` |
+| SCORE-009-b | the Viterbi path is all state 0 | 1 test: `FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi` | `FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange` |
+| SCORE-009-c | the Viterbi path starts from pi, not from the state before the window | 1 test: the same | the same |
+| PRIV-003-b | the profile file's `window` holds W + 1, and the reader takes 1 away | 3 tests, the profile file's known-answer and rule tests | `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` |
+
+The review's finding on `CardHistoryFileTests.Read_AFileThatBreaksTheFormat_IsRejected` (each row
+checks only the exception type) was measured too, and the test was left as it is, as Edwin West
+chose. Of three reader faults run at `9fcacb5`, the two that let a broken file through (a leading
+minus sign read, a repeated property allowed) each failed that test. The third read numbers of up to
+18 digits, so a 13-digit `seq` was refused by the range check instead of the digit check: it failed
+nothing, and it isn't a fault, because the file is still rejected and `docs/formats/history-v1.md`
+doesn't say which rule refuses it.
 
 Both runs were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite
 3.38.0); each baseline, 1,151 test cases, passed.
