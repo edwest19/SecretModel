@@ -35,9 +35,9 @@ Added 2026-12-01 (Task 12), from the design approved by Edwin West the same day.
   - **Kind:** one or more of `behavior`, `known answer`, `inspection` and `source rule`, in that
     order; or `not reviewed`, with the other two cells empty. `source rule` only on tests that carry
     SM-PRIV-006.
-  - **Source text only:** `yes` or `no`. A test whose only assertion is text in the source runs no
-    code and compares no output with fixed values, so an entry that says `yes` has the kind
-    `inspection` alone (added 2026-12-04, PR F).
+  - **Source text only:** `yes` or `no`. A test whose only assertions are text in the source reads
+    source code and checks neither what the code does nor its output, so an entry that says `yes` has
+    the kind `source rule` alone (added 2026-12-04, PR F).
   - **What it checks:** one line, never empty for a reviewed test.
 - **A test added or changed later** gets a row with `not reviewed`. That puts SM-VER-002 back to
   `Not met` until a fresh agent reviews it and fills the row in. `CoverageMatrixTests` finds a test

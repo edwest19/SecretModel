@@ -1033,7 +1033,8 @@ Design approved by Edwin on 2026-11-30.
     each row lists exactly its recorded breaks; and a row marked met has one that failed one of its
     own tests;
   - SM-VER-002: the independent review lists exactly the test methods, each entry holds allowed
-    values (an entry whose only assertion is text in the source has the kind `inspection` alone), its summary counts its entries, each row's kind is the kinds the review gave its tests,
+    values (an entry whose only assertion is text in the source has the kind `source rule` alone),
+    its summary counts its entries, each row's kind is the kinds the review gave its tests,
     and SM-VER-002 is marked met only while every test is reviewed and none checks only text in the
     source.
 - **SM-VER-003:** each pull request that added tests records in its description how every one was
@@ -1103,7 +1104,7 @@ Design approved by Edwin on 2026-11-30.
 - Verification and Privacy tests that couldn't catch their own fault, found by the independent
   review, now can; no requirement changes. `CoverageMatrixTests` reads a test's requirement IDs as
   MSTest does (the method's, its class's and the assembly's), needs a note on a row met for Home mode
-  only, and needs the kind `inspection` alone on a review entry whose only assertion is text in the
+  only, and needs the kind `source rule` alone on a review entry whose only assertion is text in the
   source (§12.1). `VaultSecretTests` build the server in Debug and in Release and allow the server's
   own assemblies only the cryptography they use today, none of which takes a key (§4, SM-OPS-003).
   `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` also checks both labels against

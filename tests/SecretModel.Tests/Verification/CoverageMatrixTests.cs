@@ -18,7 +18,7 @@
 // Changed 2026-12-04 by Claude Opus 5.5, from the design approved by Edwin West the same day (PR F,
 // Verification and Privacy): a test's categories are read as MSTest reads them (the method's, its
 // class's and the assembly's); a row met for Home mode only needs a note saying why; and a review
-// entry whose only assertion is text in the source must have the kind inspection alone.
+// entry whose only assertion is text in the source must have the kind source rule alone.
 
 using System.Reflection;
 using System.Text.Json;
@@ -324,12 +324,12 @@ public sealed class CoverageMatrixTests
                 problems.Add($"{entry.Test}: source text only \"{entry.SourceTextOnly}\" must be yes or no");
             }
 
-            // A test whose only assertion is text in the source runs no code (not behavior), compares no
-            // output with fixed values (not known answer) and isn't SM-PRIV-006's identifier scan (not
-            // source rule, README §12.1): it only inspects (docs/verification/README.md).
-            if (entry.SourceTextOnly == "yes" && !entry.Kinds.SequenceEqual(["inspection"], StringComparer.Ordinal))
+            // A test whose only assertions are text in the source reads source code (source rule), and checks
+            // neither what the code does (not behavior) nor its output against fixed values (not known
+            // answer); inspection is for a test that reads no source code (docs/verification/README.md).
+            if (entry.SourceTextOnly == "yes" && !entry.Kinds.SequenceEqual(["source rule"], StringComparer.Ordinal))
             {
-                problems.Add($"{entry.Test}: only assertion text in the source, so its kind must be inspection alone, not \"{entry.KindCell}\"");
+                problems.Add($"{entry.Test}: its only assertions are text in the source, so its kind must be source rule alone, not \"{entry.KindCell}\"");
             }
 
             if (entry.WhatItChecks.Length == 0)
