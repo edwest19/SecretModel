@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; the training split is taken from
-// the default options, 2026-12-03, after the independent review. AI-generated.
+// the default options, 2026-12-03, after the independent review; the baseline is checked exactly, and
+// the feature backoff against the README's formula, 2026-12-04 (PR F, Scoring and HMM). AI-generated.
 //
 // Tests for how a card's profile is built: README SM-SCORE-012 (held-out baseline) and SM-SCORE-013
 // (emission smoothing), plus option checks.
@@ -32,6 +33,16 @@ public sealed class CardProfileTests
         HiddenMarkovModelTests.AssertBitIdentical(expected, profile.Model);
         Assert.AreEqual(101, trainLength, "README SM-SCORE-012: h = 0.33 by default, so 150 - floor(150 x 0.33) = 101.");
         Assert.HasCount(150 - trainLength, profile.Baseline, "One baseline window per held-out transaction when W = 1.");
+
+        // The baseline is the held-out windows, and only those: with W = 1, the per-step log-likelihoods
+        // of the 49 newest transactions, each conditioned on everything before it, sorted. The oldest
+        // 49 windows, inside the training part, would have the same count.
+        double[] heldOut = [.. profile.Model.StepLogLikelihoods(history)[trainLength..].Order()];
+        Assert.HasCount(heldOut.Length, profile.Baseline);
+        for (int i = 0; i < heldOut.Length; i++)
+        {
+            Assert.AreEqual(BitConverter.DoubleToInt64Bits(heldOut[i]), BitConverter.DoubleToInt64Bits(profile.Baseline[i]), $"baseline[{i}]");
+        }
     }
 
     [TestMethod]
@@ -69,6 +80,21 @@ public sealed class CardProfileTests
         }
 
         HiddenMarkovModelTests.AssertRowsSumToOne(profile.Model);
+
+        // README SM-SCORE-013 at an input worked out by hand: a state that only ever emits one symbol
+        // (amount bin 1, merchant group 0, time bucket 1, in person) has each feature's distribution
+        // all on that value, so q(s) is the product over the four features of 0.99 + 0.01 / size where
+        // s has the value and 0.01 / size where it hasn't (sizes 8, 8, 4 and 2).
+        int only = Quantizer.Pack(1, 0, 1, false);
+        var b = new double[1, Quantizer.SymbolCount];
+        b[0, only] = 1;
+        double[] oneHot = CardProfile.FeatureBackoff(new HiddenMarkovModel([1.0], new double[,] { { 1.0 } }, b), 0, 0.01);
+        Assert.AreEqual(0.99125 * 0.99125 * 0.9925 * 0.995, oneHot[only], 1e-15, "every feature as the state's");
+        Assert.AreEqual(0.00125 * 0.99125 * 0.9925 * 0.995, oneHot[Quantizer.Pack(5, 0, 1, false)], 1e-15, "another amount bin");
+        Assert.AreEqual(0.99125 * 0.00125 * 0.9925 * 0.995, oneHot[Quantizer.Pack(1, 6, 1, false)], 1e-15, "another merchant group");
+        Assert.AreEqual(0.99125 * 0.99125 * 0.0025 * 0.995, oneHot[Quantizer.Pack(1, 0, 3, false)], 1e-15, "another time bucket");
+        Assert.AreEqual(0.99125 * 0.99125 * 0.9925 * 0.005, oneHot[Quantizer.Pack(1, 0, 1, true)], 1e-15, "online");
+        Assert.AreEqual(0.00125 * 0.00125 * 0.0025 * 0.005, oneHot[Quantizer.Pack(7, 7, 0, true)], 1e-20, "no feature as the state's");
     }
 
     [TestMethod]
@@ -83,7 +109,7 @@ public sealed class CardProfileTests
 
         for (int state = 0; state < 5; state++)
         {
-            double[] q = CardProfile.FeatureBackoff(trained, state, 0.01);
+            double[] q = ReadmeFeatureBackoff(trained, state, 0.01);
             foreach (int symbol in new[] { 0, 65, 300, 511 })
             {
                 Assert.AreEqual(0.7 * trained.Emission(state, symbol) + 0.3 * q[symbol], smoothed.Emission(state, symbol), 1e-15);
@@ -91,6 +117,53 @@ public sealed class CardProfileTests
 
             Assert.AreEqual(trained.Transition(state, 0), smoothed.Transition(state, 0), "Transitions are not smoothed.");
         }
+    }
+
+    // README SM-SCORE-013, written from its text rather than taken from CardProfile.FeatureBackoff: the
+    // state's distribution of each feature (its emission row summed over the other three), each mixed
+    // with weight mu toward uniform, multiplied together. Symbols are built with Quantizer.Pack.
+    private static double[] ReadmeFeatureBackoff(HiddenMarkovModel model, int state, double mu)
+    {
+        var amount = new double[8];
+        var merchant = new double[8];
+        var time = new double[4];
+        var online = new double[2];
+        for (int a = 0; a < 8; a++)
+        {
+            for (int m = 0; m < 8; m++)
+            {
+                for (int t = 0; t < 4; t++)
+                {
+                    for (int o = 0; o < 2; o++)
+                    {
+                        double p = model.Emission(state, Quantizer.Pack(a, m, t, o == 1));
+                        amount[a] += p;
+                        merchant[m] += p;
+                        time[t] += p;
+                        online[o] += p;
+                    }
+                }
+            }
+        }
+
+        var q = new double[512];
+        for (int a = 0; a < 8; a++)
+        {
+            for (int m = 0; m < 8; m++)
+            {
+                for (int t = 0; t < 4; t++)
+                {
+                    for (int o = 0; o < 2; o++)
+                    {
+                        q[Quantizer.Pack(a, m, t, o == 1)] =
+                            ((1 - mu) * amount[a] + mu / 8) * ((1 - mu) * merchant[m] + mu / 8)
+                            * ((1 - mu) * time[t] + mu / 4) * ((1 - mu) * online[o] + mu / 2);
+                    }
+                }
+            }
+        }
+
+        return q;
     }
 
     [TestMethod]

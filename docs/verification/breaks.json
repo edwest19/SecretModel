@@ -1694,5 +1694,94 @@
     "new": "stem.Length is >= 2 and <= MaxFileStemLength"
    }
   ]
+ },
+ {
+  "id": "SCORE-012-c",
+  "requirement": "SM-SCORE-012",
+  "what": "the baseline is built from the oldest windows (inside the training part), not the held-out ones",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "int end = firstEnd + i;",
+    "new": "int end = w - 1 + i;"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-001-b",
+  "requirement": "SM-SCORE-001",
+  "what": "the scorer scores symbol 0 in place of the new symbol",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "int[] window = [.. profile.RecentSymbols, symbol];",
+    "new": "int[] window = [.. profile.RecentSymbols, 0];"
+   }
+  ]
+ },
+ {
+  "id": "HMM-012-b",
+  "requirement": "SM-HMM-012",
+  "what": "the per-step log-likelihoods come out in reverse order (same total)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Hmm/HiddenMarkovModel.cs",
+    "old": "return [.. scale.Select(c => Math.Log(c))];",
+    "new": "return [.. scale.Select(c => Math.Log(c)).Reverse()];"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-013-b",
+  "requirement": "SM-SCORE-013",
+  "what": "the feature backoff q is uniform",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "q[symbol] = product;",
+    "new": "q[symbol] = 1.0 / Quantizer.SymbolCount;"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-009-b",
+  "requirement": "SM-SCORE-009",
+  "what": "the Viterbi path is all state 0",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "model.Viterbi(window, profile.StateBeforeWindowArray).Path);",
+    "new": "new int[w]);"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-009-c",
+  "requirement": "SM-SCORE-009",
+  "what": "the Viterbi path starts from pi, not the state before the window",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "model.Viterbi(window, profile.StateBeforeWindowArray).Path);",
+    "new": "model.Viterbi(window).Path);"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-003-b",
+  "requirement": "SM-PRIV-003",
+  "what": "the profile file's window holds W + 1, and the reader takes 1 away",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfileFile.cs",
+    "old": "writer.WriteNumber(\"window\", profile.WindowLength);",
+    "new": "writer.WriteNumber(\"window\", profile.WindowLength + 1);"
+   },
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfileFile.cs",
+    "old": "int window = HmmModelFile.ReadCount(root, \"window\");",
+    "new": "int window = HmmModelFile.ReadCount(root, \"window\") - 1;"
+   }
+  ]
  }
 ]

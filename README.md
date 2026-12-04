@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.37 by Claude Opus 5.5, 2026-11-25 to 2026-12-04. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.38 by Claude Opus 5.5, 2026-11-25 to 2026-12-04. AI-generated. -->
 
 # SecretModel
 
@@ -55,7 +55,7 @@ tests also need Azurite, which CI starts (§9.2).
 | `tests/SecretModel.Tests` | MSTest tests, one or more per requirement. |
 | `reference/python` | The Meta AI Python prototype, unmodified. See its `PROVENANCE.md`. |
 | `docs/formats` | Locked file formats, each with a known-answer test. |
-| `tools/golden` | Produces the tests' golden vectors: by running the Python reference, or by exhaustive exact computation. |
+| `tools/golden` | Produces the tests' golden vectors: by running the Python reference, by exhaustive exact computation, or (the synthetic shoppers) by an independent Python port checked against published SplitMix64 outputs. |
 | `tools/unicode` | Measures Python's lowercasing to produce `PythonLowercaseData.g.cs` (SM-TOK-008). |
 | `tools/breaks` | Runs the deliberate breaks and records what each made fail (§12.1). |
 | `tools/SecretModel.Synthetic` | Synthetic shoppers and injected anomalies, for tests, the study and the harness. |
@@ -71,7 +71,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.37
+**Version:** 0.38
 **Date:** 2026-12-04
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -466,7 +466,7 @@ Training is plain maximum-likelihood Baum-Welch, which is what guarantees SM-HMM
 expects no visits keeps its previous rows instead of dividing by zero. Smoothing is applied after
 training, when a card's profile is built (SM-SCORE-013).
 
-Known answers for SM-HMM-001, -003 and -009 come from `tools/golden/generate_hmm_vectors.py`, which
+Known answers for SM-HMM-001, -003, -009 and -012 come from `tools/golden/generate_hmm_vectors.py`, which
 enumerates every state path in exact fractions instead of running a forward-backward or Viterbi
 algorithm, and from the worked example in Wikipedia's "Viterbi algorithm" article.
 
@@ -1096,6 +1096,19 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.38 (2026-12-04)**
+- Scoring and HMM tests that couldn't catch their own fault, found by the independent review, now
+  can; no requirement changes. `tools/golden/generate_hmm_vectors.py` also gives the exact
+  probability of each prefix of its fixture sequence, so each conditional step (SM-HMM-012) is checked
+  on its own. A new `tools/golden/generate_synthetic_vectors.py`, an independent Python port of
+  SplitMix64 and the synthetic shopper, pins shoppers 9 and 10 (§7.1). Changed tests:
+  `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` (the baseline exactly),
+  `FeatureBackoff_IsADistribution_ForEveryState` and `SmoothedEmissions_AreTheDocumentedMixture` (the
+  backoff against SM-SCORE-013's formula), `FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne`
+  (the window scored), `Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange` (the path itself),
+  `SyntheticShoppers_AreReproducible`, `ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture`
+  and `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` (what each number is).
 
 **v0.37 (2026-12-04)**
 - Hosting tests that couldn't catch their own fault, found by the independent review, now can; no
