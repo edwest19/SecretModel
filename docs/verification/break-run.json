@@ -131,6 +131,18 @@
     "total_cases": 1131,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "95b78fd20b4359888211d34d0a52e958b9f7f319",
+   "date": "2026-12-03",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1131,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -2268,6 +2280,61 @@
     "JournalIngestorTests.AFileWithABadName_MovesToQuarantineAsItsSha256_AndTheAuditRecordsNoName"
    ],
    "seconds": 73
+  },
+  {
+   "id": "SCORE-006-b",
+   "requirement": "SM-SCORE-006",
+   "commit": "95b78fd20b4359888211d34d0a52e958b9f7f319",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 5,
+   "failed_tests": [
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "ScoreResponseTests.VerdictName_IsTheDocumentedName",
+    "ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes",
+    "ServerProcessTests.AsEdwinRunsIt_TheServerIngestsAJournalPlacedBeforeItStarts_AndScoresItsCards"
+   ],
+   "seconds": 64
+  },
+  {
+   "id": "STOR-007-b",
+   "requirement": "SM-STOR-007",
+   "commit": "95b78fd20b4359888211d34d0a52e958b9f7f319",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 2,
+   "failed_tests": [
+    "FileModelStoreTests.ADamagedProfileFile_IsReported_NotTreatedAsMissing",
+    "ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly"
+   ],
+   "seconds": 63
+  },
+  {
+   "id": "STOR-007-c",
+   "requirement": "SM-STOR-007",
+   "commit": "95b78fd20b4359888211d34d0a52e958b9f7f319",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 1,
+   "failed_tests": [
+    "BlobModelStoreTests.ADamagedProfileBlob_IsReported_NotTreatedAsMissing"
+   ],
+   "seconds": 63
+  },
+  {
+   "id": "STOR-007-d",
+   "requirement": "SM-STOR-007",
+   "commit": "95b78fd20b4359888211d34d0a52e958b9f7f319",
+   "build_exit": 0,
+   "total_cases": 1131,
+   "failed_cases": 3,
+   "failed_tests": [
+    "BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores",
+    "BlobModelStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "BlobModelStoreTests.Put_WritesOneBlob_NamedFromTheKeyOnly"
+   ],
+   "seconds": 62
   }
  ]
 }

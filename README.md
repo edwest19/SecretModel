@@ -1114,9 +1114,11 @@ Design approved by Edwin on 2026-11-30.
   which fails only that test and doesn't break SM-PRIV-005, moves from the break records to
   `docs/verification/README.md`. Four store tests with no path assertion no longer carry SM-STOR-001
   (§9.1 and §9.2, which now say what no profile means). SM-SCORE-006's kind is now `behavior`.
-  Design approved by Edwin.
-- The twelve changed test methods are not reviewed until a fresh agent reviews them, so SM-VER-002 is
-  not met. Met: 86 of 91.
+  Design approved by Edwin. SCORE-006-b, STOR-007-b, STOR-007-c and STOR-007-d recorded at
+  `95b78fd`; 132 breaks recorded in all. S3.2-a, which breaks the §3.2 rule and so has no
+  requirement ID, recorded at `0ae0072` and listed in `docs/verification/README.md` with PRIV-005-b.
+- The twelve changed test methods were reviewed again by fresh agents (groups 12 and 13 in
+  `docs/verification/review.md`), so SM-VER-002 is met again. Met: 87 of 91.
 
 **v0.35 (2026-12-03)**
 - Assertions that couldn't fail, found by the independent review, now can; no requirement changes.

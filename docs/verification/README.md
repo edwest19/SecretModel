@@ -123,12 +123,19 @@ requirement ID, is listed here instead, with what it made fail.
 | Break | What was broken | Run | What it made fail |
 |---|---|---|---|
 | PRIV-005-b | the ingestion loop's line for a file with a bad name logs the file's SHA-256 (`src/SecretModel.Api/Hosting/IngestionLoop.cs`) | at `49050d2` on 2026-12-03, in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10); the baseline, 1,131 test cases, passed; 69 seconds | 1 of 1,131 test cases: `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` |
+| S3.2-a | the answer writes `fraud_score` as null when it isn't finite, instead of refusing it (`src/SecretModel.Api/Scoring/ScoreResponse.cs`: `writer.WriteNumber("fraud_score", result.FraudScore);` became `WriteNumberOrNull(writer, "fraud_score", double.IsFinite(result.FraudScore) ? result.FraudScore : null);`) | at `0ae0072` on 2026-12-04 UTC (the evening of 2026-12-03 Eastern), in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10); the baseline, 1,147 test cases, passed; 65 seconds | 3 of 1,147 test cases, the `fraud_score` rows of `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` |
 
 PRIV-005-b was recorded under SM-PRIV-005 in #37, while that test carried SM-PRIV-005. The independent
 review (groups 10 and 11 in `review.md`) found that no value that fails SM-PRIV-002 can reach the
 ingestion loop, so the test can't show SM-PRIV-005, and a logged SHA-256 doesn't break it. The pull
-request on the tags that didn't fit removed the test's SM-PRIV-005 tag and moved this break here from
+request on the tags that didn't fit (#38) removed the test's SM-PRIV-005 tag and moved this break here from
 `breaks.json` and `break-run.json`; its exact edit and its record are in those files at `da57d52`. The
 behavior it breaks is README §3.3's log line for a file with a bad name, which names only the client
 and the outcome. That a bad name is never logged is checked end to end, under SM-PRIV-005, by
 `ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm`.
+
+S3.2-a is named for README §3.2, whose answer format says every number is finite; it has no
+requirement ID. Review group 12 found that the test tried only `window_log_likelihood`, with two of
+the three values that aren't finite. #38 widened the test to all six numbers and all three values,
+and recorded this break at the commit that did (`review.md`, "How Claude checked the findings"). The
+test as it was passed against this break.

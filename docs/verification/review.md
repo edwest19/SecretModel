@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit). AI-generated. -->
 
 # Independent review of the tests
 
@@ -21,11 +21,15 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   `537a9fa`, after the scanner they rest on changed for PRIV-006-b (#34), and group 9 reviewed them
   again at `c4c1b0d`, after it changed for PRIV-006-e (#36). Group 10 reviewed the eight methods
   changed for assertions that couldn't fail at `696e194`, and group 11 the one of them changed again
-  after group 10's finding, at `49050d2` (#37).
+  after group 10's finding, at `49050d2` (#37). Group 12 reviewed the twelve methods whose
+  requirement tags changed for the tags that didn't fit, at `95b78fd`, and group 13 the one of them
+  widened after group 12's finding, at `0ae0072` (#38).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
   Each reports that it only read files and stayed in the copy; that can't be checked from here.
+  Group 12 reports one attempt to list a folder with Bash, which the brief doesn't allow; it was
+  refused.
 - **What they decided for each test method:**
   - **Kind**, one or more of:
     - `behavior`: the test runs the code under test and checks what it does;
@@ -51,6 +55,8 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 9 | Privacy (the five SM-PRIV-006 tests, scanner changed in #36) | 5 |
 | 10 | Eight methods changed for assertions that couldn't fail (#37) | 8 |
 | 11 | One of them, changed again after group 10 (#37) | 1 |
+| 12 | Twelve methods whose requirement tags changed (#38) | 12 |
+| 13 | One of them, widened after group 12 (#38) | 1 |
 
 ## Changes after the review
 
@@ -76,7 +82,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 408 of 420.** Source text only: 0. Not reviewed: 12.
+**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -91,10 +97,10 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `BlobAuditLogTests.AnAppendThatLostTheRaceToStartTheLog_FailsLoudly_AndLeavesTheWinnersLine` | behavior, known answer | no | If another writer creates the log between this first append's read and write, this append throws the "started at the same time" conflict and the blob holds only the winner's line, which is the docs/formats/audit-v1.md example line. |
 | `BlobAuditLogTests.AnEmptyClientId_IsRejected_AndNothingIsWritten` | behavior | no | An empty or blank client id makes the append throw ArgumentException for clientId, and the container stays empty. |
 | `BlobAuditLogTests.Append_AddsOneLinePerEntry_InOneBlobNamedFromTheClientHashOnly` | behavior, known answer | no | Four appends for "abc" make one blob, {SHA-256("abc")}/audit.jsonl, holding the four documented lines with content type application/x-ndjson. The hash is the FIPS 180-2 vector (cited) and the lines are the docs/formats/audit-v1.md example. |
-| `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` | not reviewed |  |  |
+| `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` | behavior | no | Runs JournalIngestor on the same 16-record journal (one blank line) into the Home stores and into the Blob stores on Azurite, then checks the exact three blob names, that the profile and history blobs equal the Home files byte for byte, that the audit log text matches, and that the audit line holds the archived counts and the BlankLine quarantine. |
 | `BlobAuditLogTests.TwoClients_HaveSeparateLogs` | behavior, known answer | no | Appends for two clients through two instances go to two different blobs, each holding only its own client's lines in order. The lines come from docs/formats/audit-v1.md. |
 | `BlobHistoryStoreTests.ADamagedHistoryBlob_IsReported_NotTreatedAsMissing` | behavior | no | A history blob overwritten with truncated JSON makes GetAsync throw InvalidDataException instead of returning null. |
-| `BlobHistoryStoreTests.AMissingContainer_IsAnError_NotAMissingHistory` | not reviewed |  |  |
+| `BlobHistoryStoreTests.AMissingContainer_IsAnError_NotAMissingHistory` | behavior | no | BlobHistoryStore.GetAsync and PutAsync on a container that does not exist both throw RequestFailedException with ContainerNotFound: the read does not return null and the write does not create the container. |
 | `BlobHistoryStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound` | behavior | no | Over 10 rounds, 8 separate instances write from the same ETag at once. Each round exactly one wins, and the stored version and bytes are the winner's. |
 | `BlobHistoryStoreTests.Get_ReadsTheDocumentedHistory_WithItsETag` | behavior, known answer | no | A blob holding the documented history JSON reads back as the documented seq and symbols, with the blob's ETag as the version. The values come from docs/formats/history-v1.md. |
 | `BlobHistoryStoreTests.Get_WhenNothingIsStored_ReturnsNull` | behavior | no | Reading a card that has no history blob returns null. |
@@ -118,11 +124,11 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `BlobJournalSourceTests.Move_WhenTheClientReplacesOrRemovesTheFileBeforeTheDelete_KeepsTheCopyAndAnyNewFile` | behavior | no | If the original is replaced or removed between the copy and the delete, the move still succeeds, the archive holds what was read, and any replacement stays in place. |
 | `BlobJournalSourceTests.Read_GivesTheListedVersion` | behavior | no | Reading a listed, unchanged file returns its exact bytes, CRLF included. |
 | `BlobJournalSourceTests.Read_OfAFileChangedOrRemovedSinceItWasListed_FailsWithoutNamingIt` | behavior | no | Reading a listed file that was then replaced or deleted throws IOException with a fixed message that names no file and carries no inner exception. |
-| `BlobModelStoreTests.ADamagedProfileBlob_IsReported_NotTreatedAsMissing` | not reviewed |  |  |
-| `BlobModelStoreTests.AMissingContainer_IsAnError_NotAMissingProfile` | not reviewed |  |  |
+| `BlobModelStoreTests.ADamagedProfileBlob_IsReported_NotTreatedAsMissing` | behavior | no | After a stored profile blob is overwritten with truncated JSON, BlobModelStore.GetAsync throws InvalidDataException and does not return null. |
+| `BlobModelStoreTests.AMissingContainer_IsAnError_NotAMissingProfile` | behavior | no | BlobModelStore.GetAsync and PutAsync on a container that does not exist both throw RequestFailedException with ContainerNotFound, not null and not an auto-created container. |
 | `BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically` | behavior | no | A profile read back by a new instance scores all 512 symbols bit-identically to the original in-memory profile. |
 | `BlobModelStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound` | behavior | no | 8 instances write from the same ETag for 10 rounds. Each round exactly one wins, and the stored version and bytes are the winner's. |
-| `BlobModelStoreTests.Get_WhenNothingIsStored_ReturnsNull` | not reviewed |  |  |
+| `BlobModelStoreTests.Get_WhenNothingIsStored_ReturnsNull` | behavior | no | BlobModelStore.GetAsync returns null for a key with no blob in an existing container. |
 | `BlobModelStoreTests.NoInProcessState_EachInstanceSeesTheOthersWrites` | behavior | no | Each of two instances reads the other's latest version and content. |
 | `BlobModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged` | behavior | no | A create over an existing profile throws a conflict with the fixed message, and the stored version and baseline stay. |
 | `BlobModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged` | behavior | no | A write that names an old ETag throws a conflict, and the newer profile stays. |
@@ -210,10 +216,10 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FileHistoryStoreTests.Put_WritesTheHistoryFile_AtThePathFromTheKeyOnly` | behavior, known answer | no | A put writes the documented JSON at {root}/{SHA-256("abc")}/{customer}/{card}.history.json and returns the file's SHA-256 as the version. Only that file and an empty lock exist afterwards. The hash is FIPS 180-2 (cited) and the JSON is from docs/formats/history-v1.md. |
 | `FileHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateFileWithItsOwnVersionAndLock` | behavior | no | History and profile are separate files with separate locks in one folder, and writing either one leaves the other unchanged. |
 | `FileHistoryStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersHistory` | behavior | no | With the same tokens, two clients get separate paths and folders, can't see each other's history and don't change it. |
-| `FileModelStoreTests.ADamagedProfileFile_IsReported_NotTreatedAsMissing` | not reviewed |  |  |
+| `FileModelStoreTests.ADamagedProfileFile_IsReported_NotTreatedAsMissing` | behavior | no | After a stored profile file is overwritten with truncated JSON, FileModelStore.GetAsync throws InvalidDataException and does not return null. |
 | `FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically` | behavior | no | A profile read back by a new store object scores all 512 symbols bit-identically to the original. |
 | `FileModelStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound` | behavior | no | 8 store objects write from the same version for 10 rounds. Each round exactly one wins with its bytes stored, and no temporary files are left. |
-| `FileModelStoreTests.Get_WhenNothingIsStored_ReturnsNull` | not reviewed |  |  |
+| `FileModelStoreTests.Get_WhenNothingIsStored_ReturnsNull` | behavior | no | FileModelStore.GetAsync returns null for a key that has no file under an empty root. |
 | `FileModelStoreTests.NoInProcessState_EachStoreSeesTheOthersWrites` | behavior | no | Each of two store objects reads the other's latest version and baseline. |
 | `FileModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged` | behavior | no | A create over an existing profile throws a conflict with the fixed message, and the stored version (the content hash) doesn't change. |
 | `FileModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged` | behavior | no | A write that names an old version throws a conflict, and the newer profile stays. |
@@ -249,7 +255,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` | behavior | no | Builds a profile with W = 3 from a synthetic shopper, then scores symbol 9 with options carrying W = 1, 3 and 5. It checks that the profile keeps W = 3, the Viterbi path has 3 states, and the window log-likelihood equals the mean of the last 3 forward steps from the model's own StepLogLikelihoods over history + 9. It also checks that every result field (score, verdict, confidence, factors, tail, percentiles, path) is bit-identical to scoring with W = 3. |
 | `FraudScorerTests.Scoring_DoesNotChangeTheProfile` | behavior | no | After each of 74 scores, the profile's recent symbols, state before the window and baseline are unchanged, and its model still writes the same bytes. |
 | `FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper` | behavior | no | For each synthetic shopper 1 to 20, scoring all 512 symbols gives more than one verdict. |
-| `FraudScorerTests.SyntheticShoppers_AreReproducible` | not reviewed |  |  |
+| `FraudScorerTests.SyntheticShoppers_AreReproducible` | behavior | no | Two SyntheticShopper instances with seed 9 give the same 50-symbol history, and seed 10 gives a different one. All within one process, with no fixed expected sequence. |
 | `FraudScorerTests.Thresholds_AreConfigurable_AndMustBeOrdered` | behavior | no | With thresholds 0.5 and 0.9, Classify gives LEGIT, REVIEW and FRAUD_SUSPECTED for 0.4, 0.8 and 0.9, and Validate refuses LegitBelow above FraudAtOrAbove. |
 | `FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi` | behavior | no | For every third symbol, the scored path equals the model's Viterbi path started from the profile's state before the window, and at least one differs from the path started from pi. |
 | `FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW` | behavior | no | For W 1, 3 and 6, the window log-likelihood equals the mean of the last W steps of the model's own StepLogLikelihoods over the history plus the new symbol. |
@@ -316,7 +322,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HmmModelFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented model gives exactly the 134-byte JSON in docs/formats/hmm-model-v1.md. |
 | `IngestionLoopTests.ARunThatFails_IsLogged_AndTheNextRunTriesAgain` | behavior | no | After a stand-in run throws IOException, an Error entry with the fixed text and the exception type is logged, and a second run happens. |
 | `IngestionLoopTests.ARun_StartsAsTheLoopStarts` | behavior | no | With the server already started, a stand-in run begins within 10 seconds of the loop starting. |
-| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | not reviewed |  |  |
+| `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient` | behavior | no | IngestionLoop with a stand-in run returning four files (archived, retry, rejected, bad name) logs exactly four lines with the expected level, category and text, and never logs the file hash's first 12 characters. |
 | `IngestionLoopTests.NoRun_StartsBeforeTheServerHasStarted` | behavior | no | No run happens in the 300 ms before ApplicationStarted fires, and a run happens once it fires. |
 | `IngestionLoopTests.Runs_AreOneAtATime_WithTheIntervalBetweenTheEndOfOneAndTheStartOfTheNext` | behavior | no | With runs longer than the interval, never two run at once, and each starts at least the interval (less 15 ms) after the previous one ended. |
 | `IngestionLoopTests.Stopping_BeforeTheServerHasStarted_EndsAtOnce_WithNoRun` | behavior | no | Stopping while the loop waits for the server to start finishes in under 5 seconds, with no run and no log entry. |
@@ -425,10 +431,10 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ReferenceTextTests.RandomMixedStrings_LowercaseAsPythonDoes` | behavior, known answer | no | 400 mixed strings lowercase to the outputs in GoldenVectors/lowercase.json, which were generated with Python's str.lower(). |
 | `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` | behavior, known answer | no | The constant PythonLowercaseData.UnicodeVersion equals the golden file's unicode_version (15.1.0, taken from Python's unicodedata). |
 | `ScoreResponseTests.VerdictName_IsTheDocumentedName` | behavior | no | Each Verdict value maps to LEGIT, REVIEW or FRAUD_SUSPECTED. |
-| `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` | not reviewed |  |  |
-| `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes` | not reviewed |  |  |
+| `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` | behavior | no | For each of the answer's six double values (fraud_score, confidence, window_log_likelihood, baseline_tail, both ends of expected_range), each set in turn to +infinity, -infinity or NaN, `ScoreResponse.Write` throws exactly `ArgumentException`, while the same result with every number finite is written (README §3.2 rule that every number is finite). |
+| `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes` | behavior, known answer | no | ScoreResponse.Write for examples A, B and C gives byte-for-byte the texts in docs/formats/score-response-v1.md. The in-test texts are first checked against the document's byte counts and SHA-256 hashes, which Python computed. |
 | `ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun` | behavior | no | With a 200 ms interval, a journal renamed into client-a's folder after the first run is archived later, and its card then scores warm with the scorer's answer for the stored profile. |
-| `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` | not reviewed |  |  |
+| `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` | behavior | no | A second server built by ServerHost.Create on a port the first server already holds fails StartAsync with IOException, and 500 ms later its journal file is still in place with no archive folder. |
 | `ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm` | behavior | no | Files present at start are handled: the good one archived and trained to the same profile CardProfile.Build gives, the card-number and bad-name files quarantined, 3 audit lines, a history file, a warm score equal to the scorer's, the expected log lines, and no card number in the log. |
 | `ServerIngestionTests.StoppingTheServer_DoesNotWaitForTheNextRun` | behavior | no | Stopping a server whose next ingestion run is 5 minutes away takes under 10 seconds. |
 | `ServerIngestionTests.TheServersLoop_WaitsFiveMinutesBetweenRuns` | behavior | no | The server's single IngestionLoop is configured with a 5-minute interval. |
@@ -651,6 +657,21 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 3. The retry entry uses the same value for records and new (40 and 40, line 190). So a loop that swapped `{Records}` and `{New}` in the retry message (src/SecretModel.Api/Hosting/IngestionLoop.cs lines 87-88) would still pass. The archived entry uses different values (300 and 290) and would catch that swap, but only in the archived line.
 
+### Group 12: twelve methods whose requirement tags changed (#38)
+
+1. `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests` (ServerIngestionTests.cs:117-121): README §3.3 says such a server "never touches the folders". The test checks only two things: that `day1.jsonl` is still in place and that no `archive/` folder exists. Both are checked once, after a fixed `Task.Delay(500)`. It never looks at the model folder (profile, history, audit log). Two kinds of regression would pass: an ungated ingestion run that has saved the profile, history or audit log but not yet archived the file at the 500 ms mark, and one that is still running at that point (for example, under a slow CI runner or a cold JIT). So the test catches the regression only if the ungated run finishes within 500 ms.
+2. `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` (ScoreResponseTests.cs:68-73): the name says "a number", but only `window_log_likelihood` is made non-finite, and only with -Infinity and NaN. Positive infinity is not tried, and neither are the other numeric fields: `fraud_score`, `confidence`, `baseline_tail` and the two `expected_range` values. Suppose one of those fields were written another way, for example as a raw value or as null when not finite. A body with a non-finite number would then get past this test.
+3. `FraudScorerTests.SyntheticShoppers_AreReproducible` (FraudScorerTests.cs:150-154): it only compares two instances built in the same process, and it pins no expected history. A change to the generator would change every shopper and every test and study input built from one, yet this test would still pass. Reproducibility across runs, versions or machines is not checked. The test is also in `FraudScorerTests` but never calls FraudScorer. The file header says so, so this is a placement note only.
+4. `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` (BlobAuditLogTests.cs:218-219): the profile and history are compared as bytes, but the audit logs are compared as decoded strings. `File.ReadAllText` strips a UTF-8 byte-order mark from the Home file, so a Home log that gained a BOM would still match the blob. That falls short of the "same bytes" in the name. Small gap.
+5. Close calls on kind:
+   - `TheIngestor_StoresTheSameBytes...`: line 220 compares against a fixed audit fragment. The test works out its counts by hand from its own journal and names no source, and the main assertions compare one set of stores with the other. So it is `behavior`, not `known answer`.
+   - `IngestionLoopTests.EachFileHandled...`: the four expected log lines are fixed text. README §3.3 describes the log only in general terms and documents no exact text. So it is `behavior` only.
+   - `ScoreResponseTests.Write_TheDocumentedExamples...`: clearly `known answer`. The expected bytes are the examples in `docs/formats/score-response-v1.md`, and the test checks its copies against the document's Python-computed lengths and SHA-256 hashes before comparing.
+
+### Group 13: one of them, widened after group 12 (#38)
+
+None.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -743,7 +764,7 @@ recorded at `696e194`, and the two scanner rows against deliberately wrong scann
 - The fourth is real and was fixed in #37 at Edwin West's word: the hash check ran after an exact match
   whose lines hold no hash. It now runs first (`49050d2`); break PRIV-005-b (the bad-name line logs the
   SHA-256) failed it, recorded at `49050d2`. The point about the SM-PRIV-005 tag is left for the pull
-  request on tags that don't fit.
+  request on tags that don't fit. #38 removes the tag.
 - The fifth is as designed: each `DoesNotContain` overlaps with the exact match after it, and both can
   fail (JRNL-008-b and PRIV-002-b fail the `DoesNotContain` first). On the `café.jsonl` row the name
   check can't see a recorded name, because the audit writer escapes the `é`; the exact match catches it.
@@ -755,7 +776,33 @@ recorded at `696e194`, and the two scanner rows against deliberately wrong scann
 Group 11's findings were read against the code at `49050d2`:
 - The first is the close call on kind: `behavior` only, as before.
 - The second repeats group 10's point about the SM-PRIV-005 tag, left for the pull request on tags that
-  don't fit. The reviewer notes that the renamed method no longer claims more than it checks.
+  don't fit. The reviewer notes that the renamed method no longer claims more than it checks. #38
+  removes the tag.
 - The third is real and older than #37: the retry entry has 40 records and 40 new, so a swap of the two
   in the retry line would pass. Left for the pull requests on tests that can't catch their own fault
   (Hosting).
+
+Group 12's findings were read against the code at `95b78fd`. #38 moved or removed the requirement tags
+that the first review found didn't fit (group 1's last finding, group 3's first three and group 4's
+seventh) and the SM-PRIV-005 tag of groups 10 and 11; no test was removed. Breaks SCORE-006-b,
+STOR-007-b, STOR-007-c and STOR-007-d, recorded at `95b78fd`, failed the tests that keep or take
+SM-SCORE-006 and SM-STOR-007.
+- The first is real: the test looks once, after 500 ms, and not at the model folder. Measured in a
+  scratch copy at `95b78fd` with the ingestion loop's wait for the server to start removed: the test
+  failed 5 of 5 runs, so it catches that fault here, but only because the early run finishes within
+  the 500 ms. Left for the pull requests on tests that can't catch their own fault (Hosting).
+- The second is real, and #38 had just written the §3.2 sentence that the test is listed under. Fixed
+  in #38 at Edwin West's word (`0ae0072`): the test now tries each of the answer's six numbers with
+  positive infinity, negative infinity and NaN, after checking that the same answer with every number
+  finite is written. Seen failing in scratch copies: a writer that wrote every non-finite number
+  another way failed all 18 rows, and break S3.2-a (`fraud_score` written as null when it isn't finite)
+  failed the 3 `fraud_score` rows while the test as it was passed. S3.2-a was recorded at `0ae0072`; it
+  is listed in `docs/verification/README.md` under "Breaks of behavior with no requirement ID".
+- The third is real and older than #38: the shoppers are compared within one process, and no history
+  is pinned. Left for later (Scoring and HMM), with group 5's like point about the harness journal.
+- The fourth is real and older than #38: the audit logs are compared as text, so a byte-order mark
+  would go unseen. Left for later (Storage and Journal).
+- The fifth is the close calls on kind: as the first review decided them for these tests.
+
+Group 13 reviewed the widened test at `0ae0072` and found nothing else; its kind, `behavior`, is the one
+the first review gave the test.
