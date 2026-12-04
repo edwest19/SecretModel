@@ -1,4 +1,6 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-26. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-26; TheResult_HoldsNoTextFromAQuarantinedLine
+// also runs the reader and searches everything its result holds, 2026-12-04 (PR F, Storage and
+// Journal). AI-generated.
 //
 // Tests for the journal file reader (docs/formats/journal-v1.md): README SM-JRNL-001 (newline-
 // delimited UTF-8 JSON), SM-JRNL-002 (a malformed record is quarantined with its line number and
@@ -521,6 +523,83 @@ public sealed class JournalFileTests
         CollectionAssert.AreEquivalent(
             new[] { typeof(bool), typeof(int), typeof(IReadOnlyList<JournalRecord>), typeof(IReadOnlyList<QuarantinedLine>) },
             resultProperties.Select(p => p.PropertyType).ToArray());
+
+        // And what the reader returns holds none of their text, in any member, public or not. The
+        // marker is letters only, so no line may carry a card number (SM-JRNL-005).
+        const string marker = "quarantinedmarker";
+        JournalReadResult result = ReadLines(
+            Record(),
+            "not json " + marker,
+            "[\"" + marker + "\"]",
+            Record((marker, "\"" + marker + "\"")),
+            Record(("transaction_token", "\"tok_txn_" + marker + "\"")),
+            Record(("merchant_category", "\"" + marker + "\"")),
+            "");
+
+        CollectionAssert.AreEqual(new[] { ValidRecordAt(1) }, result.Records.ToArray());
+        CollectionAssert.AreEqual(
+            new[]
+            {
+                new QuarantinedLine(2, Reason.NotJson),
+                new QuarantinedLine(3, Reason.NotAnObject),
+                new QuarantinedLine(4, Reason.UnknownProperty),
+                new QuarantinedLine(5, Reason.InvalidTransactionToken),
+                new QuarantinedLine(6, Reason.InvalidMerchantCategory),
+                new QuarantinedLine(7, Reason.BlankLine),
+            },
+            result.Quarantined.ToArray());
+
+        var texts = new List<string>();
+        CollectText(result, texts, new HashSet<object>(ReferenceEqualityComparer.Instance));
+        CollectionAssert.Contains(texts, Txn1, "The search reaches the records' text.");
+        Assert.IsFalse(texts.Any(t => t.Contains(marker, StringComparison.Ordinal)), "No member holds a quarantined line's text.");
+    }
+
+    // Every string, char array and byte array (read as UTF-8) that an object holds, through every
+    // instance field of every type it reaches, public or not.
+    private static void CollectText(object? value, List<string> texts, HashSet<object> seen)
+    {
+        if (value is null || value is Pointer || !seen.Add(value))
+        {
+            return;
+        }
+
+        switch (value)
+        {
+            case string text:
+                texts.Add(text);
+                return;
+            case char[] chars:
+                texts.Add(new string(chars));
+                return;
+            case byte[] bytes:
+                texts.Add(Encoding.UTF8.GetString(bytes));
+                return;
+            case Array array:
+                foreach (object? item in array)
+                {
+                    CollectText(item, texts, seen);
+                }
+
+                return;
+        }
+
+        Type type = value.GetType();
+        if (type.IsPrimitive || type.IsEnum)
+        {
+            return;
+        }
+
+        for (Type? t = type; t is not null; t = t.BaseType)
+        {
+            foreach (FieldInfo field in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+            {
+                if (!field.FieldType.IsPointer)
+                {
+                    CollectText(field.GetValue(value), texts, seen);
+                }
+            }
+        }
     }
 
     // ----- SM-JRNL-005: a possible card number rejects the whole file -----

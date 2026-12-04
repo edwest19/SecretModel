@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; the two length tests check the
+// lower bound too, 2026-12-04 (PR F, Storage and Journal). AI-generated.
 //
 // Tests for the journal name rules (README §8.2, approved by Edwin West on 2026-11-26 and 27): a
 // client id is its folder's name (README SM-AUTH-003: the client never comes from the file), and
@@ -73,6 +74,8 @@ public sealed class JournalNamesTests
     [TestCategory("SM-AUTH-003")]
     public void ClientIds_Are1To64Characters()
     {
+        Assert.IsTrue(JournalNames.IsValidClientId("a"));
+        Assert.IsFalse(JournalNames.IsValidClientId(""));
         Assert.IsTrue(JournalNames.IsValidClientId(new string('a', 64)));
         Assert.IsFalse(JournalNames.IsValidClientId(new string('a', 65)));
     }
@@ -133,6 +136,8 @@ public sealed class JournalNamesTests
     [TestCategory("SM-JRNL-008")]
     public void FileNames_Are1To100CharactersBeforeTheExtension()
     {
+        Assert.IsTrue(JournalNames.IsValidFileName("a.jsonl"));
+        Assert.IsFalse(JournalNames.IsValidFileName(".jsonl"));
         Assert.IsTrue(JournalNames.IsValidFileName(new string('a', 100) + ".jsonl"));
         Assert.IsFalse(JournalNames.IsValidFileName(new string('a', 101) + ".jsonl"));
     }

@@ -1,4 +1,6 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; the first listing test also
+// lists through a listing in reverse order, and the read test checks the version it asks for,
+// 2026-12-04 (PR F, Storage and Journal). AI-generated.
 //
 // Tests for the Azure-mode journal source, run against Azurite (README §8.3): which blobs are
 // waiting (only *.jsonl directly in a client folder; never archive/, quarantine/ or a directory
@@ -17,6 +19,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using Azure;
+using Azure.Core;
+using Azure.Core.Pipeline;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using SecretModel.Api.Storage;
@@ -124,6 +128,20 @@ public sealed class BlobJournalSourceTests
         }
     }
 
+    // Records the If-Match header of each download (GET) a client sends, as Blob Storage receives it.
+    private sealed class DownloadRecorder : HttpPipelineSynchronousPolicy
+    {
+        public List<string?> IfMatch { get; } = [];
+
+        public override void OnSendingRequest(HttpMessage message)
+        {
+            if (message.Request.Method == RequestMethod.Get)
+            {
+                IfMatch.Add(message.Request.Headers.TryGetValue("If-Match", out string? value) ? value : null);
+            }
+        }
+    }
+
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
@@ -164,17 +182,20 @@ public sealed class BlobJournalSourceTests
         string m = await Put("a-client/m.jsonl", "m");
         await Put("root.jsonl", "r");                    // not in a client folder
 
-        IReadOnlyList<JournalFileRef> files = await Source().ListAsync();
+        JournalFileRef[] expected =
+        [
+            new JournalFileRef("a-client", "m.jsonl", m),
+            new JournalFileRef("b-client", "B.jsonl", upperB),
+            new JournalFileRef("b-client", "a.jsonl", a),
+            new JournalFileRef("b-client", "z.jsonl", z),
+        ];
 
+        // Azurite lists in name order already, so the same files are also listed in reverse order.
+        CollectionAssert.AreEqual(expected, (await Source().ListAsync()).ToArray(), "As Azurite lists them.");
         CollectionAssert.AreEqual(
-            new[]
-            {
-                new JournalFileRef("a-client", "m.jsonl", m),
-                new JournalFileRef("b-client", "B.jsonl", upperB),
-                new JournalFileRef("b-client", "a.jsonl", a),
-                new JournalFileRef("b-client", "z.jsonl", z),
-            },
-            files.ToArray());
+            expected,
+            (await new BlobJournalSource(new ReversedListingContainer(journal.Name)).ListAsync()).ToArray(),
+            "Listed in reverse order.");
     }
 
     [TestMethod]
@@ -214,8 +235,15 @@ public sealed class BlobJournalSourceTests
         await Put("client-a/day1.jsonl", "line one\r\nline two\n");
 
         JournalFileRef file = (await Source().ListAsync()).Single();
+        var recorder = new DownloadRecorder();
+        var options = new BlobClientOptions();
+        options.AddPolicy(recorder, HttpPipelinePosition.PerCall);
+        var source = new BlobJournalSource(new BlobServiceClient(Azurite, options).GetBlobContainerClient(journal.Name));
 
-        Assert.AreEqual("line one\r\nline two\n", Encoding.UTF8.GetString(await Source().ReadAsync(file)));
+        byte[] read = await source.ReadAsync(file);
+
+        Assert.AreEqual("line one\r\nline two\n", Encoding.UTF8.GetString(read));
+        CollectionAssert.AreEqual(new[] { file.Version }, recorder.IfMatch, "One download, asking for the listed version.");
     }
 
     [TestMethod]

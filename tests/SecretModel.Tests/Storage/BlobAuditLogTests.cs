@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; the last test's SM-STOR-004 tag
-// replaced by SM-STOR-007, 2026-12-03, after the independent review. AI-generated.
+// replaced by SM-STOR-007, 2026-12-03, after the independent review; its audit logs compared as
+// bytes, 2026-12-04 (PR F, Storage and Journal). AI-generated.
 //
 // Tests for the Azure-mode audit log, run against Azurite (README §9.2): SM-JRNL-008 (one entry per
 // file, the same bytes as the Home-mode log), SM-STOR-001 (the blob name comes from the client hash
@@ -215,9 +216,10 @@ public sealed class BlobAuditLogTests
                 .Order(StringComparer.Ordinal).ToArray(), container.GetBlobs().Select(b => b.Name).ToArray());
             CollectionAssert.AreEqual(File.ReadAllBytes(new FileModelStore(modelRoot).PathFor(key)), (await container.GetBlobClient(key.RelativePath).DownloadContentAsync()).Value.Content.ToArray());
             CollectionAssert.AreEqual(File.ReadAllBytes(new FileHistoryStore(modelRoot).PathFor(key)), (await container.GetBlobClient(BlobHistoryStore.BlobNameFor(key)).DownloadContentAsync()).Value.Content.ToArray());
-            string homeAudit = File.ReadAllText(new FileAuditLog(modelRoot).PathFor("client-a"));
-            Assert.AreEqual(homeAudit, await Text(BlobAuditLog.BlobNameFor("client-a")));
-            StringAssert.Contains(homeAudit, "\"outcome\":\"archived\",\"records\":16,\"new\":16,\"quarantined\":[[17,\"BlankLine\"]],\"cards_trained\":1}");
+            // The audit logs are compared as bytes too: File.ReadAllText would drop a byte-order mark.
+            byte[] homeAudit = File.ReadAllBytes(new FileAuditLog(modelRoot).PathFor("client-a"));
+            CollectionAssert.AreEqual(homeAudit, (await container.GetBlobClient(BlobAuditLog.BlobNameFor("client-a")).DownloadContentAsync()).Value.Content.ToArray());
+            StringAssert.Contains(Encoding.UTF8.GetString(homeAudit), "\"outcome\":\"archived\",\"records\":16,\"new\":16,\"quarantined\":[[17,\"BlankLine\"]],\"cards_trained\":1}");
         }
         finally
         {

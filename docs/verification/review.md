@@ -84,7 +84,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 414 of 420.** Source text only: 0. Not reviewed: 6.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -99,7 +99,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `BlobAuditLogTests.AnAppendThatLostTheRaceToStartTheLog_FailsLoudly_AndLeavesTheWinnersLine` | behavior, known answer | no | If another writer creates the log between this first append's read and write, this append throws the "started at the same time" conflict and the blob holds only the winner's line, which is the docs/formats/audit-v1.md example line. |
 | `BlobAuditLogTests.AnEmptyClientId_IsRejected_AndNothingIsWritten` | behavior | no | An empty or blank client id makes the append throw ArgumentException for clientId, and the container stays empty. |
 | `BlobAuditLogTests.Append_AddsOneLinePerEntry_InOneBlobNamedFromTheClientHashOnly` | behavior, known answer | no | Four appends for "abc" make one blob, {SHA-256("abc")}/audit.jsonl, holding the four documented lines with content type application/x-ndjson. The hash is the FIPS 180-2 vector (cited) and the lines are the docs/formats/audit-v1.md example. |
-| `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` | behavior | no | Runs JournalIngestor on the same 16-record journal (one blank line) into the Home stores and into the Blob stores on Azurite, then checks the exact three blob names, that the profile and history blobs equal the Home files byte for byte, that the audit log text matches, and that the audit line holds the archived counts and the BlankLine quarantine. |
+| `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` | not reviewed |  |  |
 | `BlobAuditLogTests.TwoClients_HaveSeparateLogs` | behavior, known answer | no | Appends for two clients through two instances go to two different blobs, each holding only its own client's lines in order. The lines come from docs/formats/audit-v1.md. |
 | `BlobHistoryStoreTests.ADamagedHistoryBlob_IsReported_NotTreatedAsMissing` | behavior | no | A history blob overwritten with truncated JSON makes GetAsync throw InvalidDataException instead of returning null. |
 | `BlobHistoryStoreTests.AMissingContainer_IsAnError_NotAMissingHistory` | behavior | no | BlobHistoryStore.GetAsync and PutAsync on a container that does not exist both throw RequestFailedException with ContainerNotFound: the read does not return null and the write does not create the container. |
@@ -117,14 +117,14 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `BlobJournalSourceTests.Ingestor_KeepsAFileForRetry_WhenACardCannotBeSaved_AndArchivesItOnTheNextRun` | behavior | no | When one card's history can't be saved, the file stays unchanged (same ETag) with a retry audit line. The next run archives it and counts only the failed card's 2 transactions as new. |
 | `BlobJournalSourceTests.Ingestor_QuarantinesARejectedFileUnchanged_AndAFileWithABadNameAsItsSha256` | behavior | no | A file holding a spaced card number is quarantined unchanged as rejected at line 1. A file with a card number in its name is quarantined unread under its SHA-256. The two audit lines match exactly, and only the audit log is stored. |
 | `BlobJournalSourceTests.Ingestor_TakesTheClientFromTheFolder_AndKeepsClientsApart` | behavior, known answer | no | The same journal in two client folders is archived and stored under each client's own hash, and a folder named like a card number is left alone. Each client's audit log equals the documented line from docs/formats/audit-v1.md. |
-| `BlobJournalSourceTests.List_GivesOnlyJsonlBlobsDirectlyInEachClientFolder_InOrdinalOrder_WithTheirETags` | behavior | no | Listing returns, in ordinal order and each with its upload ETag, only blobs directly in a client folder whose names end exactly in .jsonl. It leaves out archive/, quarantine/, deeper folders, other extensions and the container root. |
+| `BlobJournalSourceTests.List_GivesOnlyJsonlBlobsDirectlyInEachClientFolder_InOrdinalOrder_WithTheirETags` | not reviewed |  |  |
 | `BlobJournalSourceTests.List_SkipsDirectoryEntries_ButNotEmptyFiles` | behavior | no | A zero-length blob marked hdi_isfolder ("true" or "True") isn't listed, but an empty .jsonl file is. |
 | `BlobJournalSourceTests.List_SortsClientsAndFilesByName_WhateverOrderTheListingComesIn` | behavior | no | With a container whose listings come back reversed, clients and files are still returned in name order. |
 | `BlobJournalSourceTests.Move_CopiesTheFileUnchanged_AndDeletesTheOriginal` | behavior | no | A move to archive or quarantine writes the same bytes under the new name, removes the original, and leaves nothing waiting. |
 | `BlobJournalSourceTests.Move_OfAFileChangedSinceItWasListed_MovesNothing` | behavior | no | Moving a file that was replaced after it was listed throws IOException and leaves only the replacement, in place. |
 | `BlobJournalSourceTests.Move_ToATakenName_UsesTheLowestFreeNumber_AndOverwritesNothing` | behavior | no | With day1 and day1.2 already taken, two moves get day1.1 and day1.3, and all four keep their contents. |
 | `BlobJournalSourceTests.Move_WhenTheClientReplacesOrRemovesTheFileBeforeTheDelete_KeepsTheCopyAndAnyNewFile` | behavior | no | If the original is replaced or removed between the copy and the delete, the move still succeeds, the archive holds what was read, and any replacement stays in place. |
-| `BlobJournalSourceTests.Read_GivesTheListedVersion` | behavior | no | Reading a listed, unchanged file returns its exact bytes, CRLF included. |
+| `BlobJournalSourceTests.Read_GivesTheListedVersion` | not reviewed |  |  |
 | `BlobJournalSourceTests.Read_OfAFileChangedOrRemovedSinceItWasListed_FailsWithoutNamingIt` | behavior | no | Reading a listed file that was then replaced or deleted throws IOException with a fixed message that names no file and carries no inner exception. |
 | `BlobModelStoreTests.ADamagedProfileBlob_IsReported_NotTreatedAsMissing` | behavior | no | After a stored profile blob is overwritten with truncated JSON, BlobModelStore.GetAsync throws InvalidDataException and does not return null. |
 | `BlobModelStoreTests.AMissingContainer_IsAnError_NotAMissingProfile` | behavior | no | BlobModelStore.GetAsync and PutAsync on a container that does not exist both throw RequestFailedException with ContainerNotFound, not null and not an auto-created container. |
@@ -358,7 +358,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `JournalFileTests.Read_ValidNonAsciiUtf8_IsNotInvalidText` | behavior | no | A category holding valid non-ASCII text (é and an emoji) gives InvalidMerchantCategory, not InvalidText. |
 | `JournalFileTests.Read_WellFormedTokensInAJsonLine_AreExempt` | behavior | no | In valid JSON lines, well-formed tokens with 13 or more digits (as values, in an array, or as a property name) don't reject the file, and each line gets its usual record or reason. |
 | `JournalFileTests.Read_WhitespaceBetweenJsonTokens_IsAllowed` | behavior | no | Spaces and tabs around the JSON tokens still give the record. |
-| `JournalFileTests.TheResult_HoldsNoTextFromAQuarantinedLine` | inspection | no | Uses reflection, without reading any file, to check that QuarantinedLine's public properties are an int and a reason, and that JournalReadResult's are a bool, an int and the two lists. |
+| `JournalFileTests.TheResult_HoldsNoTextFromAQuarantinedLine` | not reviewed |  |  |
 | `JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions` | behavior | no | MinimumHistory is 14. With 1, 9, 10 or 13 transactions the history is kept and no profile is built; with 14 or 15 a profile of that length is built, and the audit counts agree. |
 | `JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14` | behavior | no | A card left cold at 13 is trained on all 14 transactions when a second file adds one: the profile bytes equal CardProfile.Build's, and the audit lines agree. |
 | `JournalIngestorTests.ADamagedStoredHistory_IsReported_AndTheFileStaysForRetry` | behavior | no | A truncated stored history gives a retry entry with cards_failed 1. The history is not overwritten, the file stays, and no profile is built. |
@@ -378,12 +378,12 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs` | behavior | no | The same file in two client folders gives each client its own history, profile, audit log and model folder. |
 | `JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved` | behavior | no | When saving one card's history fails (I/O, access or a conflict), the entry is retry and the file stays. The next run archives it, adds only the failed card's records, and leaves the saved card's files unchanged. |
 | `JournalIngestorTests.WhenOnlyTheProfileCannotBeSaved_TheNextRunBuildsIt` | behavior | no | A failed profile save gives retry, with the history already saved. The next run builds the profile (equal to CardProfile.Build's bytes) and archives the file. |
-| `JournalNamesTests.ClientIds_Are1To64Characters` | behavior | no | A client id of 64 letters is valid and one of 65 is not. |
+| `JournalNamesTests.ClientIds_Are1To64Characters` | not reviewed |  |  |
 | `JournalNamesTests.ClientIds_ThatBreakTheRule_AreInvalid` | behavior | no | Null, empty, dot names, leading punctuation, spaces, slashes, a colon, non-ASCII letters and NUL make a client id invalid. |
 | `JournalNamesTests.ClientIds_ThatFollowTheRule_AreValid` | behavior | no | Short ASCII names of letters, digits, dot, underscore and hyphen are valid client ids. |
 | `JournalNamesTests.ClientIds_With12DigitsInARow_AreValid` | behavior | no | A client id with 12 digits, together or split by a dot, is valid. |
 | `JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid` | behavior | no | A run of 13 or more digits, even split by dots or hyphens or after a prefix, makes a client id invalid. |
-| `JournalNamesTests.FileNames_Are1To100CharactersBeforeTheExtension` | behavior | no | A file name with a 100-character stem is valid and one with a 101-character stem is not. |
+| `JournalNamesTests.FileNames_Are1To100CharactersBeforeTheExtension` | not reviewed |  |  |
 | `JournalNamesTests.FileNames_ThatBreakTheCharacterRule_AreInvalid` | behavior | no | Null, empty, a wrong or missing extension, leading punctuation, spaces, slashes and non-ASCII letters make a file name invalid. |
 | `JournalNamesTests.FileNames_ThatFollowTheRule_AreValid` | behavior | no | Plain names ending in .jsonl are valid, including names with runs of 12 digits. |
 | `JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid` | behavior | no | A run of 13 or more digits, even split by dots, hyphens or underscores, makes a file name invalid. |
