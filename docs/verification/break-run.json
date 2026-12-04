@@ -179,6 +179,18 @@
     "total_cases": 1151,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "date": "2026-12-04",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1151,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -2742,6 +2754,128 @@
     "HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing"
    ],
    "seconds": 43
+  },
+  {
+   "id": "VER-005-b",
+   "requirement": "SM-VER-005",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues"
+   ],
+   "seconds": 47
+  },
+  {
+   "id": "VER-001-b",
+   "requirement": "SM-VER-001",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "VER-001-c",
+   "requirement": "SM-VER-001",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId",
+    "CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "VER-002-f",
+   "requirement": "SM-VER-002",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "OPS-003-d",
+   "requirement": "SM-OPS-003",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "OPS-003-h",
+   "requirement": "SM-OPS-003",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash",
+    "VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary"
+   ],
+   "seconds": 46
+  },
+  {
+   "id": "OPS-003-e",
+   "requirement": "SM-OPS-003",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "OPS-003-f",
+   "requirement": "SM-OPS-003",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "OPS-003-g",
+   "requirement": "SM-OPS-003",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash"
+   ],
+   "seconds": 45
+  },
+  {
+   "id": "TOK-008-b",
+   "requirement": "SM-TOK-008",
+   "commit": "9fdc0b04dc08c9fe9f7b49f31768ff0d564f625d",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile"
+   ],
+   "seconds": 49
   }
  ]
 }
