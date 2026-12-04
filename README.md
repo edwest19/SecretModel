@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.36 by Claude Opus 5.5, 2026-11-25 to 2026-12-03. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.37 by Claude Opus 5.5, 2026-11-25 to 2026-12-04. AI-generated. -->
 
 # SecretModel
 
@@ -71,8 +71,8 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.36
-**Date:** 2026-12-03
+**Version:** 0.37
+**Date:** 2026-12-04
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
 
@@ -252,7 +252,8 @@ certificate that doesn't chain to a trusted root ends the connection.) Then, for
 **Answers.** `GET /health` is 200 `{"status":"ok"}`, with or without a certificate (SM-OPS-001).
 After login, an unknown path is 404 `{"error":"not_found"}` and a wrong method is 405
 `{"error":"method_not_allowed"}`. Any exception is 500 `{"error":"internal"}`, with no detail. No
-error answer repeats what the client sent (SM-PRIV-004), and there is no `Server` header.
+error answer repeats what the client sent (SM-PRIV-004), and there is no `Server` header. Every
+answer with a body, errors included, has `Content-Type: application/json; charset=utf-8`.
 
 **Logs** go to the console; `Microsoft.*` logs only warnings and errors. Every entry, at every
 level, passes through a guard before it is written (SM-PRIV-005):
@@ -1095,6 +1096,19 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.37 (2026-12-04)**
+- Hosting tests that couldn't catch their own fault, found by the independent review, now can; no
+  requirement changes. §3.1 now says every answer with a body has
+  `Content-Type: application/json; charset=utf-8`, as the server already did; the server tests
+  compare with that documented type, not with the server's own constant.
+  `ServerProcessTests.ARestartOfTheServerProcess_ChangesNoAnswer_ByteForByte` checks that the answers
+  before the restart are warm. `IngestionLoopTests.EachFileHandled_GetsOneLogLine_AndTheBadNameLineNamesOnlyTheClient`
+  gives each number of its retry entry a different value. `ServerIngestionTests.AServerThatCantTakeItsAddress_NeverIngests`
+  watches the second server for three times as long as the first took to ingest the same journal, and
+  checks its model folder too. `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` has four
+  rows that break two rules. `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheServerAccepts`
+  is renamed `..._ClientsTheValidatorAccepts`.
 
 **v0.36 (2026-12-03)**
 - Requirement tags that didn't fit, found by the independent review, now fit; no requirement changes,

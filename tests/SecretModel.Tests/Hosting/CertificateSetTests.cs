@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test renamed to what it checks
+// (the validator, not the server), 2026-12-04 (PR F, Hosting). AI-generated.
 //
 // Tests for tools/SecretModel.TestCerts (README §3.1): it writes a set of test certificates the
 // server accepts, only into an empty folder outside any git repository (SM-OPS-002: certificate
@@ -30,7 +31,7 @@ public sealed class CertificateSetTests
     [TestMethod]
     [TestCategory("SM-AUTH-002")]
     [TestCategory("SM-AUTH-003")]
-    public void Write_MakesAnAuthorityAServerAndClientsTheServerAccepts()
+    public void Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts()
     {
         string folder = Path.Combine(root, "certs");
         DateTimeOffset now = TestPki.Now;

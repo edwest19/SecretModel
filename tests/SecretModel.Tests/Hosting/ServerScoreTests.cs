@@ -1,4 +1,6 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; content types compared with the
+// documented type, and the broken-request test given rows that break two rules, 2026-12-04 (PR F,
+// Hosting). AI-generated.
 //
 // End-to-end tests of POST /v1/score (README §3.2) over real TLS on 127.0.0.1: a cold start gives
 // the documented answer byte for byte (SM-SCORE-005; docs/formats/score-response-v1.md); a warm
@@ -14,6 +16,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SecretModel.Api.Hosting;
@@ -46,7 +49,7 @@ public sealed class ServerScoreTests
         using HttpResponseMessage response = await PostAsync(client, Body());
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        Assert.AreEqual(ServerHost.JsonType, response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         CollectionAssert.AreEqual(Encoding.UTF8.GetBytes(ScoreResponseTests.ExampleC), await response.Content.ReadAsByteArrayAsync());
     }
 
@@ -138,6 +141,11 @@ public sealed class ServerScoreTests
     [DataRow("{\"merchant_category\":\"Grocery\"}", "InvalidMerchantCategory")]
     [DataRow("{\"card_token\":\"tok_card_cafe\"}", "InvalidCardToken")]
     [DataRow("{\"amount_bin\":null}", "InvalidAmountBin")]
+    // Two rules broken, the one checked first written last (docs/formats/journal-v1.md, "Reading a line").
+    [DataRow("{\"hour\":24} + {\"seq\":1}", "UnknownProperty")]
+    [DataRow("reversed {\"hour\":24} + {\"card_token\":\"tok_card_cafe\"}", "InvalidCardToken")]
+    [DataRow("reversed {\"hour\":24} + {\"amount_bin\":null}", "InvalidAmountBin")]
+    [DataRow("reversed {\"hour\":24} + {\"merchant_category\":\"Grocery\"}", "InvalidMerchantCategory")]
     public async Task ABrokenRequest_Is400_WithTheFirstBrokenRule(string change, string reason)
     {
         await using RunningServer server = await RunningServer.StartAsync();
@@ -146,7 +154,7 @@ public sealed class ServerScoreTests
         using HttpResponseMessage response = await PostAsync(client, Changed(change));
 
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.AreEqual(ServerHost.JsonType, response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual($"{{\"error\":\"invalid_request\",\"reason\":\"{reason}\"}}", await response.Content.ReadAsStringAsync());
     }
 
@@ -352,7 +360,7 @@ public sealed class ServerScoreTests
         await server.DisposeAsync();
 
         Assert.AreEqual(HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.AreEqual(ServerHost.JsonType, response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual("{\"error\":\"internal\"}", await response.Content.ReadAsStringAsync());
         Assert.Contains("(System.IO.InvalidDataException)", server.Logs.All);
         Assert.DoesNotContain("not a profile", server.Logs.All);
@@ -437,17 +445,35 @@ public sealed class ServerScoreTests
         $"\"amount_bin\":{purchase.AmountBin},\"merchant_category\":\"{Quantizer.CategoryNames[purchase.MccGroup]}\"," +
         $"\"hour\":{(purchase.TimeBucket * 6) + 1},\"is_online\":{(purchase.IsOnline ? "true" : "false")}}}";
 
-    // A valid body with one property changed or added: {"name":value} gives the new value.
+    // A valid body with properties changed or added: {"name":value} gives the new value, and changes
+    // joined by " + " are made in turn. "reversed " first writes the body's properties in reverse order.
     private static string Changed(string change)
     {
+        const string ReversedPrefix = "reversed ";
+        bool reversed = change.StartsWith(ReversedPrefix, StringComparison.Ordinal);
+        if (reversed)
+        {
+            change = change[ReversedPrefix.Length..];
+        }
+
         if (change.Length == 0 || change[0] != '{' || change == "{")
         {
             return change;
         }
 
+        string body = Body();
+        foreach (string one in change.Split(" + "))
+        {
+            body = Changed(body, one);
+        }
+
+        return reversed ? Reversed(body) : body;
+    }
+
+    private static string Changed(string body, string change)
+    {
         string name = change[2..change.IndexOf('"', 2)];
         string value = change[(change.IndexOf(':') + 1)..^1];
-        string body = Body();
         int at = body.IndexOf($"\"{name}\":", StringComparison.Ordinal);
         if (at < 0)
         {
@@ -457,6 +483,13 @@ public sealed class ServerScoreTests
         int start = at + name.Length + 3;
         int end = body.IndexOfAny([',', '}'], start);
         return body[..start] + value + body[end..];
+    }
+
+    // The same object with its properties written in reverse order, each property's text unchanged.
+    private static string Reversed(string body)
+    {
+        using JsonDocument document = JsonDocument.Parse(body);
+        return "{" + string.Join(",", document.RootElement.EnumerateObject().Reverse().Select(p => $"\"{p.Name}\":{p.Value.GetRawText()}")) + "}";
     }
 
     // A stream that won't say how long it is, so HttpClient sends the body in chunks.

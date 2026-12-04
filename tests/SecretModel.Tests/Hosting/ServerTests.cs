@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; the Development test checks the
-// whole error body, 2026-12-03, after the independent review. AI-generated.
+// whole error body, 2026-12-03, after the independent review; content types compared with the
+// documented type, 2026-12-04 (PR F, Hosting). AI-generated.
 //
 // End-to-end tests of the Home-mode server (README §3.1) over real TLS on 127.0.0.1: /health needs
 // no certificate (SM-AUTH-001, SM-OPS-001); every other request needs a handshake certificate that
@@ -37,7 +38,7 @@ public sealed class ServerTests
         using HttpResponseMessage response = await client.GetAsync("/health");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        Assert.AreEqual(ServerHost.JsonType, response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual("{\"status\":\"ok\"}", await response.Content.ReadAsStringAsync());
         Assert.IsFalse(response.Headers.Contains("Server"), "No Server header names the software.");
     }
@@ -61,7 +62,7 @@ public sealed class ServerTests
         using HttpResponseMessage response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path));
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.AreEqual(ServerHost.JsonType, response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual(CertificateRequired, await response.Content.ReadAsStringAsync());
     }
 
@@ -118,7 +119,7 @@ public sealed class ServerTests
         using HttpResponseMessage response = await client.GetAsync(RunningServer.ClientPath);
 
         Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.AreEqual(ServerHost.JsonType, response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual(CertificateNotAccepted, await response.Content.ReadAsStringAsync());
         string logs = server.Logs.All;
         string thumbprint = TestCertificates.Sha256Thumbprint(certificate);
@@ -238,7 +239,7 @@ public sealed class ServerTests
         using HttpResponseMessage response = await client.GetAsync("/v1/4111111111111111");
 
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.AreEqual(ServerHost.JsonType, response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual("{\"error\":\"not_found\"}", await response.Content.ReadAsStringAsync());
     }
 
@@ -252,7 +253,7 @@ public sealed class ServerTests
         using HttpResponseMessage response = await client.PostAsync("/health", new StringContent("{}"));
 
         Assert.AreEqual(HttpStatusCode.MethodNotAllowed, response.StatusCode);
-        Assert.AreEqual(ServerHost.JsonType, response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual("{\"error\":\"method_not_allowed\"}", await response.Content.ReadAsStringAsync());
     }
 

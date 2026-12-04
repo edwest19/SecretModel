@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; the documented content type
+// added, 2026-12-04 (PR F, Hosting). AI-generated.
 //
 // Helpers for the Home-mode server tests (README §3.1): a set of test certificates made once per
 // test run with .NET's own APIs, a real Kestrel server on 127.0.0.1 with a port the system picks,
@@ -101,6 +102,12 @@ internal sealed class RunningServer : IAsyncDisposable
 {
     /// <summary>A test-only endpoint that answers with the client id the server derived.</summary>
     public const string ClientPath = "/test/client";
+
+    /// <summary>
+    /// The type of every answer with a body, as README §3.1 and docs/formats/score-response-v1.md give
+    /// it. Written out here, never taken from the server, so a change to the server's own constant fails.
+    /// </summary>
+    public const string JsonType = "application/json; charset=utf-8";
 
     private readonly WebApplication app;
     private readonly string folder;

@@ -1,6 +1,7 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test renamed to what it checks,
 // its hash check moved ahead of its exact match, and its SM-PRIV-005 tag removed (no value that fails
-// SM-PRIV-002 can reach the loop), 2026-12-03, after the independent review. AI-generated.
+// SM-PRIV-002 can reach the loop), 2026-12-03, after the independent review; the same test's retry
+// entry given a different value for each number, 2026-12-04 (PR F, Hosting). AI-generated.
 //
 // Tests for the server's ingestion loop (README §3.3): no run before the server has started, a run
 // once it has, then one each time the
@@ -187,7 +188,8 @@ public sealed class IngestionLoopTests
         IngestedFile[] files =
         [
             new("client-a", AuditEntry.Archived(Time, "day1.jsonl", Sha256, 300, 290, [new QuarantinedLine(7, JournalQuarantineReason.InvalidHour)], 2)),
-            new("client-a", AuditEntry.Retry(Time, "day2.jsonl", Sha256, 40, 40, [], 1, 3)),
+            // Every number in an entry differs from the others, so a line that swaps two of them fails.
+            new("client-a", AuditEntry.Retry(Time, "day2.jsonl", Sha256, 40, 35, [new QuarantinedLine(5, JournalQuarantineReason.NotJson), new QuarantinedLine(9, JournalQuarantineReason.InvalidHour)], 1, 3)),
             new("client-b", AuditEntry.Rejected(Time, "day3.jsonl", Sha256, 12)),
             new("client-b", AuditEntry.BadName(Time, Sha256)),
         ];
@@ -211,7 +213,7 @@ public sealed class IngestionLoopTests
         string[] expected =
         [
             "Information SecretModel.Api.Hosting.IngestionLoop: Journal file day1.jsonl for client-a: archived. 300 records, 290 new, 1 lines quarantined, 2 cards trained. ",
-            "Warning SecretModel.Api.Hosting.IngestionLoop: Journal file day2.jsonl for client-a: kept for the next run, because 3 cards could not be saved. 40 records, 40 new, 0 lines quarantined, 1 cards trained. ",
+            "Warning SecretModel.Api.Hosting.IngestionLoop: Journal file day2.jsonl for client-a: kept for the next run, because 3 cards could not be saved. 40 records, 35 new, 2 lines quarantined, 1 cards trained. ",
             "Warning SecretModel.Api.Hosting.IngestionLoop: Journal file day3.jsonl for client-b: rejected and moved to quarantine, because line 12 may hold a card number. Delete it by hand. ",
             "Warning SecretModel.Api.Hosting.IngestionLoop: A journal file for client-b has a name that breaks the rules: moved to quarantine under its SHA-256, unread. ",
         ];
