@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.38 by Claude Opus 5.5, 2026-11-25 to 2026-12-04. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.39 by Claude Opus 5.5, 2026-11-25 to 2026-12-04. AI-generated. -->
 
 # SecretModel
 
@@ -55,7 +55,7 @@ tests also need Azurite, which CI starts (§9.2).
 | `tests/SecretModel.Tests` | MSTest tests, one or more per requirement. |
 | `reference/python` | The Meta AI Python prototype, unmodified. See its `PROVENANCE.md`. |
 | `docs/formats` | Locked file formats, each with a known-answer test. |
-| `tools/golden` | Produces the tests' golden vectors: by running the Python reference, by exhaustive exact computation, or (the synthetic shoppers) by an independent Python port checked against published SplitMix64 outputs. |
+| `tools/golden` | Produces the tests' golden vectors: by running the Python reference, by exhaustive exact computation, or (the synthetic shoppers and the harness's data) by independent Python ports checked against published SplitMix64 outputs. |
 | `tools/unicode` | Measures Python's lowercasing to produce `PythonLowercaseData.g.cs` (SM-TOK-008). |
 | `tools/breaks` | Runs the deliberate breaks and records what each made fail (§12.1). |
 | `tools/SecretModel.Synthetic` | Synthetic shoppers and injected anomalies, for tests, the study and the harness. |
@@ -71,7 +71,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.38
+**Version:** 0.39
 **Date:** 2026-12-04
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -1096,6 +1096,18 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.39 (2026-12-04)**
+- Harness tests that couldn't catch their own fault, found by the independent review, now can; no
+  requirement changes. A new `tools/golden/generate_harness_vectors.py`, an independent Python port of
+  the harness's data, pins a journal and its purchases to score byte for byte (2 cards, seed 9, 50
+  purchases), as §11.1 promises. Changed tests: `HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem`
+  (the expected counts by position, not by the tool's own mapping), `HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken`
+  and `ScoredPurchases_SameArguments_GiveTheSameList` (pinned), and four bad-settings tests that now check
+  every value typed, not only the card number or the changed one: `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing`,
+  `HarnessNegativeTests.Negative_RefusesBadSettings_Exit2_RepeatingNothing`,
+  `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` and
+  `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing`.
 
 **v0.38 (2026-12-04)**
 - Scoring and HMM tests that couldn't catch their own fault, found by the independent review, now

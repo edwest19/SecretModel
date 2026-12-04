@@ -3,8 +3,10 @@
 // Tests for the harness's synthetic data, tools/SecretModel.Harness (README §11.1, SM-PS-001): a
 // journal for N cards that the server's own reader accepts, one synthetic shopper per seed, and the
 // purchases to score afterwards. Expected file names come from the design approved by Edwin West on
-// 2026-11-29; expected purchases come from SyntheticShopper, which the tool must follow.
+// 2026-11-29; expected purchases come from SyntheticShopper, which the tool must follow. The same-arguments
+// tests also compare with GoldenVectors/harness.json, made outside the C# (PR F, Harness, 2026-12-04).
 
+using System.Security.Cryptography;
 using System.Text;
 using SecretModel.Core.Features;
 using SecretModel.Core.Journal;
@@ -67,6 +69,14 @@ public sealed class HarnessDataTests
     public void Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken()
     {
         CollectionAssert.AreEqual(Journal(2, 1, 40), Journal(2, 1, 40));
+
+        // The same bytes in every process, on every machine (README §11.1): harness.json was made by
+        // tools/golden/generate_harness_vectors.py, an independent Python port of the harness's data.
+        GoldenVectors.HarnessFile golden = GoldenVectors.Harness();
+        byte[] pinned = Journal(golden.Cards, golden.Seed, golden.History);
+        Assert.AreEqual(golden.JournalFirstLine, Encoding.UTF8.GetString(pinned).Split('\n')[0]);
+        Assert.HasCount(golden.JournalBytes, pinned);
+        Assert.AreEqual(golden.JournalSha256, Convert.ToHexStringLower(SHA256.HashData(pinned)));
 
         HashSet<string> first = Tokens(JournalFile.Read(Journal(1, 1, 40)).Records);
         HashSet<string> second = Tokens(JournalFile.Read(Journal(1, 2, 40)).Records);
@@ -180,6 +190,15 @@ public sealed class HarnessDataTests
         CollectionAssert.AreEqual(
             HarnessData.ScoredPurchases(2, 9, 30).ToArray(),
             HarnessData.ScoredPurchases(2, 9, 30).ToArray());
+
+        // The same list in every process, on every machine: see harness.json above.
+        GoldenVectors.HarnessFile golden = GoldenVectors.Harness();
+        IReadOnlyList<ScoredPurchase> pinned = HarnessData.ScoredPurchases(golden.Cards, golden.Seed, golden.History);
+        Assert.HasCount(golden.ScoredCount, pinned);
+        Assert.AreEqual(golden.ScoredFirstHabitual, pinned[0].Body);
+        Assert.AreEqual(golden.ScoredFirstTakeover, pinned[HarnessData.HabitualPerCard].Body);
+        Assert.AreEqual(golden.ScoredUnknownCard, pinned[^1].Body);
+        Assert.AreEqual(golden.ScoredSha256, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', pinned.Select(p => p.Body))))));
     }
 
     private static byte[] Journal(int cards, ulong seed, long history)

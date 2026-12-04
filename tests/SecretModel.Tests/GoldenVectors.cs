@@ -1,11 +1,13 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; the HMM prefix probabilities and
-// the synthetic shoppers added 2026-12-04 (PR F, Scoring and HMM). AI-generated.
+// the synthetic shoppers added 2026-12-04 (PR F, Scoring and HMM); the harness data the same day (PR F,
+// Harness). AI-generated.
 //
 // Loads the golden-vector files in GoldenVectors/. None comes from the C# under test; never edit them
 // by hand. tokenizer.json, quantizer.json and lowercase.json come from running the unmodified Python
 // prototype (tools/golden/generate_golden_vectors.py over reference/python); hmm.json from exhaustive
 // path enumeration in exact fractions (tools/golden/generate_hmm_vectors.py); synthetic.json from an
-// independent Python port of the shopper (tools/golden/generate_synthetic_vectors.py); and
+// independent Python port of the shopper (tools/golden/generate_synthetic_vectors.py); harness.json
+// from an independent Python port of the harness's data (tools/golden/generate_harness_vectors.py); and
 // splitmix64.json is copied from a published reference (its "source").
 
 using System.Text.Json;
@@ -26,6 +28,8 @@ internal static class GoldenVectors
     public static HmmFile Hmm() => Load<HmmFile>("hmm.json");
 
     public static SyntheticFile Synthetic() => Load<SyntheticFile>("synthetic.json");
+
+    public static HarnessFile Harness() => Load<HarnessFile>("harness.json");
 
     private static T Load<T>(string fileName)
     {
@@ -100,6 +104,19 @@ internal static class GoldenVectors
 
     internal sealed record SyntheticFile(
         [property: JsonPropertyName("shoppers")] IReadOnlyList<SyntheticShopperVector> Shoppers);
+
+    internal sealed record HarnessFile(
+        [property: JsonPropertyName("cards")] int Cards,
+        [property: JsonPropertyName("seed")] ulong Seed,
+        [property: JsonPropertyName("history")] long History,
+        [property: JsonPropertyName("journal_bytes")] int JournalBytes,
+        [property: JsonPropertyName("journal_sha256")] string JournalSha256,
+        [property: JsonPropertyName("journal_first_line")] string JournalFirstLine,
+        [property: JsonPropertyName("scored_count")] int ScoredCount,
+        [property: JsonPropertyName("scored_sha256")] string ScoredSha256,
+        [property: JsonPropertyName("scored_first_habitual")] string ScoredFirstHabitual,
+        [property: JsonPropertyName("scored_first_takeover")] string ScoredFirstTakeover,
+        [property: JsonPropertyName("scored_unknown_card")] string ScoredUnknownCard);
 
     internal sealed record SyntheticShopperVector(
         [property: JsonPropertyName("seed")] ulong Seed,

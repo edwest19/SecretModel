@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29; the bad-settings test checks
-// that nothing typed is repeated, 2026-12-03, after the independent review. AI-generated.
+// that nothing typed is repeated, 2026-12-03, after the independent review; the expected counts built
+// without HarnessCounts.For, and every setting checked for repetition, 2026-12-04 (PR F, Harness). AI-generated.
 //
 // Tests for the harness tool's score command (README §11.1, SM-PS-003): it sends every purchase to
 // the real Home-mode server over TLS with the client's certificate, accepts only the pinned server
@@ -96,11 +97,17 @@ public sealed class HarnessScoreTests
     public async Task Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem()
     {
         await using RunningServer server = await StartTrainedServerAsync(cards: 2);
+        HarnessCounts expected = Expected(cards: 2);
+
+        // A swap of habitual and takeover must show: the two kinds' expected counts differ.
+        Assert.AreNotEqual(
+            (expected.Habitual.Legit, expected.Habitual.Review, expected.Habitual.FraudSuspected),
+            (expected.Takeover.Legit, expected.Takeover.Review, expected.Takeover.FraudSuspected));
 
         var (code, output, error) = await ScoreAsync(server, TestPki.ClientA, cards: 2);
 
         Assert.AreEqual(0, code, error);
-        Assert.AreEqual(Expected(cards: 2).Write(), output);
+        Assert.AreEqual(expected.Write(), output);
     }
 
     [TestMethod]
@@ -170,6 +177,11 @@ public sealed class HarnessScoreTests
         Assert.Contains(expected, error, what);
         Assert.DoesNotContain("4111111111111111", error, what);
         Assert.DoesNotContain(settings[option], error, $"{what}: what was typed is never repeated (README §11.1)");
+        foreach (var (name, typed) in settings.Where(s => s.Key != "--cards"))  // "1" is too short to search for
+        {
+            Assert.DoesNotContain(typed, error, $"{what}: {name} is repeated");
+        }
+
         if (password.Length > 0)
         {
             Assert.DoesNotContain(password, error, what);  // with no password there is nothing to repeat
@@ -196,7 +208,9 @@ public sealed class HarnessScoreTests
         return server;
     }
 
-    // The counts the server's own scorer gives, computed here in-process from the same shoppers.
+    // The counts the server's own scorer gives, computed here in-process from the same shoppers. Each
+    // card's purchases are told apart by position, as README §11.1 orders them (100 habitual, then 100
+    // takeover), not by HarnessCounts.For, the tool's own mapping.
     private static HarnessCounts Expected(int cards)
     {
         var options = new ScoringOptions();
@@ -205,12 +219,13 @@ public sealed class HarnessScoreTests
         for (int c = 0; c < cards; c++)
         {
             CardProfile profile = CardProfile.Build(new SyntheticShopper(1UL + (ulong)c).History(300), options);
-            foreach (ScoredPurchase p in purchases.Skip(c * 200).Take(200))
+            for (int i = 0; i < 200; i++)
             {
+                ScoredPurchase p = purchases[c * 200 + i];
                 var t = Core.Journal.JournalFile.ReadTransaction(Encoding.UTF8.GetBytes(p.Body)).Transaction!;
                 int symbol = Core.Features.Quantizer.ToSymbol(t.AmountBin, t.MerchantCategory, t.Hour, t.IsOnline);
                 Verdict v = FraudScorer.Classify(FraudScorer.Score(profile, symbol, options).FraudScore, options);
-                KindCounts k = counts.For(p.Kind);
+                KindCounts k = i < 100 ? counts.Habitual : counts.Takeover;
                 if (v == Verdict.Legit) k.Legit++;
                 else if (v == Verdict.Review) k.Review++;
                 else k.FraudSuspected++;

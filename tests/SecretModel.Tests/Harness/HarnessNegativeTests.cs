@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by
-// Edwin West the same day (Task 11, decision D6b). AI-generated.
+// Edwin West the same day (Task 11, decision D6b). AI-generated. The bad-settings test checks every
+// setting for repetition, 2026-12-04 (PR F, Harness).
 //
 // Tests for the harness tool's negative command (README §11.1, SM-PS-004): six requests the
 // Home-mode server must refuse or answer as cold start, reported in the locked format of
@@ -159,6 +160,10 @@ public sealed class HarnessNegativeTests
         Assert.Contains(expected, error, what);
         Assert.DoesNotContain(HarnessNegative.TestCardDigits, error, what);
         Assert.DoesNotContain(TestPki.Password, error, what);
+        foreach (var (name, typed) in settings.Where(s => s.Key != "--cards" && s.Value.Length > 0))  // "1" is too short to search for
+        {
+            Assert.DoesNotContain(typed, error, $"{what}: {name} is repeated (README §11.1)");
+        }
     }
 
     private async Task<(int Code, string Output, string Error)> NegativeAsync(Uri server, X509Certificate2 client, X509Certificate2 other)

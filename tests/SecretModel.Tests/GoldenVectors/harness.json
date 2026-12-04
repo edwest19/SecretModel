@@ -1,0 +1,14 @@
+{
+ "cards": 2,
+ "description": "The harness's journal and purchases to score for 2 cards, seed 9, 50 purchases (README section 11.1), from tools/golden/generate_harness_vectors.py: an independent Python port of HarnessData, using the shopper port checked against splitmix64.json. scored_sha256 is over the bodies joined by a newline. Not made by the C# under test.",
+ "history": 50,
+ "journal_bytes": 23981,
+ "journal_first_line": "{\"seq\":1,\"transaction_token\":\"tok_txn_bbd44fcc3325b2504e281e81\",\"customer_token\":\"tok_cus_45e386df051d1a3547fe812b\",\"card_token\":\"tok_card_5c98c876363a40c56d784bd1\",\"amount_bin\":1,\"merchant_category\":\"grocery\",\"hour\":1,\"is_online\":false}",
+ "journal_sha256": "7dfe814a032e6a84595fc2ed978d829b8c37f284b067e8bb5ae192c60d185c33",
+ "scored_count": 401,
+ "scored_first_habitual": "{\"transaction_token\":\"tok_txn_841597fd1ca859e537ab0d9a\",\"customer_token\":\"tok_cus_45e386df051d1a3547fe812b\",\"card_token\":\"tok_card_5c98c876363a40c56d784bd1\",\"amount_bin\":2,\"merchant_category\":\"online_market\",\"hour\":3,\"is_online\":true}",
+ "scored_first_takeover": "{\"transaction_token\":\"tok_txn_aa6982ca47eaa940a5389a3b\",\"customer_token\":\"tok_cus_45e386df051d1a3547fe812b\",\"card_token\":\"tok_card_5c98c876363a40c56d784bd1\",\"amount_bin\":7,\"merchant_category\":\"online_market\",\"hour\":1,\"is_online\":true}",
+ "scored_sha256": "dee4143ad2d308e6e629e6ccb6d8d2b6cfeff3720c7a931a9306adb7c0377782",
+ "scored_unknown_card": "{\"transaction_token\":\"tok_txn_d17a788d90382776021d9d49\",\"customer_token\":\"tok_cus_f619635584e15858dbb68a77\",\"card_token\":\"tok_card_7061e65e30cd60da29f64354\",\"amount_bin\":3,\"merchant_category\":\"grocery\",\"hour\":12,\"is_online\":false}",
+ "seed": 9
+}

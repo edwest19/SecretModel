@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04. AI-generated. -->
 
 # Verification records
 
@@ -105,7 +105,7 @@ with each one in place.
 | Break | What was broken | Why nothing caught it |
 |---|---|---|
 | HMM-010-a | parameter rows may be 1e-3 away from summing to 1 (the tolerance is 1e-9) | A gap in SM-HMM-010's test: it accepted a row 5e-10 off and rejected rows 0.1 and 0.2 off, but had no row just outside 1e-9. **Fixed by PR #26:** the test now rejects a row 2e-9 off, HMM-010-a failed it at `5b8a7d8`, and HMM-010-a is now in `breaks.json` and the record. |
-| PS-001-a | the journal's hours shifted by one within each time bucket | Code that can't change SM-PS-001's behavior: the symbol depends only on the bucket. The exact hour rule isn't tested. PS-001-b (anomalies in the journal) is caught. |
+| PS-001-a | the journal's hours shifted by one within each time bucket | Code that can't change SM-PS-001's behavior: the symbol depends only on the bucket. The exact hour rule isn't tested. PS-001-b (anomalies in the journal) is caught. **Fixed by PR #42:** the harness's journal is now pinned byte for byte (`GoldenVectors/harness.json`), PS-001-a failed `HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken` and `ScoredPurchases_SameArguments_GiveTheSameList` at `86feab1`, and PS-001-a is now in `breaks.json` and the record. |
 | PS-006-a | the harness tool's `ClientCertificates` emptied | Code that can't matter: the tool's certificate selection callback always gives the client certificate, so `ClientCertificates` has no effect. PS-006-b (the callback gives none) is caught. |
 | SCORE-003-b | the scorer divides the window's log-likelihood by the options' window length, not the profile's | A missing test: every scoring test uses options whose window length equals the profile's, and `ScoringUsesTheProfilesW_WhateverTheOptionsSay` checks only the Viterbi path's length. Found by the independent review. **Fixed by PR #33:** the test now checks the window's log-likelihood and the whole result for options saying W = 1, 3 and 5, SCORE-003-b failed it at `931fa89`, and SCORE-003-b is now in `breaks.json` and the record. |
 | PRIV-006-b | an identifier `CardNumbers` in `src/` | A gap in SM-PRIV-006's scan: it compares whole words, so plurals (`CardNumbers`, `cardholders`, `Pans`) are not hits, and `PANs` splits into `pa` and `ns`. Names declared inside an interpolated string's holes aren't scanned either. Found by the independent review. **Fixed by PR #34:** the scan counts plurals, keeps `PANs` whole and scans the code in holes; PRIV-006-b, -c (`PANs`) and -d (a name declared in a hole) each failed `ServerSource_HasNoForbiddenIdentifiers` at `537a9fa` and are now in `breaks.json` and the record. |
@@ -208,3 +208,33 @@ doesn't say which rule refuses it.
 
 Both runs were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite
 3.38.0); each baseline, 1,151 test cases, passed.
+
+## Harness tests that couldn't catch their own fault
+
+Fourteen breaks in `breaks.json` were added for the Harness tests that couldn't catch their own fault
+(#42; `review.md`, groups 5 and 10), and recorded in `break-run.json` at `86feab1`. Each failed the
+test #42 changed. Run the same way at `a2ef732`, before #42, with the tests as they were, none of them
+failed that test:
+
+| Break | What was broken | Failed at `a2ef732` | The test #42 changed |
+|---|---|---|---|
+| PS-003-c | `HarnessCounts.For` swaps habitual and takeover (X3 in `review.md`) | 2 tests, both end to end: `HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0`, `ServerProcessTests.AsEdwinRunsIt_TheServerIngestsAJournalPlacedBeforeItStarts_AndScoresItsCards` | `HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem` |
+| PS-001-a | the journal's hours shifted by one within each time bucket | nothing | `HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken`, `HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList` |
+| PS-001-c | the token label has `/` in place of `:` after `secretmodel-harness` | nothing | the same |
+| PS-001-d | the tokens take the last 24 hex digits, not the first | nothing | the same |
+| PS-001-e | a space after `seq`'s comma in each journal line | nothing | `HarnessDataTests.Journal_SameArguments_GiveTheSameBytes_AnotherSeed_SharesNoToken` |
+| PS-001-f | the unknown card's card token uses another label | nothing | `HarnessDataTests.ScoredPurchases_SameArguments_GiveTheSameList` |
+| PS-001-g | the `--history` and `--seed` limit messages repeat the value typed | nothing | `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` |
+| PS-001-h | after the usage, a line repeats each value read that isn't a whole number | 1 test: `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing`, only because the folder repeated holds that test's own folder | `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing`; it now also fails the score and negative bad-settings tests |
+| PS-003-d | after the thumbprint message, a second line repeats `--url` | nothing | `HarnessScoreTests.Score_RefusesBadSettings_Exit2_RepeatingNothing` |
+| PS-003-e | after the password message, a second line repeats `--client-pfx` | nothing | the same |
+| PS-003-f | after the https message, a second line repeats `--server-thumbprint` | nothing | the same, and `HarnessNegativeTests.Negative_RefusesBadSettings_Exit2_RepeatingNothing` |
+| PS-005-d | the script repeats `-ClientPfx` or `-OtherClientPfx` on a second line when it isn't a file | nothing | `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` |
+| PS-005-e | the script repeats an unknown argument on a second line | nothing | the same |
+| PS-005-f | the script repeats `-JournalFolder` on a second line when it isn't a folder | nothing | the same |
+
+A first try at four of these (PS-003-f and PS-005-d to -f) changed the message text itself, so the
+tests caught them only because the expected message no longer matched; they were rewritten to add a
+second line, as above, before either run. Both runs were in Claude's cloud Linux workspace (.NET SDK
+10.0.404, PowerShell 7.6.10, Azurite 3.38.0); each baseline, 1,151 test cases, passed. The script's
+breaks ran under PowerShell 7 only, not under Windows PowerShell 5.1.
