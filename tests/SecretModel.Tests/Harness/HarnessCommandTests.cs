@@ -1,4 +1,5 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated. The bad-arguments
+// test checks every value typed, 2026-12-04 (PR F, Harness).
 //
 // Tests for the harness tool's command line (README §11.1, SM-PS-001): `journal` writes the journal
 // into a folder outside any git repository and prints its path, with the approved defaults (20
@@ -93,7 +94,16 @@ public sealed class HarnessCommandTests
         Assert.IsEmpty(Directory.GetFileSystemEntries(root));
         Assert.DoesNotContain("4111111111111111", error);
         Assert.DoesNotContain("bogus", error);
+
+        // Every value typed is never repeated (README §11.1). A one-character value ("0") can't be
+        // searched for, and the tool's own option names are in its usage text.
+        foreach (string typed in args.Skip(1).Where(a => a.Length > 1 && !KnownOptions.Contains(a)))
+        {
+            Assert.DoesNotContain(typed, error, $"{line}: {typed} is repeated");
+        }
     }
+
+    private static readonly string[] KnownOptions = ["--out", "--cards", "--seed", "--history", "--url", "--client-pfx", "--other-client-pfx", "--server-thumbprint"];
 
     private static (int Code, string Output, string Error) Run(params string[] args)
     {

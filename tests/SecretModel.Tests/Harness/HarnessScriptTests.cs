@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated. The negative suite's
-// checks (SM-PS-004) and -OtherClientPfx added on 2026-11-30 (Task 11, D6b).
+// checks (SM-PS-004) and -OtherClientPfx added on 2026-11-30 (Task 11, D6b). The bad-settings test
+// checks every setting for repetition, 2026-12-04 (PR F, Harness).
 //
 // Tests for Invoke-Harness.ps1 (README §11.1): each runs the real script as its own process, with
 // Windows PowerShell 5.1 and PowerShell 7 on Windows and with PowerShell 7 elsewhere. Against the
@@ -321,6 +322,13 @@ public sealed class HarnessScriptTests
             Assert.Contains(expected, output, $"{shell}, {what}");
             Assert.IsEmpty(Directory.GetFileSystemEntries(clientFolder), $"{shell}, {what}");
             Assert.DoesNotContain("4111111111111111", output + error, $"{shell}, {what}");
+
+            // Every value typed is never repeated (README §11.1). One-character values ("0", "2", "5")
+            // can't be searched for.
+            foreach (string typed in arguments.Where(a => a.Length > 1 && !a.StartsWith('-')).Append("Bogus"))
+            {
+                Assert.DoesNotContain(typed, output + error, $"{shell}, {what}: {typed} is repeated");
+            }
         }
     }
 
