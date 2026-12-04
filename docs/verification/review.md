@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault). AI-generated. -->
 
 # Independent review of the tests
 
@@ -24,7 +24,9 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   after group 10's finding, at `49050d2` (#37). Group 12 reviewed the twelve methods whose
   requirement tags changed for the tags that didn't fit, at `95b78fd`, and group 13 the one of them
   widened after group 12's finding, at `0ae0072` (#38). Group 14 reviewed the twelve methods changed
-  for the Hosting tests that couldn't catch their own fault, at `ec3929b` (#39).
+  for the Hosting tests that couldn't catch their own fault, at `ec3929b` (#39). Group 15 reviewed
+  the six methods changed for the Storage and Journal tests that couldn't catch their own fault, at
+  `694ab19` (#40).
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -59,6 +61,7 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 12 | Twelve methods whose requirement tags changed (#38) | 12 |
 | 13 | One of them, widened after group 12 (#38) | 1 |
 | 14 | Twelve methods changed for the Hosting tests that couldn't catch their own fault (#39) | 12 |
+| 15 | Six methods changed for the Storage and Journal tests that couldn't catch their own fault (#40) | 6 |
 
 ## Changes after the review
 
@@ -99,7 +102,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `BlobAuditLogTests.AnAppendThatLostTheRaceToStartTheLog_FailsLoudly_AndLeavesTheWinnersLine` | behavior, known answer | no | If another writer creates the log between this first append's read and write, this append throws the "started at the same time" conflict and the blob holds only the winner's line, which is the docs/formats/audit-v1.md example line. |
 | `BlobAuditLogTests.AnEmptyClientId_IsRejected_AndNothingIsWritten` | behavior | no | An empty or blank client id makes the append throw ArgumentException for clientId, and the container stays empty. |
 | `BlobAuditLogTests.Append_AddsOneLinePerEntry_InOneBlobNamedFromTheClientHashOnly` | behavior, known answer | no | Four appends for "abc" make one blob, {SHA-256("abc")}/audit.jsonl, holding the four documented lines with content type application/x-ndjson. The hash is the FIPS 180-2 vector (cited) and the lines are the docs/formats/audit-v1.md example. |
-| `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` | behavior | no | Runs JournalIngestor on the same 16-record journal (one blank line) into the Home stores and into the Blob stores on Azurite, then checks the exact three blob names, that the profile and history blobs equal the Home files byte for byte, that the audit log text matches, and that the audit line holds the archived counts and the BlankLine quarantine. |
+| `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` | behavior | no | Ingests one synthetic 17-line journal into the Home stores and into the Azure stores (Azurite), then checks that exactly three blobs exist and that the profile, history and audit-log bytes match the Home files byte for byte. A hand-written substring confirms the audit line says archived, 16 records, line 17 blank and 1 card trained. |
 | `BlobAuditLogTests.TwoClients_HaveSeparateLogs` | behavior, known answer | no | Appends for two clients through two instances go to two different blobs, each holding only its own client's lines in order. The lines come from docs/formats/audit-v1.md. |
 | `BlobHistoryStoreTests.ADamagedHistoryBlob_IsReported_NotTreatedAsMissing` | behavior | no | A history blob overwritten with truncated JSON makes GetAsync throw InvalidDataException instead of returning null. |
 | `BlobHistoryStoreTests.AMissingContainer_IsAnError_NotAMissingHistory` | behavior | no | BlobHistoryStore.GetAsync and PutAsync on a container that does not exist both throw RequestFailedException with ContainerNotFound: the read does not return null and the write does not create the container. |
@@ -117,14 +120,14 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `BlobJournalSourceTests.Ingestor_KeepsAFileForRetry_WhenACardCannotBeSaved_AndArchivesItOnTheNextRun` | behavior | no | When one card's history can't be saved, the file stays unchanged (same ETag) with a retry audit line. The next run archives it and counts only the failed card's 2 transactions as new. |
 | `BlobJournalSourceTests.Ingestor_QuarantinesARejectedFileUnchanged_AndAFileWithABadNameAsItsSha256` | behavior | no | A file holding a spaced card number is quarantined unchanged as rejected at line 1. A file with a card number in its name is quarantined unread under its SHA-256. The two audit lines match exactly, and only the audit log is stored. |
 | `BlobJournalSourceTests.Ingestor_TakesTheClientFromTheFolder_AndKeepsClientsApart` | behavior, known answer | no | The same journal in two client folders is archived and stored under each client's own hash, and a folder named like a card number is left alone. Each client's audit log equals the documented line from docs/formats/audit-v1.md. |
-| `BlobJournalSourceTests.List_GivesOnlyJsonlBlobsDirectlyInEachClientFolder_InOrdinalOrder_WithTheirETags` | behavior | no | Listing returns, in ordinal order and each with its upload ETag, only blobs directly in a client folder whose names end exactly in .jsonl. It leaves out archive/, quarantine/, deeper folders, other extensions and the container root. |
+| `BlobJournalSourceTests.List_GivesOnlyJsonlBlobsDirectlyInEachClientFolder_InOrdinalOrder_WithTheirETags` | behavior | no | BlobJournalSource.ListAsync returns only `*.jsonl` blobs that sit directly in a client folder. It skips `.part`, `.JSONL`, archive/, quarantine/, deeper folders and root-level blobs, sorts in ordinal order (B before a) and carries each blob's upload ETag. It gives the same result when the listing comes back reversed. |
 | `BlobJournalSourceTests.List_SkipsDirectoryEntries_ButNotEmptyFiles` | behavior | no | A zero-length blob marked hdi_isfolder ("true" or "True") isn't listed, but an empty .jsonl file is. |
 | `BlobJournalSourceTests.List_SortsClientsAndFilesByName_WhateverOrderTheListingComesIn` | behavior | no | With a container whose listings come back reversed, clients and files are still returned in name order. |
 | `BlobJournalSourceTests.Move_CopiesTheFileUnchanged_AndDeletesTheOriginal` | behavior | no | A move to archive or quarantine writes the same bytes under the new name, removes the original, and leaves nothing waiting. |
 | `BlobJournalSourceTests.Move_OfAFileChangedSinceItWasListed_MovesNothing` | behavior | no | Moving a file that was replaced after it was listed throws IOException and leaves only the replacement, in place. |
 | `BlobJournalSourceTests.Move_ToATakenName_UsesTheLowestFreeNumber_AndOverwritesNothing` | behavior | no | With day1 and day1.2 already taken, two moves get day1.1 and day1.3, and all four keep their contents. |
 | `BlobJournalSourceTests.Move_WhenTheClientReplacesOrRemovesTheFileBeforeTheDelete_KeepsTheCopyAndAnyNewFile` | behavior | no | If the original is replaced or removed between the copy and the delete, the move still succeeds, the archive holds what was read, and any replacement stays in place. |
-| `BlobJournalSourceTests.Read_GivesTheListedVersion` | behavior | no | Reading a listed, unchanged file returns its exact bytes, CRLF included. |
+| `BlobJournalSourceTests.Read_GivesTheListedVersion` | behavior | no | ReadAsync returns the blob's exact bytes (CRLF kept) and sends exactly one GET, with If-Match set to the version that the listing gave. A pipeline policy records the If-Match header. |
 | `BlobJournalSourceTests.Read_OfAFileChangedOrRemovedSinceItWasListed_FailsWithoutNamingIt` | behavior | no | Reading a listed file that was then replaced or deleted throws IOException with a fixed message that names no file and carries no inner exception. |
 | `BlobModelStoreTests.ADamagedProfileBlob_IsReported_NotTreatedAsMissing` | behavior | no | After a stored profile blob is overwritten with truncated JSON, BlobModelStore.GetAsync throws InvalidDataException and does not return null. |
 | `BlobModelStoreTests.AMissingContainer_IsAnError_NotAMissingProfile` | behavior | no | BlobModelStore.GetAsync and PutAsync on a container that does not exist both throw RequestFailedException with ContainerNotFound, not null and not an auto-created container. |
@@ -358,7 +361,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `JournalFileTests.Read_ValidNonAsciiUtf8_IsNotInvalidText` | behavior | no | A category holding valid non-ASCII text (é and an emoji) gives InvalidMerchantCategory, not InvalidText. |
 | `JournalFileTests.Read_WellFormedTokensInAJsonLine_AreExempt` | behavior | no | In valid JSON lines, well-formed tokens with 13 or more digits (as values, in an array, or as a property name) don't reject the file, and each line gets its usual record or reason. |
 | `JournalFileTests.Read_WhitespaceBetweenJsonTokens_IsAllowed` | behavior | no | Spaces and tabs around the JSON tokens still give the record. |
-| `JournalFileTests.TheResult_HoldsNoTextFromAQuarantinedLine` | inspection | no | Uses reflection, without reading any file, to check that QuarantinedLine's public properties are an int and a reason, and that JournalReadResult's are a bool, an int and the two lists. |
+| `JournalFileTests.TheResult_HoldsNoTextFromAQuarantinedLine` | behavior, inspection | no | Uses reflection to check that QuarantinedLine has only an int and a reason, and that JournalReadResult has only bool, int and two list properties. It then reads lines that carry a marker string, checks the expected quarantine reasons, and walks every field the result reaches (public or not) to show that no stored string or byte array holds the marker, while the valid record's token is found. |
 | `JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions` | behavior | no | MinimumHistory is 14. With 1, 9, 10 or 13 transactions the history is kept and no profile is built; with 14 or 15 a profile of that length is built, and the audit counts agree. |
 | `JournalIngestorTests.AColdCard_IsTrainedWhenALaterFileBringsItTo14` | behavior | no | A card left cold at 13 is trained on all 14 transactions when a second file adds one: the profile bytes equal CardProfile.Build's, and the audit lines agree. |
 | `JournalIngestorTests.ADamagedStoredHistory_IsReported_AndTheFileStaysForRetry` | behavior | no | A truncated stored history gives a retry entry with cards_failed 1. The history is not overwritten, the file stays, and no profile is built. |
@@ -378,12 +381,12 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs` | behavior | no | The same file in two client folders gives each client its own history, profile, audit log and model folder. |
 | `JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved` | behavior | no | When saving one card's history fails (I/O, access or a conflict), the entry is retry and the file stays. The next run archives it, adds only the failed card's records, and leaves the saved card's files unchanged. |
 | `JournalIngestorTests.WhenOnlyTheProfileCannotBeSaved_TheNextRunBuildsIt` | behavior | no | A failed profile save gives retry, with the history already saved. The next run builds the profile (equal to CardProfile.Build's bytes) and archives the file. |
-| `JournalNamesTests.ClientIds_Are1To64Characters` | behavior | no | A client id of 64 letters is valid and one of 65 is not. |
+| `JournalNamesTests.ClientIds_Are1To64Characters` | behavior | no | JournalNames.IsValidClientId accepts lengths 1 and 64 and rejects lengths 0 and 65. |
 | `JournalNamesTests.ClientIds_ThatBreakTheRule_AreInvalid` | behavior | no | Null, empty, dot names, leading punctuation, spaces, slashes, a colon, non-ASCII letters and NUL make a client id invalid. |
 | `JournalNamesTests.ClientIds_ThatFollowTheRule_AreValid` | behavior | no | Short ASCII names of letters, digits, dot, underscore and hyphen are valid client ids. |
 | `JournalNamesTests.ClientIds_With12DigitsInARow_AreValid` | behavior | no | A client id with 12 digits, together or split by a dot, is valid. |
 | `JournalNamesTests.ClientIds_WithARunOf13Digits_AreInvalid` | behavior | no | A run of 13 or more digits, even split by dots or hyphens or after a prefix, makes a client id invalid. |
-| `JournalNamesTests.FileNames_Are1To100CharactersBeforeTheExtension` | behavior | no | A file name with a 100-character stem is valid and one with a 101-character stem is not. |
+| `JournalNamesTests.FileNames_Are1To100CharactersBeforeTheExtension` | behavior | no | JournalNames.IsValidFileName accepts stems of 1 and 100 characters before `.jsonl` and rejects stems of 0 and 101 characters. |
 | `JournalNamesTests.FileNames_ThatBreakTheCharacterRule_AreInvalid` | behavior | no | Null, empty, a wrong or missing extension, leading punctuation, spaces, slashes and non-ASCII letters make a file name invalid. |
 | `JournalNamesTests.FileNames_ThatFollowTheRule_AreValid` | behavior | no | Plain names ending in .jsonl are valid, including names with runs of 12 digits. |
 | `JournalNamesTests.FileNames_WithARunOf13Digits_AreInvalid` | behavior | no | A run of 13 or more digits, even split by dots, hyphens or underscores, makes a file name invalid. |
@@ -684,6 +687,12 @@ None.
 - **`ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged`** (tests/SecretModel.Tests/Hosting/ServerTests.cs:124-128): "Only" claims more than the test checks. It checks that the reason and the 12-character thumbprint start are present, and that the full thumbprint and the CN are absent. It does not check that nothing else about the certificate is logged, such as its issuer, serial or full subject string.
 - **`ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest`** (ServerTests.cs:64-66) and **`ServerTests.UnknownPath_Is404_WithoutRepeatingIt`** (ServerTests.cs:241-243): "without repeating" is checked only through the exact body. The response headers are never checked for the path that holds `4111111111111111`, unlike `ACardNumber_Is400_AndNeverRepeated` (ServerScoreTests.cs:191-192). A header that echoed the path would pass both tests.
 
+### Group 15: six methods changed for the Storage and Journal tests that couldn't catch their own fault (#40)
+
+- `JournalFileTests.TheResult_HoldsNoTextFromAQuarantinedLine`: the kind was a close call. The first half (JournalFileTests.cs lines 519-525) only inspects types by reflection, so it is `inspection`. The second half (lines 530-555) runs `JournalFile.Read` and checks its output, so it is `behavior`. I gave it both kinds. The expected quarantine reasons (lines 540-550) are worked out by hand from the format rules, and no cited example supplies them, so I did not count them as `known answer`.
+- `JournalNamesTests.ClientIds_Are1To64Characters` (JournalNamesTests.cs line 78) and `JournalNamesTests.FileNames_Are1To100CharactersBeforeTheExtension` (line 140): the lower-bound assertions cannot catch a wrong `true` answer. If the `>= 1` length check were removed, `IsPlainName` (src/SecretModel.Core/Journal/JournalNames.cs line 48) would read `value[0]` on an empty string and throw `IndexOutOfRangeException`. The test would still fail, but because of the crash, not because the method gave the wrong answer. The empty case therefore checks "does not return true" only by accident of the implementation. This is a minor weakness, and the assertions can still fail.
+- `BlobAuditLogTests.TheIngestor_StoresTheSameBytes_OnTheAzureStores_AsOnTheHomeStores` (BlobAuditLogTests.cs lines 217-221): the profile and history bytes are checked only against the Home-mode stores, which are the same codebase. A fault shared by both stores (for example in the serializer they both use) would pass. Only the audit line has an independent, hand-written expectation (line 222). This is a comparison test by design, and the name says so.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -831,3 +840,18 @@ requirement ID"). The kinds are the ones the first review gave these tests.
   server certificate's other names, validity and issuer aren't checked. Left for later (Hosting).
 - The fourth and fifth are real and older than #39: "only" and "without repeating" are checked on what
   the tests name, not on everything logged or on the answer's headers. Left for later (Hosting).
+
+Group 15's findings were read against the code at `694ab19`. #40 changed the Storage and Journal
+tests that groups 2, 3 and 12 found couldn't catch their own fault; breaks JRNL-008-c, JRNL-006-b,
+JRNL-006-c, JRNL-002-b, AUTH-003-b and JRNL-008-d, recorded at `694ab19`, each failed the test #40
+changed, and at `563454f`, before #40, none of them failed that test (`docs/verification/README.md`,
+"Storage and Journal tests that couldn't catch their own fault"). The kinds are the ones the first
+review gave these tests, except `JournalFileTests.TheResult_HoldsNoTextFromAQuarantinedLine`, which
+now also runs the reader: `behavior, inspection`, and it stays one of the 13 `inspection` tests.
+- The first is that close call on kind, decided as the reviewer did.
+- The second is not a fault: `IsFalse` on the empty name fails on a wrong `true` as well as on the
+  crash the reviewer describes, so the assertion can fail either way, and break AUTH-003-b (or
+  JRNL-008-d) failed it. No change.
+- The third is by design, as the test's name says: the Azure stores are compared with the Home
+  stores, whose profile and history bytes are checked against documented examples by their own
+  known-answer tests (`CardProfileFileTests`, `CardHistoryFileTests`). No change.
