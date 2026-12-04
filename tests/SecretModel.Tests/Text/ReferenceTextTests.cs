@@ -1,4 +1,6 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; the Unicode version checked
+// against the README, 2026-12-04, from the design approved by Edwin West the same day (PR F,
+// Verification and Privacy). AI-generated.
 //
 // Tests for README SM-TOK-008: ReferenceText.Lower must lowercase exactly as Python's str.lower().
 // The expected hashes come from running Python (tools/golden/generate_golden_vectors.py); the tests
@@ -14,6 +16,11 @@ namespace SecretModel.Tests.Text;
 public sealed class ReferenceTextTests
 {
     private const string Sigma = "Σ";
+
+    // README SM-TOK-008: Python 3.13's str.lower(), Unicode 15.1. Python 3.12 (Unicode 15.0) gives the
+    // same two hashes (measured 2026-12-04), so a table and golden file regenerated with it would differ
+    // only in their labels.
+    private const string ReadmeUnicodeVersion = "15.1.0";
 
     [TestMethod]
     [TestCategory("SM-TOK-008")]
@@ -69,6 +76,8 @@ public sealed class ReferenceTextTests
     {
         string tableVersion = PythonLowercaseData.UnicodeVersion;
         Assert.AreEqual(GoldenVectors.Lowercase().UnicodeVersion, tableVersion);
+        Assert.AreEqual(ReadmeUnicodeVersion, tableVersion, "The table must be measured from the Unicode version README SM-TOK-008 names.");
+        Assert.AreEqual(ReadmeUnicodeVersion, GoldenVectors.Lowercase().UnicodeVersion, "The golden file must be made with the Unicode version README SM-TOK-008 names.");
     }
 
     [TestMethod]

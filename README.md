@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.39 by Claude Opus 5.5, 2026-11-25 to 2026-12-04. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.40 by Claude Opus 5.5, 2026-11-25 to 2026-12-04. AI-generated. -->
 
 # SecretModel
 
@@ -385,7 +385,8 @@ automated test.
 
 Runs client-side. The vault secret never leaves the client. The tokenizer is `ClientTokenizer` in
 `src/SecretModel.Client`, a library the server doesn't reference, so the only code that takes the
-secret is never deployed with the server (SM-OPS-003, verified by `VaultSecretTests`).
+secret is never deployed with the server (SM-OPS-003, verified by `VaultSecretTests`, which build
+the server in Debug and in Release and allow its own assemblies only cryptography that takes no key).
 
 | ID | Requirement |
 |---|---|
@@ -1023,15 +1024,16 @@ Design approved by Edwin on 2026-11-30.
 - **`CoverageMatrixTests`** checks the matrix against this README and the test assembly (found by
   reflection, as MSTest finds the tests) in every test run, so a test or requirement added without
   updating the matrix fails the suite:
-  - SM-VER-001: every requirement has its row, each row lists exactly the tests that carry its ID,
-    every ID on a test is a requirement here, and every test without an ID is listed;
+  - SM-VER-001: every requirement has its row, each row lists exactly the tests that carry its ID
+    (on the method, its class or the assembly, as MSTest reads them), every ID on a test is a
+    requirement here, and every test without an ID is listed;
   - SM-VER-005: a row marked met has tests, a kind and the pull requests that recorded those tests
-    failing; a row not met says why; the summary line counts the rows;
+    failing; a row not met, or met for Home mode only, says why; the summary line counts the rows;
   - SM-VER-003: every recorded break is in the break list, built, and failed a test that still exists;
     each row lists exactly its recorded breaks; and a row marked met has one that failed one of its
     own tests;
   - SM-VER-002: the independent review lists exactly the test methods, each entry holds allowed
-    values, its summary counts its entries, each row's kind is the kinds the review gave its tests,
+    values (an entry whose only assertion is text in the source has the kind `inspection` alone), its summary counts its entries, each row's kind is the kinds the review gave its tests,
     and SM-VER-002 is marked met only while every test is reviewed and none checks only text in the
     source.
 - **SM-VER-003:** each pull request that added tests records in its description how every one was
@@ -1096,6 +1098,19 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.40 (2026-12-04)**
+- Verification and Privacy tests that couldn't catch their own fault, found by the independent
+  review, now can; no requirement changes. `CoverageMatrixTests` reads a test's requirement IDs as
+  MSTest does (the method's, its class's and the assembly's), needs a note on a row met for Home mode
+  only, and needs the kind `inspection` alone on a review entry whose only assertion is text in the
+  source (§12.1). `VaultSecretTests` build the server in Debug and in Release and allow the server's
+  own assemblies only the cryptography they use today, none of which takes a key (§4, SM-OPS-003).
+  `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` also checks both labels against
+  SM-TOK-008's Unicode 15.1. Changed tests: `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId`,
+  `EveryTestCategory_IsARequirementInTheReadme`, `EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme`,
+  `EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks`, `EveryCell_HoldsOneOfItsAllowedValues`,
+  both `VaultSecretTests` and `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile`.
 
 **v0.39 (2026-12-04)**
 - Harness tests that couldn't catch their own fault, found by the independent review, now can; no

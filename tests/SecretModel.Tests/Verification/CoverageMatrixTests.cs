@@ -14,6 +14,11 @@
 // the independent review, docs/verification/review.md (SM-VER-002). It must list every test method,
 // each requirement's kind must be the kinds the review gave its tests, and SM-VER-002 may be marked
 // met only while every test is reviewed and none checks only text in the source.
+//
+// Changed 2026-12-04 by Claude Opus 5.5, from the design approved by Edwin West the same day (PR F,
+// Verification and Privacy): a test's categories are read as MSTest reads them (the method's, its
+// class's and the assembly's); a row met for Home mode only needs a note saying why; and a review
+// entry whose only assertion is text in the source must have the kind inspection alone.
 
 using System.Reflection;
 using System.Text.Json;
@@ -132,6 +137,11 @@ public sealed class CoverageMatrixTests
             if (row.Status == NotMet && row.Note.Length == 0)
             {
                 problems.Add($"{row.Id}: a requirement that isn't met needs a note saying why");
+            }
+
+            if (row.Status == MetHomeMode && row.Note.Length == 0)
+            {
+                problems.Add($"{row.Id}: a requirement met for Home mode only needs a note saying why");
             }
         }
 
@@ -312,6 +322,14 @@ public sealed class CoverageMatrixTests
             if (entry.SourceTextOnly is not ("yes" or "no"))
             {
                 problems.Add($"{entry.Test}: source text only \"{entry.SourceTextOnly}\" must be yes or no");
+            }
+
+            // A test whose only assertion is text in the source runs no code (not behavior), compares no
+            // output with fixed values (not known answer) and isn't SM-PRIV-006's identifier scan (not
+            // source rule, README §12.1): it only inspects (docs/verification/README.md).
+            if (entry.SourceTextOnly == "yes" && !entry.Kinds.SequenceEqual(["inspection"], StringComparer.Ordinal))
+            {
+                problems.Add($"{entry.Test}: only assertion text in the source, so its kind must be inspection alone, not \"{entry.KindCell}\"");
             }
 
             if (entry.WhatItChecks.Length == 0)
@@ -557,16 +575,24 @@ public sealed class CoverageMatrixTests
             : Regex.IsMatch(cell, @"\A#[1-9][0-9]*(, #[1-9][0-9]*)*\z") ? cell.Split(", ").Select(p => int.Parse(p[1..], System.Globalization.CultureInfo.InvariantCulture)).ToArray()
             : null;
 
-        /// <summary>Every test method MSTest would run in this assembly, as Class.Method, with its categories.</summary>
+        /// <summary>
+        /// Every test method MSTest would run in this assembly, as Class.Method, with its categories as
+        /// MSTest gives them: the method's, its class's and the assembly's, each once.
+        /// </summary>
         private static List<TestInfo> TestMethods()
         {
-            var tests = typeof(CoverageMatrixTests).Assembly.GetTypes()
+            Assembly assembly = typeof(CoverageMatrixTests).Assembly;
+            string[] assemblyCategories = Categories(assembly.GetCustomAttributes<TestCategoryAttribute>());
+            var tests = assembly.GetTypes()
                 .Where(t => !t.IsAbstract && t.GetCustomAttribute<TestClassAttribute>() is not null)
                 .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
                     .Where(m => m.GetCustomAttribute<TestMethodAttribute>() is not null)
                     .Select(m => new TestInfo(
                         t.Name + "." + m.Name,
-                        m.GetCustomAttributes<TestCategoryAttribute>().SelectMany(c => c.TestCategories).ToArray())))
+                        [.. Categories(m.GetCustomAttributes<TestCategoryAttribute>())
+                            .Concat(Categories(t.GetCustomAttributes<TestCategoryAttribute>()))
+                            .Concat(assemblyCategories)
+                            .Distinct(StringComparer.Ordinal)])))
                 .ToList();
 
             // Class.Method names one test: two classes or overloads of the same name would make a row ambiguous.
@@ -578,6 +604,9 @@ public sealed class CoverageMatrixTests
 
             return tests;
         }
+
+        private static string[] Categories(IEnumerable<TestCategoryAttribute> attributes) =>
+            [.. attributes.SelectMany(c => c.TestCategories)];
 
         private static string RepositoryRoot()
         {

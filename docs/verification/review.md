@@ -91,7 +91,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 412 of 420.** Source text only: 0. Not reviewed: 8.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -200,14 +200,14 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CoverageMatrixTests.AMetRequirement_HasTestsAKind_AndThePullRequestsThatAddedThem` | inspection | no | Every matrix row marked Met or Met (Home mode) has a kind, a non-empty well-formed "Added in" list, and tests (or only the CI record kind with a "CI run N" note). |
 | `CoverageMatrixTests.EachRequirementsKind_IsTheKindsTheReviewGaveItsTests` | inspection | no | Reads coverage-matrix.md and review.md: only the SM-VER-002 row may have the kind "review", and for each row whose tests are all reviewed, the row's kinds (leaving out "CI record" and "review") must equal, in the fixed order, all the kinds the review gave that row's tests. |
 | `CoverageMatrixTests.EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests` | inspection | no | Each row's "Fresh break" cell equals the break IDs break-run.json records for that requirement, and each met row (not CI record) has a recorded break whose failed tests include one of the row's tests. |
-| `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId` | inspection | no | Each row's Tests cell lists, in ordinal order, exactly the test methods that reflection finds carrying that requirement ID as a method-level TestCategory. |
-| `CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues` | inspection | no | Each row's Status and Kind are allowed values, "source rule" appears only on SM-PRIV-006, "Added in" is empty or "#N" numbers, and a Not met row has a note. |
+| `CoverageMatrixTests.EachRowsTests_AreExactlyTheTestMethodsCarryingItsId` | not reviewed |  |  |
+| `CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues` | not reviewed |  |  |
 | `CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest` | inspection | no | breaks.json IDs are unique and name README requirements and were all run; every recorded run's baseline passed; every recorded break matches the list, has a run at its commit, is recorded as built and as failing at least one test. |
 | `CoverageMatrixTests.EveryRequirementInTheReadme_HasOneRow_InTheReadmesOrder` | inspection | no | The README defines each SM- ID once, and the matrix has exactly one row per README ID, in the README's order. |
-| `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` | inspection | no | Reads review.md: a "not reviewed" entry has its other cells empty. A reviewed entry has one or more of behavior, known answer, inspection, source rule, in that order and without repeats; "yes" or "no" for source text only; a non-empty what-it-checks cell; and "source rule" only on a test that carries SM-PRIV-006 (checked by reflection). |
-| `CoverageMatrixTests.EveryTestCategory_IsARequirementInTheReadme` | inspection | no | Every TestCategory on a test method (found by reflection) is a requirement ID the README defines. |
+| `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` | not reviewed |  |  |
+| `CoverageMatrixTests.EveryTestCategory_IsARequirementInTheReadme` | not reviewed |  |  |
 | `CoverageMatrixTests.EveryTestNamedInTheRecord_StillExists` | inspection | no | Every test name in break-run.json's failed_tests is a test method that still exists in the assembly. |
-| `CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` | inspection | no | The matrix's untagged table lists exactly the test methods with no TestCategory, in ordinal order, each with a § number that is a README heading. |
+| `CoverageMatrixTests.EveryTestWithoutARequirementId_IsListed_WithASectionOfTheReadme` | not reviewed |  |  |
 | `CoverageMatrixTests.SmVer002_IsMetOnlyWhenEveryTestIsReviewed_AndNoneChecksOnlySourceText` | inspection | no | If the matrix marks SM-VER-002 as anything but "Not met", no review entry may be "not reviewed" or have source text only "yes", and the row's kind must include "review". |
 | `CoverageMatrixTests.TheReview_ListsEveryTestMethod_OnceInOrdinalOrder` | inspection | no | The test names in review.md must be exactly the TestMethod methods that reflection finds in the test assembly (as Class.Method), each listed once, in ordinal order. |
 | `CoverageMatrixTests.TheReviewsSummary_CountsItsEntries` | inspection | no | review.md must have exactly one line starting with "**Reviewed: ", and that line must give the reviewed, total, source-text-only "yes" and not-reviewed counts worked out from the review's own table. |
@@ -438,7 +438,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ReferenceTextTests.KnownCases` | behavior, known answer | no | ΟΔΟΣ, ΣΟΣ and İ lowercase as Python does (a final sigma, a non-final sigma, and i with a combining dot). The values are typed by hand and credited to Python's str.lower(). |
 | `ReferenceTextTests.LoneSurrogates_AreLeftUnchanged_AsPythonLeavesThem` | behavior, known answer | no | Lone surrogates pass through unchanged while the letters around them are lowercased, matching the Python result quoted in the test's comment. |
 | `ReferenceTextTests.RandomMixedStrings_LowercaseAsPythonDoes` | behavior, known answer | no | 400 mixed strings lowercase to the outputs in GoldenVectors/lowercase.json, which were generated with Python's str.lower(). |
-| `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` | behavior, known answer | no | The constant PythonLowercaseData.UnicodeVersion equals the golden file's unicode_version (15.1.0, taken from Python's unicodedata). |
+| `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` | not reviewed |  |  |
 | `ScoreResponseTests.VerdictName_IsTheDocumentedName` | behavior | no | Each Verdict value maps to LEGIT, REVIEW or FRAUD_SUSPECTED. |
 | `ScoreResponseTests.Write_ANumberThatIsNotFinite_IsRefused` | behavior | no | For each of the answer's six double values (fraud_score, confidence, window_log_likelihood, baseline_tail, both ends of expected_range), each set in turn to +infinity, -infinity or NaN, `ScoreResponse.Write` throws exactly `ArgumentException`, while the same result with every number finite is written (README §3.2 rule that every number is finite). |
 | `ScoreResponseTests.Write_TheDocumentedExamples_GiveTheDocumentedBytes` | behavior, known answer | no | ScoreResponse.Write for examples A, B and C gives byte-for-byte the texts in docs/formats/score-response-v1.md. The in-test texts are first checked against the document's byte counts and SHA-256 hashes, which Python computed. |
@@ -513,8 +513,8 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `TokenValidatorTests.TokensFromTheTokenizer_AreValid` | behavior | no | Card, customer and merchant tokens made by the client tokenizer pass the server's validator. |
 | `TokenValidatorTests.ValuesThatMayCarryACardNumber_AreFlagged` | behavior | no | Card numbers that are raw, spaced, hyphenated, dotted, slashed, split by no-break or zero-width spaces, full-width, tok_-prefixed, or 13 to 20 digits long are LongDigitRun and not valid. |
 | `TokenValidatorTests.WellFormedTokens_AreValid` | behavior | no | One well-formed token in each of the four domains, plus one made only of digits, is Valid. |
-| `VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash` | inspection | no | In compiled metadata, no SecretModel assembly reachable from SecretModel.Api.dll references an HMAC or KeyedHashAlgorithm type or an HMAC-named member. As a positive control, the client library does. |
-| `VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary` | inspection | no | The assembly-reference walk from SecretModel.Api.dll reaches SecretModel.Core but not SecretModel.Client, and SecretModel.Api.deps.json lists Core but not Client. |
+| `VaultSecretTests.NoSecretModelAssemblyTheServerLoads_UsesAKeyedHash` | not reviewed |  |  |
+| `VaultSecretTests.TheServer_NeitherReferencesNorShipsTheClientLibrary` | not reviewed |  |  |
 
 ## What the reviewers found
 

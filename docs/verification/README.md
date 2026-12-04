@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04. AI-generated. -->
 
 # Verification records
 
@@ -35,7 +35,9 @@ Added 2026-12-01 (Task 12), from the design approved by Edwin West the same day.
   - **Kind:** one or more of `behavior`, `known answer`, `inspection` and `source rule`, in that
     order; or `not reviewed`, with the other two cells empty. `source rule` only on tests that carry
     SM-PRIV-006.
-  - **Source text only:** `yes` or `no`.
+  - **Source text only:** `yes` or `no`. A test whose only assertion is text in the source runs no
+    code and compares no output with fixed values, so an entry that says `yes` has the kind
+    `inspection` alone (added 2026-12-04, PR F).
   - **What it checks:** one line, never empty for a reviewed test.
 - **A test added or changed later** gets a row with `not reviewed`. That puts SM-VER-002 back to
   `Not met` until a fresh agent reviews it and fills the row in. `CoverageMatrixTests` finds a test
