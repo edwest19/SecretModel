@@ -139,6 +139,7 @@ public sealed class ServerTests
         // certificate (README §3.1): not its issuer, serial number or subject.
         string[] entries = [.. server.Logs.Entries.Where(e => e.Contains(thumbprint[..12], StringComparison.Ordinal))];
         Assert.HasCount(1, entries);
+        Assert.HasCount(1, server.Logs.Entries.Where(e => e.Contains($" {typeof(ServerHost).FullName}: ", StringComparison.Ordinal)), "The server's own log has that one entry.");
         Assert.AreEqual(
             $"Warning {typeof(ServerHost).FullName}: A client certificate was not accepted ({reason}); its SHA-256 thumbprint starts {thumbprint[..12]}. ",
             entries[0]);
