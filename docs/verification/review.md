@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault); groups 20 and 21 added 2026-12-06 (the Hosting gaps group 14 left for later). AI-generated. -->
 
 # Independent review of the tests
 
@@ -31,6 +31,8 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   Harness tests that couldn't catch their own fault, at `86feab1` (#42). Group 18 reviewed the eight
   methods changed for the Verification and Privacy tests that couldn't catch their own fault, at
   `62eb3bb`, and group 19 the one of them changed again after group 18's sixth finding, at `9fdc0b0` (#43).
+  Group 20 reviewed the five methods changed for the Hosting gaps that group 14 left for later, at
+  `5b7f208`, and group 21 the one of them changed again after group 20's second finding, at `b5b1a4d`.
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -68,6 +70,12 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 13 | One of them, widened after group 12 (#38) | 1 |
 | 14 | Twelve methods changed for the Hosting tests that couldn't catch their own fault (#39) | 12 |
 | 15 | Six methods changed for the Storage and Journal tests that couldn't catch their own fault (#40) | 6 |
+| 16 | Eight methods changed for the Scoring and HMM tests that couldn't catch their own fault (#41) | 8 |
+| 17 | Seven methods changed for the Harness tests that couldn't catch their own fault (#42) | 7 |
+| 18 | Eight methods changed for the Verification and Privacy tests that couldn't catch their own fault (#43) | 8 |
+| 19 | One of them, changed again after group 18 (#43) | 1 |
+| 20 | Five methods changed for the Hosting gaps that group 14 left for later | 5 |
+| 21 | One of them, changed again after group 20 | 1 |
 
 ## Changes after the review
 
@@ -88,6 +96,15 @@ Edwin West's decision, 2026-12-03:
   `UnsupportedRawStringLiteral_Throws`. Group 9 called them `behavior`, a close call (its first
   finding); groups 3 and 8 called them `source rule`. The brief's `behavior` means running code in
   `src/` or `tools/`, and the scanner these tests run is test code in `tests/`.
+
+Edwin West's decision, 2026-12-06:
+
+- **The README's error strings stay `behavior`:** `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly`,
+  `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` and `ServerTests.UnknownPath_Is404_WithoutRepeatingIt`.
+  Group 20 called them `behavior, known answer`, a close call (its first finding), for the error
+  bodies README §3.1 writes out. Groups 1 and 14 called the same strings `behavior`, because they are
+  the rule itself rather than a computed answer, and group 21 chose `behavior` for the same kind of
+  check. One rule for every test that checks them.
 
 The reviewers' other close calls stand as they decided them; their findings say why.
 
@@ -173,7 +190,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CertificateSetTests.Problem_RefusesABadClientId_WithoutRepeatingIt` | behavior | no | A client id that breaks the client-id rule (card number, space, path, empty) gives one fixed message that does not contain the id. |
 | `CertificateSetTests.Problem_RefusesAFolderInsideAGitRepository` | behavior | no | A target folder at or below a folder holding a `.git` folder or `.git` file is refused with the fixed message. |
 | `CertificateSetTests.Problem_RefusesAFolderThatIsNotEmpty` | behavior | no | A folder that already holds something is refused with the fixed message. |
-| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | behavior | no | Runs the TestCerts tool's `CertificateSet.Write`. Checks the six files it writes, the authority subject, the server's private key and `CN=localhost`, and that each client `.pfx`/`.cer` pair has the same thumbprint. Each client is accepted by the real `ClientCertificateValidator` as its own client id, is valid from now minus 5 minutes to now plus 1 year, and has its thumbprint printed. |
+| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | behavior, known answer | no | Runs `CertificateSet.Write` and checks the six files, the authority's subject, the server certificate's CN, DNS and IP names, one-year validity and chain to `ca.cer`, and that each client certificate has a key, matches its `.cer`, is accepted by `ClientCertificateValidator` with its own CN as client id, and is printed with its thumbprint; the file names, `CN=SecretModel Test CA`, the server names and the validity come from README §3.1. |
 | `ClientCertificateValidatorTests.Check_AcceptsAnAllowlistedCertificateFromTheAuthority_AsItsCommonName` | behavior | no | An allowlisted, authority-issued, currently valid certificate is accepted with its CN as the client id and no rejection. |
 | `ClientCertificateValidatorTests.Check_AcceptsTheLongestClientId` | behavior | no | A 64-character CN is accepted as the client id and a 65-character one is refused as NotAClientId. |
 | `ClientCertificateValidatorTests.Check_MatchesAThumbprintWrittenInLowercase` | behavior | no | An allowlist entry written in lowercase hex matches the certificate's uppercase SHA-256 thumbprint. |
@@ -460,7 +477,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` | behavior | no | Posts broken scoring bodies over real TLS, including rows that break two rules and are written in reverse order so that the rule checked first comes last in the text. Checks for 400, the documented content type and the exact body `{"error":"invalid_request","reason":...}` naming the first broken rule in the order of `docs/formats/journal-v1.md`. |
 | `ServerScoreTests.ACardNumber_Is400_AndNeverRepeated` | behavior | no | A card number in a token property (plain, tok_-prefixed, spaced) gets 400 PossibleCardNumber, and "1111" is in neither the response headers nor the server's logs. |
 | `ServerScoreTests.AContentTypeOtherThanJson_Is415` | behavior | no | No content type, or any type other than application/json with at most charset=utf-8, gets 415 with the unsupported_media_type body. |
-| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | Writes a profile file that isn't a valid profile, then scores that card over real TLS. Checks for 500, the documented content type and the exact body `{"error":"internal"}`, that the log names `(System.IO.InvalidDataException)`, and that the log does not hold the file's text. |
+| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | Puts an unreadable profile where the store looks for client-a's card, posts a score request over real TLS, and checks 500 with the JSON content type and body `{"error":"internal"}` (README §3.1), the log naming `System.IO.InvalidDataException` but holding neither the file's text nor the reader's exception message. |
 | `ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens` | behavior, known answer | no | client-b gets the documented cold start (example C of docs/formats/score-response-v1.md) for tokens only client-a trained; once both train, each gets the scorer's answer for its own profile, and the two differ. |
 | `ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | An exception thrown by an endpoint gives 500 `{"error":"internal"}`, logged by exception type without its message. |
 | `ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | behavior, known answer | no | Scores a card with no profile over real TLS. Checks for 200, the documented content type and a body identical byte for byte to example C of `docs/formats/score-response-v1.md` (`ScoreResponseTests.ExampleC`, whose byte count and SHA-256 hash were computed by Python, as the document says). |
@@ -502,9 +519,9 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse` | behavior | no | `GET /health` with no certificate, an allowlisted certificate, an unlisted one and one whose CN is a card number. Each must give 200, the documented content type, the exact body `{"status":"ok"}` and no `Server` header. |
 | `ServerTests.LocalhostAddress_IsServed` | behavior | no | A server set to https://localhost on a free port listens on that port and answers /health and the client-id endpoint. |
 | `ServerTests.MicrosoftLogs_AreOnlyWarningsOrWorse` | behavior | no | Across start, a few requests and stop, no Microsoft.* entry below Warning reaches the log. |
-| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | behavior | no | Requests with no client certificate, over several methods and paths (including one that holds a test card number). Each must give 401, the documented content type and the exact body `{"error":"certificate_required"}`. |
-| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | behavior | no | Presents certificates that are unlisted, from another authority, self-signed, expired, not yet valid, or have a card-number CN. Each must give 403 with the exact `certificate_not_accepted` body. The log must hold the reason and the first 12 characters of the thumbprint, but not the full thumbprint or the CN. |
-| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | behavior | no | An authenticated `GET` to an unknown path that holds a test card number. It must give 404, the documented content type and the exact body `{"error":"not_found"}`. |
+| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | behavior | no | For seven method and path pairs sent with no client certificate (one path holding a test card number), checks 401 with the JSON content type and body `{"error":"certificate_required"}` (README §3.1), and that no response header holds `1111` or the path. |
+| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | behavior | no | Starts a real Home-mode server over TLS and presents six refused certificates (unlisted, other authority, self-signed, expired, not yet valid, CN holding a card number). Each gets 403 `{"error":"certificate_not_accepted"}` with the JSON content type. The server writes exactly one log entry, a Warning that matches the expected text in full and names only the rejection reason and the first 12 characters of the SHA-256 thumbprint. The logs never hold the full thumbprint, the CN, the subject, the issuer or the serial number. |
+| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | behavior | no | With an accepted certificate, `GET /v1/4111111111111111` gives 404 with the JSON content type and body `{"error":"not_found"}` (README §3.1), and no response header holds `1111` or `/v1/`. |
 | `ServerTests.WrongMethodOnHealth_Is405` | behavior | no | `POST /health` with no certificate. It must give 405, the documented content type and the exact body `{"error":"method_not_allowed"}`. |
 | `SplitMix64Tests.Outputs_MatchThePublishedReference` | behavior, known answer | no | 50 outputs from the published seed match splitmix64.json, copied from the rand_xoshiro crate's test of the reference splitmix64.c. |
 | `SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53` | behavior | no | For 1,000 draws, NextUnitInterval equals ((NextUInt64 >> 11) + 1) / 2^53 from a twin generator and lies in (0, 1]. |
@@ -729,6 +746,20 @@ None.
 - Kind, close call: `inspection` alone, not `behavior`. The test runs nothing in `src/` or `tools/`. It parses a record (review.md) and uses reflection on the test assembly's `TestCategory` attributes (CoverageMatrixTests.cs lines 300-348 and 582-606). It reads no source code as text, so it is not `source rule`.
 - `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` (CoverageMatrixTests.cs line 335): "says what it checks" is checked only as `WhatItChecks.Length == 0`. Any non-empty text, even one character, passes, so the name claims a little more than the assertion checks. The other checks the test makes (lines 316-344) can each fail.
 - The same test passes trivially if review.md's table has no rows (the loop at line 304 then runs zero times). An empty review is caught only by the sibling test `TheReview_ListsEveryTestMethod_OnceInOrdinalOrder`, not by this one.
+
+### Group 20: five methods changed for the Hosting gaps that group 14 left for later
+
+- Close call on `known answer` for all five rows. None uses golden vectors; each compares exact output with text written out in README §3.1 (the error bodies `{"error":"certificate_required"}`, `{"error":"certificate_not_accepted"}`, `{"error":"not_found"}`, `{"error":"internal"}`, the content type, and for `CertificateSetTests` the file names, `CN=SecretModel Test CA`, the server's names and the one-year validity). The brief counts "bytes and examples documented in the README", so I counted them. Only `CertificateSetTests` names its source in the test (`ReadmeAuthorityName`, CertificateSetTests.cs line 78, and the comment at lines 54-55). The server tests write the strings as constants without citing the README (ServerTests.cs lines 24-25, 262; ServerScoreTests.cs line 369). If a README contract string does not count as an independent known answer, all five rows are `behavior` only.
+- `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` (ServerTests.cs lines 140-147): the "only one entry" check counts only entries that hold the thumbprint's first 12 characters. A second entry about the same certificate without the thumbprint, such as one holding only the reason, would not be caught. The absence checks cover the subject, CN, serial number, issuer and full thumbprint, but not other certificate fields. The exact log line it expects (line 143) is not given word for word in the README, which says only "one warning with the reason and the first 12 characters". So that part is behavior, not a known answer. The test also never checks the response headers for the CN or thumbprint.
+- `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` (ServerTests.cs lines 69-74): "without repeating the request" is checked only in the response headers (`1111` and the path) and through the exact body. The logs are not checked, and none of the requests has a body or query to repeat. The name is right for the answer only.
+- `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` (ServerScoreTests.cs line 358): the message it checks is missing from the log is taken from `CardProfileFile.Read`, the code under test. It is used only for an absence check, and line 372 makes sure the message is not trivially short, so this is acceptable. "Logged by type only" is checked as "the type appears and the message does not". It does not check that the entry holds nothing else.
+- `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` (CertificateSetTests.cs line 52): the server's thumbprint is checked only in `lines[1]`, which assumes the output order without saying so. The `IssuedBy` helper (lines 82-90) checks the chain with the test's own code, independent of the tool, which is good.
+
+### Group 21: one of them, changed again after group 20
+
+- Kind: `behavior` only, not `known answer`. The expected 403 body, the content type and the 12-character rule come from README §3.1. But README §3.1 gives no wording for the warning. The exact entry the test expects (ServerTests.cs lines 143-145) and the reason names (the `CertificateRejection` values in the DataRows, lines 115-120) come from the code's own message and enum. So a renamed or reworded reason would be accepted as long as the test changed with it. The test computes the expected thumbprint with `TestCertificates.Sha256Thumbprint` (tools/SecretModel.TestCerts/TestCertificates.cs line 76). That method calls .NET's `GetCertHashString(SHA256)`, the same .NET call the server uses (src/SecretModel.Api/Hosting/ServerHost.cs line 159). This is not the server's own logic, but it is not an independent source either.
+- Weak assertion (ServerTests.cs line 136): for the `card number name` row, `DoesNotContain(CommonNameOf(certificate), logs)` would pass even if the server logged the CN. The log guard would hold the entry back as `log entry withheld`, so the CN would never reach the captured text. A logged subject would still be caught by the exact-match assertion at lines 143-145, so the test as a whole can still fail. Line 136 on its own adds nothing for that row.
+- Name versus checks: "Only ... are logged" is checked for entries holding the thumbprint start and for the `ServerHost` category (lines 140-142). Entries from other categories are checked only for the absence of the full thumbprint, the CN, the serial number, the issuer and the subject (lines 135-136 and 146-148). That fits the name well enough. No other problems found.
 
 ## How Claude checked the findings
 
@@ -965,3 +996,27 @@ One kind changes: `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` 
   older than #43 (group 6's findings 1 to 3 describe how the five SM-VER-002 tests work together): a
   non-empty "What it checks" is all a test can check, and an empty review fails
   `TheReview_ListsEveryTestMethod_OnceInOrdinalOrder`. No change.
+
+Group 20's findings were read against the code at `5b7f208`, and group 21's at `b5b1a4d`. These
+changes closed the Hosting gaps that group 14 left for later; breaks PRIV-005-c to PRIV-005-f,
+PRIV-004-c, PRIV-004-d and AUTH-002-b to AUTH-002-e, recorded at `b5b1a4d`, each failed the test
+changed, and at `9351a87`, before the change, only PRIV-005-d failed it, in one row
+(`docs/verification/README.md`, "Hosting gaps that review group 14 left for later"). One kind changes:
+`CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` is now `behavior,
+known answer` (README §3.1 now names the authority, as Edwin West chose), so SM-AUTH-002's kind in the
+coverage matrix is `behavior, known answer`.
+- Group 20's first is the close call on kind: decided as the reviewer did for the `CertificateSetTests`
+  test, and by Edwin West as `behavior` for the other three ("Changes after the review").
+- The second was real and new: the "one entry" check counted only entries holding the thumbprint's
+  start. `b5b1a4d` also checks that the server's own log has that one entry, group 21 reviewed the
+  method again, and break PRIV-005-f (a second entry with the reason alone) fails it there.
+- The third is as the name says: "without repeating the request" is about the answer; the requests
+  have no body or query, and that the logs hold no card number is checked by
+  `ServerScoreTests.ACardNumber_Is400_AndNeverRepeated`. No change.
+- The fourth is as designed: the reader's message is used only to show that it is absent, and the
+  test checks it is long enough to find. No change.
+- The fifth is as designed: the tool prints the authority first and the server second
+  (`tools/SecretModel.TestCerts/Program.cs`), and a change to that order fails the test. No change.
+- Group 21's first is the close call on kind, decided as the reviewer did. Its second is real but
+  harmless, as it says: the guard withholds an entry holding the card-number CN, and the whole-entry
+  check catches a logged subject. Its third needs no change.

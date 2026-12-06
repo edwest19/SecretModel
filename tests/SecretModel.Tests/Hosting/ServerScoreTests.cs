@@ -1,6 +1,7 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; content types compared with the
 // documented type, and the broken-request test given rows that break two rules, 2026-12-04 (PR F,
-// Hosting). AI-generated.
+// Hosting); the damaged-profile test checks that the reader's message is never logged, 2026-12-06
+// (review group 14, left for later). AI-generated.
 //
 // End-to-end tests of POST /v1/score (README §3.2) over real TLS on 127.0.0.1: a cold start gives
 // the documented answer byte for byte (SM-SCORE-005; docs/formats/score-response-v1.md); a warm
@@ -350,7 +351,11 @@ public sealed class ServerScoreTests
         RunningServer server = await RunningServer.StartAsync();
         string path = new FileModelStore(server.ModelFolder).PathFor(new ProfileKey("client-a", Cus, Card));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        await File.WriteAllTextAsync(path, "{\"format\":\"not a profile\"}");
+        const string Damaged = "{\"format\":\"not a profile\"}";
+        await File.WriteAllTextAsync(path, Damaged);
+        // What the profile reader says about this file, so the test can check that its message never
+        // reaches the log: the file's own text isn't in it.
+        string message = Assert.ThrowsExactly<InvalidDataException>(() => CardProfileFile.Read(Encoding.UTF8.GetBytes(Damaged))).Message;
         HttpResponseMessage response;
         using (HttpClient client = server.Client(TestPki.ClientA))
         {
@@ -364,6 +369,8 @@ public sealed class ServerScoreTests
         Assert.AreEqual("{\"error\":\"internal\"}", await response.Content.ReadAsStringAsync());
         Assert.Contains("(System.IO.InvalidDataException)", server.Logs.All);
         Assert.DoesNotContain("not a profile", server.Logs.All);
+        Assert.IsGreaterThan(20, message.Length, "The reader's message is long enough to find.");
+        Assert.DoesNotContain(message, server.Logs.All, "The exception's message is never logged.");
         response.Dispose();
     }
 

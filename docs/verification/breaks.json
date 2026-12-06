@@ -2111,5 +2111,125 @@
     "new": "Write-Output \"Can't run: -JournalFolder isn't a folder.\"\n    Write-Output (\"Folder: \" + $JournalFolder)\n"
    }
   ]
+ },
+ {
+  "id": "PRIV-005-c",
+  "requirement": "SM-PRIV-005",
+  "what": "the log guard adds each exception's message after its type name",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/LogGuard.cs",
+    "old": "text += $\" ({exception.GetType().FullName})\";",
+    "new": "text += $\" ({exception.GetType().FullName}) {exception.Message}\";"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-005-d",
+  "requirement": "SM-PRIV-005",
+  "what": "a rejected certificate's log line also names its issuer",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "its SHA-256 thumbprint starts {Thumbprint}.\",\n                check.Rejection, certificate.GetCertHashString(HashAlgorithmName.SHA256)[..LoggedThumbprintCharacters]);",
+    "new": "its SHA-256 thumbprint starts {Thumbprint}. Issuer {Issuer}.\",\n                check.Rejection, certificate.GetCertHashString(HashAlgorithmName.SHA256)[..LoggedThumbprintCharacters], certificate.Issuer);"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-005-e",
+  "requirement": "SM-PRIV-005",
+  "what": "a rejected certificate's log line also gives its serial number",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "its SHA-256 thumbprint starts {Thumbprint}.\",\n                check.Rejection, certificate.GetCertHashString(HashAlgorithmName.SHA256)[..LoggedThumbprintCharacters]);",
+    "new": "its SHA-256 thumbprint starts {Thumbprint}. Serial {Serial}.\",\n                check.Rejection, certificate.GetCertHashString(HashAlgorithmName.SHA256)[..LoggedThumbprintCharacters], certificate.SerialNumber);"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-004-c",
+  "requirement": "SM-PRIV-004",
+  "what": "every error answer has a header that repeats the request's path",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "        context.Response.StatusCode = status;\n        context.Response.ContentType = JsonType;",
+    "new": "        context.Response.StatusCode = status;\n        context.Response.Headers[\"X-Path\"] = context.Request.Path.Value;\n        context.Response.ContentType = JsonType;"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-002-b",
+  "requirement": "SM-AUTH-002",
+  "what": "the test authority's name is CN=Some Other CA",
+  "edits": [
+   {
+    "file": "tools/SecretModel.TestCerts/TestCertificates.cs",
+    "old": "public const string AuthorityName = \"CN=SecretModel Test CA\";",
+    "new": "public const string AuthorityName = \"CN=Some Other CA\";"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-002-c",
+  "requirement": "SM-AUTH-002",
+  "what": "server.pfx leaves out the computer's name",
+  "edits": [
+   {
+    "file": "tools/SecretModel.TestCerts/Program.cs",
+    "old": "CreateServer(authority, notBefore, notAfter, Environment.MachineName.ToLowerInvariant());",
+    "new": "CreateServer(authority, notBefore, notAfter);"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-002-d",
+  "requirement": "SM-AUTH-002",
+  "what": "server.pfx is issued by another authority, not ca.cer",
+  "edits": [
+   {
+    "file": "tools/SecretModel.TestCerts/Program.cs",
+    "old": "CreateServer(authority, notBefore, notAfter, Environment",
+    "new": "CreateServer(TestCertificates.CreateAuthority(notBefore, notAfter), notBefore, notAfter, Environment"
+   }
+  ]
+ },
+ {
+  "id": "AUTH-002-e",
+  "requirement": "SM-AUTH-002",
+  "what": "server.pfx is valid for six months, not a year",
+  "edits": [
+   {
+    "file": "tools/SecretModel.TestCerts/Program.cs",
+    "old": "CreateServer(authority, notBefore, notAfter, Environment",
+    "new": "CreateServer(authority, notBefore, now.AddMonths(6), Environment"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-004-d",
+  "requirement": "SM-PRIV-004",
+  "what": "a 404 or 405 answer has a header that repeats the request's path",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "                context.HttpContext.Response.ContentType = JsonType;",
+    "new": "                context.HttpContext.Response.Headers[\"X-Path\"] = context.HttpContext.Request.Path.Value;\n                context.HttpContext.Response.ContentType = JsonType;"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-005-f",
+  "requirement": "SM-PRIV-005",
+  "what": "a rejected certificate also gets a second log entry, with its reason alone",
+  "edits": [
+   {
+    "file": "src/SecretModel.Api/Hosting/ServerHost.cs",
+    "old": "            await WriteErrorAsync(context, StatusCodes.Status403Forbidden, \"certificate_not_accepted\");",
+    "new": "            context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ServerHost).FullName!).LogInformation(\"Refused: {Reason}.\", check.Rejection);\n            await WriteErrorAsync(context, StatusCodes.Status403Forbidden, \"certificate_not_accepted\");"
+   }
+  ]
  }
 ]
