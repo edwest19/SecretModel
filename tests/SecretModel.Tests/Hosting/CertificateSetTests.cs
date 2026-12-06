@@ -1,5 +1,7 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; one test renamed to what it checks
-// (the validator, not the server), 2026-12-04 (PR F, Hosting). AI-generated.
+// (the validator, not the server), 2026-12-04 (PR F, Hosting); the authority's name taken from README
+// §3.1, and the server certificate's names, validity and issuer checked, 2026-12-06 (review group 14,
+// left for later). AI-generated.
 //
 // Tests for tools/SecretModel.TestCerts (README §3.1): it writes a set of test certificates the
 // server accepts, only into an empty folder outside any git repository (SM-OPS-002: certificate
@@ -7,6 +9,7 @@
 // it never repeats when one is wrong (SM-PRIV-004). Each test uses its own new folder under the
 // system temp folder and deletes it afterwards.
 
+using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using SecretModel.Api.Hosting;
 using SecretModel.TestCerts;
@@ -43,10 +46,19 @@ public sealed class CertificateSetTests
             Directory.GetFiles(folder).Select(Path.GetFileName).ToArray());
         using X509Certificate2 authority = X509CertificateLoader.LoadCertificateFromFile(Path.Combine(folder, "ca.cer"));
         using X509Certificate2 server = X509CertificateLoader.LoadPkcs12FromFile(Path.Combine(folder, "server.pfx"), TestPki.Password);
-        Assert.AreEqual(TestCertificates.AuthorityName, authority.Subject);
+        Assert.AreEqual(ReadmeAuthorityName, authority.Subject);
         Assert.IsTrue(server.HasPrivateKey);
         Assert.AreEqual("CN=localhost", server.Subject);
         Assert.Contains($"SHA-256 {TestCertificates.Sha256Thumbprint(server)}", lines[1]);
+
+        // server.pfx: for localhost, 127.0.0.1, ::1 and the computer's name, valid for a year, and
+        // issued by ca.cer (README §3.1).
+        X509SubjectAlternativeNameExtension names = server.Extensions.OfType<X509SubjectAlternativeNameExtension>().Single();
+        CollectionAssert.AreEquivalent(new[] { "localhost", Environment.MachineName.ToLowerInvariant() }, names.EnumerateDnsNames().ToArray());
+        CollectionAssert.AreEquivalent(new[] { IPAddress.Loopback, IPAddress.IPv6Loopback }, names.EnumerateIPAddresses().ToArray());
+        Assert.IsLessThan(1.0, Math.Abs((now.AddMinutes(-5).UtcDateTime - server.NotBefore.ToUniversalTime()).TotalSeconds));
+        Assert.IsLessThan(1.0, Math.Abs((now.AddYears(1).UtcDateTime - server.NotAfter.ToUniversalTime()).TotalSeconds));
+        Assert.IsTrue(IssuedBy(authority, server, now), "server.pfx chains to ca.cer.");
         foreach (string client in new[] { "client-a", "client-b" })
         {
             using X509Certificate2 withKey = X509CertificateLoader.LoadPkcs12FromFile(Path.Combine(folder, client + ".pfx"), TestPki.Password);
@@ -61,6 +73,20 @@ public sealed class CertificateSetTests
             Assert.IsLessThan(1.0, Math.Abs((now.AddYears(1).UtcDateTime - withKey.NotAfter.ToUniversalTime()).TotalSeconds));
             Assert.IsTrue(lines.Any(l => l.StartsWith(client + ".pfx", StringComparison.Ordinal) && l.EndsWith("SHA-256 " + thumbprint, StringComparison.Ordinal)));
         }
+    }
+
+    // README §3.1 names the test authority; written out here, never taken from the tool.
+    private const string ReadmeAuthorityName = "CN=SecretModel Test CA";
+
+    // Whether the certificate chains to the authority alone, trusted as the only root, at the given time.
+    private static bool IssuedBy(X509Certificate2 authority, X509Certificate2 certificate, DateTimeOffset now)
+    {
+        using var chain = new X509Chain();
+        chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+        chain.ChainPolicy.CustomTrustStore.Add(authority);
+        chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+        chain.ChainPolicy.VerificationTime = now.UtcDateTime;
+        return chain.Build(certificate) && chain.ChainElements.Count == 2;
     }
 
     [TestMethod]

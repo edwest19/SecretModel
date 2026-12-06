@@ -93,7 +93,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 415 of 420.** Source text only: 0. Not reviewed: 5.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -173,7 +173,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CertificateSetTests.Problem_RefusesABadClientId_WithoutRepeatingIt` | behavior | no | A client id that breaks the client-id rule (card number, space, path, empty) gives one fixed message that does not contain the id. |
 | `CertificateSetTests.Problem_RefusesAFolderInsideAGitRepository` | behavior | no | A target folder at or below a folder holding a `.git` folder or `.git` file is refused with the fixed message. |
 | `CertificateSetTests.Problem_RefusesAFolderThatIsNotEmpty` | behavior | no | A folder that already holds something is refused with the fixed message. |
-| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | behavior | no | Runs the TestCerts tool's `CertificateSet.Write`. Checks the six files it writes, the authority subject, the server's private key and `CN=localhost`, and that each client `.pfx`/`.cer` pair has the same thumbprint. Each client is accepted by the real `ClientCertificateValidator` as its own client id, is valid from now minus 5 minutes to now plus 1 year, and has its thumbprint printed. |
+| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | not reviewed |  |  |
 | `ClientCertificateValidatorTests.Check_AcceptsAnAllowlistedCertificateFromTheAuthority_AsItsCommonName` | behavior | no | An allowlisted, authority-issued, currently valid certificate is accepted with its CN as the client id and no rejection. |
 | `ClientCertificateValidatorTests.Check_AcceptsTheLongestClientId` | behavior | no | A 64-character CN is accepted as the client id and a 65-character one is refused as NotAClientId. |
 | `ClientCertificateValidatorTests.Check_MatchesAThumbprintWrittenInLowercase` | behavior | no | An allowlist entry written in lowercase hex matches the certificate's uppercase SHA-256 thumbprint. |
@@ -460,7 +460,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` | behavior | no | Posts broken scoring bodies over real TLS, including rows that break two rules and are written in reverse order so that the rule checked first comes last in the text. Checks for 400, the documented content type and the exact body `{"error":"invalid_request","reason":...}` naming the first broken rule in the order of `docs/formats/journal-v1.md`. |
 | `ServerScoreTests.ACardNumber_Is400_AndNeverRepeated` | behavior | no | A card number in a token property (plain, tok_-prefixed, spaced) gets 400 PossibleCardNumber, and "1111" is in neither the response headers nor the server's logs. |
 | `ServerScoreTests.AContentTypeOtherThanJson_Is415` | behavior | no | No content type, or any type other than application/json with at most charset=utf-8, gets 415 with the unsupported_media_type body. |
-| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | Writes a profile file that isn't a valid profile, then scores that card over real TLS. Checks for 500, the documented content type and the exact body `{"error":"internal"}`, that the log names `(System.IO.InvalidDataException)`, and that the log does not hold the file's text. |
+| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | not reviewed |  |  |
 | `ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens` | behavior, known answer | no | client-b gets the documented cold start (example C of docs/formats/score-response-v1.md) for tokens only client-a trained; once both train, each gets the scorer's answer for its own profile, and the two differ. |
 | `ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | An exception thrown by an endpoint gives 500 `{"error":"internal"}`, logged by exception type without its message. |
 | `ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | behavior, known answer | no | Scores a card with no profile over real TLS. Checks for 200, the documented content type and a body identical byte for byte to example C of `docs/formats/score-response-v1.md` (`ScoreResponseTests.ExampleC`, whose byte count and SHA-256 hash were computed by Python, as the document says). |
@@ -502,9 +502,9 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse` | behavior | no | `GET /health` with no certificate, an allowlisted certificate, an unlisted one and one whose CN is a card number. Each must give 200, the documented content type, the exact body `{"status":"ok"}` and no `Server` header. |
 | `ServerTests.LocalhostAddress_IsServed` | behavior | no | A server set to https://localhost on a free port listens on that port and answers /health and the client-id endpoint. |
 | `ServerTests.MicrosoftLogs_AreOnlyWarningsOrWorse` | behavior | no | Across start, a few requests and stop, no Microsoft.* entry below Warning reaches the log. |
-| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | behavior | no | Requests with no client certificate, over several methods and paths (including one that holds a test card number). Each must give 401, the documented content type and the exact body `{"error":"certificate_required"}`. |
-| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | behavior | no | Presents certificates that are unlisted, from another authority, self-signed, expired, not yet valid, or have a card-number CN. Each must give 403 with the exact `certificate_not_accepted` body. The log must hold the reason and the first 12 characters of the thumbprint, but not the full thumbprint or the CN. |
-| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | behavior | no | An authenticated `GET` to an unknown path that holds a test card number. It must give 404, the documented content type and the exact body `{"error":"not_found"}`. |
+| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | not reviewed |  |  |
+| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | not reviewed |  |  |
+| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | not reviewed |  |  |
 | `ServerTests.WrongMethodOnHealth_Is405` | behavior | no | `POST /health` with no certificate. It must give 405, the documented content type and the exact body `{"error":"method_not_allowed"}`. |
 | `SplitMix64Tests.Outputs_MatchThePublishedReference` | behavior, known answer | no | 50 outputs from the published seed match splitmix64.json, copied from the rand_xoshiro crate's test of the reference splitmix64.c. |
 | `SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53` | behavior | no | For 1,000 draws, NextUnitInterval equals ((NextUInt64 >> 11) + 1) / 2^53 from a twin generator and lies in (0, 1]. |

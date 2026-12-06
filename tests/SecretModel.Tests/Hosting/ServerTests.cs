@@ -1,6 +1,8 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-27; the Development test checks the
 // whole error body, 2026-12-03, after the independent review; content types compared with the
-// documented type, 2026-12-04 (PR F, Hosting). AI-generated.
+// documented type, 2026-12-04 (PR F, Hosting); the answers' headers checked for a repeated path, and
+// a rejected certificate's log entry checked whole, 2026-12-06 (review group 14, left for later).
+// AI-generated.
 //
 // End-to-end tests of the Home-mode server (README §3.1) over real TLS on 127.0.0.1: /health needs
 // no certificate (SM-AUTH-001, SM-OPS-001); every other request needs a handshake certificate that
@@ -64,6 +66,12 @@ public sealed class ServerTests
         Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual(CertificateRequired, await response.Content.ReadAsStringAsync());
+        string headers = response.Headers.ToString() + response.Content.Headers;
+        Assert.DoesNotContain("1111", headers);
+        if (path.Length > 1)
+        {
+            Assert.DoesNotContain(path, headers, "No header repeats the path.");
+        }
     }
 
     [TestMethod]
@@ -126,6 +134,17 @@ public sealed class ServerTests
         Assert.Contains($"({reason}); its SHA-256 thumbprint starts {thumbprint[..12]}.", logs);
         Assert.DoesNotContain(thumbprint, logs, "Only 12 characters, which can't hold 13 digits in a row.");
         Assert.DoesNotContain(TestPki.CommonNameOf(certificate), logs, "The subject is never logged.");
+
+        // One warning, holding the reason and the thumbprint's start and nothing else about the
+        // certificate (README §3.1): not its issuer, serial number or subject.
+        string[] entries = [.. server.Logs.Entries.Where(e => e.Contains(thumbprint[..12], StringComparison.Ordinal))];
+        Assert.HasCount(1, entries);
+        Assert.AreEqual(
+            $"Warning {typeof(ServerHost).FullName}: A client certificate was not accepted ({reason}); its SHA-256 thumbprint starts {thumbprint[..12]}. ",
+            entries[0]);
+        Assert.DoesNotContain(certificate.SerialNumber, logs, "The serial number is never logged.");
+        Assert.DoesNotContain(certificate.GetNameInfo(X509NameType.SimpleName, forIssuer: true), logs, "The issuer is never logged.");
+        Assert.DoesNotContain(certificate.Subject, logs, "The subject is never logged.");
     }
 
     [TestMethod]
@@ -241,6 +260,9 @@ public sealed class ServerTests
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
         Assert.AreEqual(RunningServer.JsonType, response.Content.Headers.ContentType?.ToString());
         Assert.AreEqual("{\"error\":\"not_found\"}", await response.Content.ReadAsStringAsync());
+        string headers = response.Headers.ToString() + response.Content.Headers;
+        Assert.DoesNotContain("1111", headers);
+        Assert.DoesNotContain("/v1/", headers, "No header repeats the path.");
     }
 
     [TestMethod]

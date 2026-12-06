@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.40 by Claude Opus 5.5, 2026-11-25 to 2026-12-04. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.41 by Claude Opus 5.5, 2026-11-25 to 2026-12-06. AI-generated. -->
 
 # SecretModel
 
@@ -71,7 +71,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.40
+**Version:** 0.41
 **Date:** 2026-12-04
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -214,7 +214,8 @@ of the server, not `dotnet run`, which would build again. Stopping with Ctrl+C i
 dotnet run -c Release --project tools/SecretModel.TestCerts -- <folder> [client id ...]
 ```
 
-Into a new or empty folder outside any git repository, it writes `ca.cer` (the test authority),
+Into a new or empty folder outside any git repository, it writes `ca.cer` (the test authority,
+`CN=SecretModel Test CA`),
 `server.pfx` (for `localhost`, `127.0.0.1`, `::1` and the computer's name), and `<client id>.pfx`
 and `<client id>.cer` for each client (`client-a` and `client-b` if none are given), then prints
 their SHA-256 thumbprints. RSA 2048 with SHA-256, valid for a year. The `.pfx` files use the
@@ -1099,6 +1100,17 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.41 (2026-12-06)**
+- Hosting gaps that review group 14 left for later are closed; no requirement changes. §3.1 names the
+  test authority, `CN=SecretModel Test CA`, so `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts`
+  checks the name against the README, not the tool's own constant, and also checks `server.pfx`'s
+  names (`localhost`, `127.0.0.1`, `::1`, the computer's name), its year of validity and that `ca.cer`
+  issued it. `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` checks that the
+  profile reader's message is never logged. `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged`
+  checks the whole warning and that the certificate's issuer, serial number and subject are never
+  logged. `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` and
+  `UnknownPath_Is404_WithoutRepeatingIt` check the answer's headers too.
 
 **v0.40 (2026-12-04)**
 - Verification and Privacy tests that couldn't catch their own fault, found by the independent
