@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault); groups 20 and 21 added 2026-12-06 (the Hosting gaps group 14 left for later). AI-generated. -->
 
 # Independent review of the tests
 
@@ -31,6 +31,8 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   Harness tests that couldn't catch their own fault, at `86feab1` (#42). Group 18 reviewed the eight
   methods changed for the Verification and Privacy tests that couldn't catch their own fault, at
   `62eb3bb`, and group 19 the one of them changed again after group 18's sixth finding, at `9fdc0b0` (#43).
+  Group 20 reviewed the five methods changed for the Hosting gaps that group 14 left for later, at
+  `5b7f208`, and group 21 the one of them changed again after group 20's second finding, at `b5b1a4d`.
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -68,6 +70,12 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 13 | One of them, widened after group 12 (#38) | 1 |
 | 14 | Twelve methods changed for the Hosting tests that couldn't catch their own fault (#39) | 12 |
 | 15 | Six methods changed for the Storage and Journal tests that couldn't catch their own fault (#40) | 6 |
+| 16 | Eight methods changed for the Scoring and HMM tests that couldn't catch their own fault (#41) | 8 |
+| 17 | Seven methods changed for the Harness tests that couldn't catch their own fault (#42) | 7 |
+| 18 | Eight methods changed for the Verification and Privacy tests that couldn't catch their own fault (#43) | 8 |
+| 19 | One of them, changed again after group 18 (#43) | 1 |
+| 20 | Five methods changed for the Hosting gaps that group 14 left for later | 5 |
+| 21 | One of them, changed again after group 20 | 1 |
 
 ## Changes after the review
 
@@ -93,7 +101,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 415 of 420.** Source text only: 0. Not reviewed: 5.
+**Reviewed: 417 of 420.** Source text only: 0. Not reviewed: 3.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -173,7 +181,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CertificateSetTests.Problem_RefusesABadClientId_WithoutRepeatingIt` | behavior | no | A client id that breaks the client-id rule (card number, space, path, empty) gives one fixed message that does not contain the id. |
 | `CertificateSetTests.Problem_RefusesAFolderInsideAGitRepository` | behavior | no | A target folder at or below a folder holding a `.git` folder or `.git` file is refused with the fixed message. |
 | `CertificateSetTests.Problem_RefusesAFolderThatIsNotEmpty` | behavior | no | A folder that already holds something is refused with the fixed message. |
-| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | not reviewed |  |  |
+| `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` | behavior, known answer | no | Runs `CertificateSet.Write` and checks the six files, the authority's subject, the server certificate's CN, DNS and IP names, one-year validity and chain to `ca.cer`, and that each client certificate has a key, matches its `.cer`, is accepted by `ClientCertificateValidator` with its own CN as client id, and is printed with its thumbprint; the file names, `CN=SecretModel Test CA`, the server names and the validity come from README §3.1. |
 | `ClientCertificateValidatorTests.Check_AcceptsAnAllowlistedCertificateFromTheAuthority_AsItsCommonName` | behavior | no | An allowlisted, authority-issued, currently valid certificate is accepted with its CN as the client id and no rejection. |
 | `ClientCertificateValidatorTests.Check_AcceptsTheLongestClientId` | behavior | no | A 64-character CN is accepted as the client id and a 65-character one is refused as NotAClientId. |
 | `ClientCertificateValidatorTests.Check_MatchesAThumbprintWrittenInLowercase` | behavior | no | An allowlist entry written in lowercase hex matches the certificate's uppercase SHA-256 thumbprint. |
@@ -503,7 +511,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerTests.LocalhostAddress_IsServed` | behavior | no | A server set to https://localhost on a free port listens on that port and answers /health and the client-id endpoint. |
 | `ServerTests.MicrosoftLogs_AreOnlyWarningsOrWorse` | behavior | no | Across start, a few requests and stop, no Microsoft.* entry below Warning reaches the log. |
 | `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | not reviewed |  |  |
-| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | not reviewed |  |  |
+| `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | behavior | no | Starts a real Home-mode server over TLS and presents six refused certificates (unlisted, other authority, self-signed, expired, not yet valid, CN holding a card number). Each gets 403 `{"error":"certificate_not_accepted"}` with the JSON content type. The server writes exactly one log entry, a Warning that matches the expected text in full and names only the rejection reason and the first 12 characters of the SHA-256 thumbprint. The logs never hold the full thumbprint, the CN, the subject, the issuer or the serial number. |
 | `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | not reviewed |  |  |
 | `ServerTests.WrongMethodOnHealth_Is405` | behavior | no | `POST /health` with no certificate. It must give 405, the documented content type and the exact body `{"error":"method_not_allowed"}`. |
 | `SplitMix64Tests.Outputs_MatchThePublishedReference` | behavior, known answer | no | 50 outputs from the published seed match splitmix64.json, copied from the rand_xoshiro crate's test of the reference splitmix64.c. |
@@ -729,6 +737,20 @@ None.
 - Kind, close call: `inspection` alone, not `behavior`. The test runs nothing in `src/` or `tools/`. It parses a record (review.md) and uses reflection on the test assembly's `TestCategory` attributes (CoverageMatrixTests.cs lines 300-348 and 582-606). It reads no source code as text, so it is not `source rule`.
 - `CoverageMatrixTests.EveryReviewEntry_HoldsAllowedValues_AndAReviewedOneSaysWhatItChecks` (CoverageMatrixTests.cs line 335): "says what it checks" is checked only as `WhatItChecks.Length == 0`. Any non-empty text, even one character, passes, so the name claims a little more than the assertion checks. The other checks the test makes (lines 316-344) can each fail.
 - The same test passes trivially if review.md's table has no rows (the loop at line 304 then runs zero times). An empty review is caught only by the sibling test `TheReview_ListsEveryTestMethod_OnceInOrdinalOrder`, not by this one.
+
+### Group 20: five methods changed for the Hosting gaps that group 14 left for later
+
+- Close call on `known answer` for all five rows. None uses golden vectors; each compares exact output with text written out in README §3.1 (the error bodies `{"error":"certificate_required"}`, `{"error":"certificate_not_accepted"}`, `{"error":"not_found"}`, `{"error":"internal"}`, the content type, and for `CertificateSetTests` the file names, `CN=SecretModel Test CA`, the server's names and the one-year validity). The brief counts "bytes and examples documented in the README", so I counted them. Only `CertificateSetTests` names its source in the test (`ReadmeAuthorityName`, CertificateSetTests.cs line 78, and the comment at lines 54-55). The server tests write the strings as constants without citing the README (ServerTests.cs lines 24-25, 262; ServerScoreTests.cs line 369). If a README contract string does not count as an independent known answer, all five rows are `behavior` only.
+- `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` (ServerTests.cs lines 140-147): the "only one entry" check counts only entries that hold the thumbprint's first 12 characters. A second entry about the same certificate without the thumbprint, such as one holding only the reason, would not be caught. The absence checks cover the subject, CN, serial number, issuer and full thumbprint, but not other certificate fields. The exact log line it expects (line 143) is not given word for word in the README, which says only "one warning with the reason and the first 12 characters". So that part is behavior, not a known answer. The test also never checks the response headers for the CN or thumbprint.
+- `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` (ServerTests.cs lines 69-74): "without repeating the request" is checked only in the response headers (`1111` and the path) and through the exact body. The logs are not checked, and none of the requests has a body or query to repeat. The name is right for the answer only.
+- `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` (ServerScoreTests.cs line 358): the message it checks is missing from the log is taken from `CardProfileFile.Read`, the code under test. It is used only for an absence check, and line 372 makes sure the message is not trivially short, so this is acceptable. "Logged by type only" is checked as "the type appears and the message does not". It does not check that the entry holds nothing else.
+- `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` (CertificateSetTests.cs line 52): the server's thumbprint is checked only in `lines[1]`, which assumes the output order without saying so. The `IssuedBy` helper (lines 82-90) checks the chain with the test's own code, independent of the tool, which is good.
+
+### Group 21: one of them, changed again after group 20
+
+- Kind: `behavior` only, not `known answer`. The expected 403 body, the content type and the 12-character rule come from README §3.1. But README §3.1 gives no wording for the warning. The exact entry the test expects (ServerTests.cs lines 143-145) and the reason names (the `CertificateRejection` values in the DataRows, lines 115-120) come from the code's own message and enum. So a renamed or reworded reason would be accepted as long as the test changed with it. The test computes the expected thumbprint with `TestCertificates.Sha256Thumbprint` (tools/SecretModel.TestCerts/TestCertificates.cs line 76). That method calls .NET's `GetCertHashString(SHA256)`, the same .NET call the server uses (src/SecretModel.Api/Hosting/ServerHost.cs line 159). This is not the server's own logic, but it is not an independent source either.
+- Weak assertion (ServerTests.cs line 136): for the `card number name` row, `DoesNotContain(CommonNameOf(certificate), logs)` would pass even if the server logged the CN. The log guard would hold the entry back as `log entry withheld`, so the CN would never reach the captured text. A logged subject would still be caught by the exact-match assertion at lines 143-145, so the test as a whole can still fail. Line 136 on its own adds nothing for that row.
+- Name versus checks: "Only ... are logged" is checked for entries holding the thumbprint start and for the `ServerHost` category (lines 140-142). Entries from other categories are checked only for the absence of the full thumbprint, the CN, the serial number, the issuer and the subject (lines 135-136 and 146-148). That fits the name well enough. No other problems found.
 
 ## How Claude checked the findings
 

@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06. AI-generated. -->
 
 # Verification records
 
@@ -269,4 +269,30 @@ added after OPS-003-d showed that `_ = typeof(...)` leaves no reference in the a
 under "Breaks nothing caught". Python 3.12 gives the same lowercase hashes as 3.13 (measured
 2026-12-04), so TOK-008-b stands for a table and golden file both regenerated with it. All runs were
 in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite 3.38.0); each
+baseline, 1,151 test cases, passed.
+
+## Hosting gaps that review group 14 left for later
+
+Ten breaks in `breaks.json` were added for the Hosting gaps that review group 14 left for later
+(`review.md`, groups 14, 20 and 21), and recorded in `break-run.json` at `b5b1a4d`. Each failed the
+test this change made catch it. Run the same way at `9351a87`, before the change, with the tests as
+they were, only PRIV-005-d failed that test, and only in the self-signed row, whose issuer is its
+subject:
+
+| Break | What was broken | Failed at `9351a87` | The test changed |
+|---|---|---|---|
+| PRIV-005-c | the log guard adds each exception's message after its type name | 8 cases, but not the test changed | `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` |
+| PRIV-005-d | a rejected certificate's log entry also names its issuer | 1 case: the self-signed row of the test changed | `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` (all 6 rows) |
+| PRIV-005-e | a rejected certificate's log entry also gives its serial number | nothing | the same |
+| PRIV-005-f | a rejected certificate also gets a second log entry, with its reason alone | nothing | the same |
+| PRIV-004-c | every error answer written by `WriteErrorAsync` has a header that repeats the request's path | nothing | `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` |
+| PRIV-004-d | a 404 or 405 answer has a header that repeats the request's path | nothing | `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` |
+| AUTH-002-b | the test authority's name is `CN=Some Other CA` | nothing | `CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` |
+| AUTH-002-c | `server.pfx` leaves out the computer's name | nothing | the same |
+| AUTH-002-d | `server.pfx` is issued by another authority, not `ca.cer` | nothing | the same |
+| AUTH-002-e | `server.pfx` is valid for six months, not a year | nothing | the same |
+
+A server certificate valid for two years was tried first, at `9351a87`: the tool then fails, because
+.NET won't issue a certificate that outlives its authority, so it was replaced by AUTH-002-e. All runs
+were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite 3.38.0); each
 baseline, 1,151 test cases, passed.

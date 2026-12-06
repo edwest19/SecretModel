@@ -191,6 +191,18 @@
     "total_cases": 1151,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "date": "2026-12-06",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1151,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -2876,6 +2888,129 @@
     "ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile"
    ],
    "seconds": 49
+  },
+  {
+   "id": "PRIV-005-c",
+   "requirement": "SM-PRIV-005",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 9,
+   "failed_tests": [
+    "LogGuardTests.AnExceptionReachesTheLogAsItsTypeOnly_AtEveryLevel",
+    "ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly",
+    "ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly",
+    "ServerScoreTests.TheConsole_GetsOnlyGuardedEntries"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "PRIV-005-d",
+   "requirement": "SM-PRIV-005",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 6,
+   "failed_tests": [
+    "ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged"
+   ],
+   "seconds": 44
+  },
+  {
+   "id": "PRIV-005-e",
+   "requirement": "SM-PRIV-005",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 6,
+   "failed_tests": [
+    "ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "PRIV-004-c",
+   "requirement": "SM-PRIV-004",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 6,
+   "failed_tests": [
+    "ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "AUTH-002-b",
+   "requirement": "SM-AUTH-002",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts"
+   ],
+   "seconds": 42
+  },
+  {
+   "id": "AUTH-002-c",
+   "requirement": "SM-AUTH-002",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "AUTH-002-d",
+   "requirement": "SM-AUTH-002",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "AUTH-002-e",
+   "requirement": "SM-AUTH-002",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts"
+   ],
+   "seconds": 44
+  },
+  {
+   "id": "PRIV-004-d",
+   "requirement": "SM-PRIV-004",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "ServerTests.UnknownPath_Is404_WithoutRepeatingIt"
+   ],
+   "seconds": 41
+  },
+  {
+   "id": "PRIV-005-f",
+   "requirement": "SM-PRIV-005",
+   "commit": "b5b1a4db377458fef6a3b3a6d06ea1d7486fc918",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 6,
+   "failed_tests": [
+    "ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged"
+   ],
+   "seconds": 43
   }
  ]
 }
