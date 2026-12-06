@@ -97,11 +97,20 @@ Edwin West's decision, 2026-12-03:
   finding); groups 3 and 8 called them `source rule`. The brief's `behavior` means running code in
   `src/` or `tools/`, and the scanner these tests run is test code in `tests/`.
 
+Edwin West's decision, 2026-12-06:
+
+- **The README's error strings stay `behavior`:** `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly`,
+  `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` and `ServerTests.UnknownPath_Is404_WithoutRepeatingIt`.
+  Group 20 called them `behavior, known answer`, a close call (its first finding), for the error
+  bodies README §3.1 writes out. Groups 1 and 14 called the same strings `behavior`, because they are
+  the rule itself rather than a computed answer, and group 21 chose `behavior` for the same kind of
+  check. One rule for every test that checks them.
+
 The reviewers' other close calls stand as they decided them; their findings say why.
 
 ## The review
 
-**Reviewed: 417 of 420.** Source text only: 0. Not reviewed: 3.
+**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -468,7 +477,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerScoreTests.ABrokenRequest_Is400_WithTheFirstBrokenRule` | behavior | no | Posts broken scoring bodies over real TLS, including rows that break two rules and are written in reverse order so that the rule checked first comes last in the text. Checks for 400, the documented content type and the exact body `{"error":"invalid_request","reason":...}` naming the first broken rule in the order of `docs/formats/journal-v1.md`. |
 | `ServerScoreTests.ACardNumber_Is400_AndNeverRepeated` | behavior | no | A card number in a token property (plain, tok_-prefixed, spaced) gets 400 PossibleCardNumber, and "1111" is in neither the response headers nor the server's logs. |
 | `ServerScoreTests.AContentTypeOtherThanJson_Is415` | behavior | no | No content type, or any type other than application/json with at most charset=utf-8, gets 415 with the unsupported_media_type body. |
-| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | not reviewed |  |  |
+| `ServerScoreTests.ADamagedProfile_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | Puts an unreadable profile where the store looks for client-a's card, posts a score request over real TLS, and checks 500 with the JSON content type and body `{"error":"internal"}` (README §3.1), the log naming `System.IO.InvalidDataException` but holding neither the file's text nor the reader's exception message. |
 | `ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens` | behavior, known answer | no | client-b gets the documented cold start (example C of docs/formats/score-response-v1.md) for tokens only client-a trained; once both train, each gets the scorer's answer for its own profile, and the two differ. |
 | `ServerScoreTests.AnyException_Is500_WithNoDetail_AndLoggedByTypeOnly` | behavior | no | An exception thrown by an endpoint gives 500 `{"error":"internal"}`, logged by exception type without its message. |
 | `ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | behavior, known answer | no | Scores a card with no profile over real TLS. Checks for 200, the documented content type and a body identical byte for byte to example C of `docs/formats/score-response-v1.md` (`ScoreResponseTests.ExampleC`, whose byte count and SHA-256 hash were computed by Python, as the document says). |
@@ -510,9 +519,9 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `ServerTests.Health_AnswersWithAnyOrNoCertificate_AndSaysNothingElse` | behavior | no | `GET /health` with no certificate, an allowlisted certificate, an unlisted one and one whose CN is a card number. Each must give 200, the documented content type, the exact body `{"status":"ok"}` and no `Server` header. |
 | `ServerTests.LocalhostAddress_IsServed` | behavior | no | A server set to https://localhost on a free port listens on that port and answers /health and the client-id endpoint. |
 | `ServerTests.MicrosoftLogs_AreOnlyWarningsOrWorse` | behavior | no | Across start, a few requests and stop, no Microsoft.* entry below Warning reaches the log. |
-| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | not reviewed |  |  |
+| `ServerTests.NoCertificate_Is401_WithoutRepeatingTheRequest` | behavior | no | For seven method and path pairs sent with no client certificate (one path holding a test card number), checks 401 with the JSON content type and body `{"error":"certificate_required"}` (README §3.1), and that no response header holds `1111` or the path. |
 | `ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged` | behavior | no | Starts a real Home-mode server over TLS and presents six refused certificates (unlisted, other authority, self-signed, expired, not yet valid, CN holding a card number). Each gets 403 `{"error":"certificate_not_accepted"}` with the JSON content type. The server writes exactly one log entry, a Warning that matches the expected text in full and names only the rejection reason and the first 12 characters of the SHA-256 thumbprint. The logs never hold the full thumbprint, the CN, the subject, the issuer or the serial number. |
-| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | not reviewed |  |  |
+| `ServerTests.UnknownPath_Is404_WithoutRepeatingIt` | behavior | no | With an accepted certificate, `GET /v1/4111111111111111` gives 404 with the JSON content type and body `{"error":"not_found"}` (README §3.1), and no response header holds `1111` or `/v1/`. |
 | `ServerTests.WrongMethodOnHealth_Is405` | behavior | no | `POST /health` with no certificate. It must give 405, the documented content type and the exact body `{"error":"method_not_allowed"}`. |
 | `SplitMix64Tests.Outputs_MatchThePublishedReference` | behavior, known answer | no | 50 outputs from the published seed match splitmix64.json, copied from the rand_xoshiro crate's test of the reference splitmix64.c. |
 | `SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53` | behavior | no | For 1,000 draws, NextUnitInterval equals ((NextUInt64 >> 11) + 1) / 2^53 from a twin generator and lies in (0, 1]. |
@@ -987,3 +996,27 @@ One kind changes: `ReferenceTextTests.TableUnicodeVersion_MatchesTheGoldenFile` 
   older than #43 (group 6's findings 1 to 3 describe how the five SM-VER-002 tests work together): a
   non-empty "What it checks" is all a test can check, and an empty review fails
   `TheReview_ListsEveryTestMethod_OnceInOrdinalOrder`. No change.
+
+Group 20's findings were read against the code at `5b7f208`, and group 21's at `b5b1a4d`. These
+changes closed the Hosting gaps that group 14 left for later; breaks PRIV-005-c to PRIV-005-f,
+PRIV-004-c, PRIV-004-d and AUTH-002-b to AUTH-002-e, recorded at `b5b1a4d`, each failed the test
+changed, and at `9351a87`, before the change, only PRIV-005-d failed it, in one row
+(`docs/verification/README.md`, "Hosting gaps that review group 14 left for later"). One kind changes:
+`CertificateSetTests.Write_MakesAnAuthorityAServerAndClientsTheValidatorAccepts` is now `behavior,
+known answer` (README §3.1 now names the authority, as Edwin West chose), so SM-AUTH-002's kind in the
+coverage matrix is `behavior, known answer`.
+- Group 20's first is the close call on kind: decided as the reviewer did for the `CertificateSetTests`
+  test, and by Edwin West as `behavior` for the other three ("Changes after the review").
+- The second was real and new: the "one entry" check counted only entries holding the thumbprint's
+  start. `b5b1a4d` also checks that the server's own log has that one entry, group 21 reviewed the
+  method again, and break PRIV-005-f (a second entry with the reason alone) fails it there.
+- The third is as the name says: "without repeating the request" is about the answer; the requests
+  have no body or query, and that the logs hold no card number is checked by
+  `ServerScoreTests.ACardNumber_Is400_AndNeverRepeated`. No change.
+- The fourth is as designed: the reader's message is used only to show that it is absent, and the
+  test checks it is long enough to find. No change.
+- The fifth is as designed: the tool prints the authority first and the server second
+  (`tools/SecretModel.TestCerts/Program.cs`), and a change to that order fails the test. No change.
+- Group 21's first is the close call on kind, decided as the reviewer did. Its second is real but
+  harmless, as it says: the guard withholds an entry holding the card-number CN, and the whole-entry
+  check catches a logged subject. Its third needs no change.
