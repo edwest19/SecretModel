@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06; for the Scoring and HMM gaps group 16 left for later, 2026-12-07. AI-generated. -->
 
 # Verification records
 
@@ -296,3 +296,21 @@ A server certificate valid for two years was tried first, at `9351a87`: the tool
 .NET won't issue a certificate that outlives its authority, so it was replaced by AUTH-002-e. All runs
 were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite 3.38.0); each
 baseline, 1,151 test cases, passed.
+
+## Scoring and HMM gaps that review group 16 left for later
+
+Five breaks in `breaks.json` were added for the Scoring and HMM gaps that review group 16 left for
+later (`review.md`, groups 16 and 22), and recorded in `break-run.json` at `9933832`. Each failed the
+test this change made catch it. Run the same way at `9351a87`, before the change, with the tests as
+they were, none of them failed that test:
+
+| Break | What was broken | Failed at `9351a87` | The test changed |
+|---|---|---|---|
+| SCORE-013-c | smoothing swaps the backoff of symbols 2 and 3 | nothing | `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` |
+| SCORE-013-d | smoothing swaps transition columns 1 and 2 | nothing | the same |
+| SCORE-013-e | smoothing reverses pi | 1 case: `FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange` | the same |
+| PRIV-003-c | the profile's recent symbols are each given plus 512 | 23 cases, but not the test changed (the profile reader rejects them) | `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` |
+| PRIV-003-d | the profile's seen symbols are each given plus 512 | 44 cases, but not the test changed | the same |
+
+All runs were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite
+3.38.0); each baseline, 1,151 test cases, passed.

@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault); groups 20 and 21 added 2026-12-06 (the Hosting gaps group 14 left for later). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault); groups 20 and 21 added 2026-12-06 (the Hosting gaps group 14 left for later); group 22 added 2026-12-07 (the Scoring and HMM gaps group 16 left for later). AI-generated. -->
 
 # Independent review of the tests
 
@@ -32,7 +32,9 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   methods changed for the Verification and Privacy tests that couldn't catch their own fault, at
   `62eb3bb`, and group 19 the one of them changed again after group 18's sixth finding, at `9fdc0b0` (#43).
   Group 20 reviewed the five methods changed for the Hosting gaps that group 14 left for later, at
-  `5b7f208`, and group 21 the one of them changed again after group 20's second finding, at `b5b1a4d`.
+  `5b7f208`, and group 21 the one of them changed again after group 20's second finding, at `b5b1a4d`
+  (#45). Group 22 reviewed the two methods changed for the Scoring and HMM gaps that group 16 left for
+  later, at `9933832`.
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -76,6 +78,7 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 19 | One of them, changed again after group 18 (#43) | 1 |
 | 20 | Five methods changed for the Hosting gaps that group 14 left for later | 5 |
 | 21 | One of them, changed again after group 20 | 1 |
+| 22 | Two methods changed for the Scoring and HMM gaps that group 16 left for later | 2 |
 
 ## Changes after the review
 
@@ -171,7 +174,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CardHistoryFileTests.Read_TheDocumentedBytes_GivesTheDocumentedHistory` | behavior, known answer | no | Reading the example in docs/formats/history-v1.md gives seq 0, 1, 5, 999999999999 and symbols 57, 0, 3, 511, the values that document gives. |
 | `CardHistoryFileTests.WriteThenRead_GivesTheSameHistory_AndTheSameBytes` | behavior | no | Histories of 1, 2, 100 and 5000 random entries come back unchanged from Write then Read, and writing them again gives the same bytes. |
 | `CardHistoryFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented history gives the exact 94-byte JSON and the SHA-256 in docs/formats/history-v1.md (computed there with Python). |
-| `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` | behavior | no | Writes a real W = 4 profile with CardProfileFile.Write, parses the JSON, and checks the exact property names and order (top level and model), that each property equals the profile's own part (W, history count, recent and seen symbols, state_before, baseline, the model file), that the only strings are the two format names, and that everything else is numbers. |
+| `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` | behavior | no | Writes a real W = 4 profile with `CardProfileFile.Write` and checks that the JSON has exactly the nine profile properties and seven model properties, in order. It also checks that each property holds the profile's own value (window, history count, recent and seen symbols from 0 to 511, state_before, baseline, and the model as `HmmModelFile` writes it), and that the only strings are the two format names, with everything else a number (SM-PRIV-003). |
 | `CardProfileFileTests.Read_RejectsAProfileThatBreaksARule` | behavior | no | 26 one-place edits of the documented example (format, version, property set or order, window, history, recent, state_before, seen, baseline, nested model) each throw InvalidDataException with the expected message text. |
 | `CardProfileFileTests.Read_RejectsFilesThatAreNotAProfileObject` | behavior | no | Invalid JSON and a JSON array are refused with InvalidDataException and their exact messages. |
 | `CardProfileFileTests.Read_TheDocumentedBytes_GivesTheDocumentedProfile` | behavior, known answer | no | Reading the docs/formats/profile-v1.md example gives that document's window, history, recent, state_before, seen, baseline and model, bit for bit. |
@@ -181,7 +184,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CardProfileTests.FeatureBackoff_IsADistribution_ForEveryState` | behavior, known answer | no | CardProfile.FeatureBackoff sums to 1 and is positive for every state of a real profile, the smoothed rows sum to 1, and a one-hot state gives the exact products of 0.99 + 0.01/size and 0.01/size. Expected values are worked out by hand from the README SM-SCORE-013 formula (mu = 0.01, feature sizes 8, 8, 4, 2). |
 | `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` | behavior | no | CardProfile.Build's model is bit-identical to a model trained on only the oldest 101 of 150 symbols and then smoothed, and the baseline is exactly the sorted per-step log-likelihoods of the 49 held-out transactions. The expected model and baseline are computed with the same code (CreateRandom, Train, Smooth, StepLogLikelihoods). |
 | `CardProfileTests.Options_RejectInvalidSmoothingAndHoldout` | behavior | no | Validate rejects lambda 0 with data held out, lambda 1, holdout 1, mu 0, feature backoff with 256 symbols, alpha 0 and W 0, and accepts lambda 0 with no holdout and uniform backoff with 256 symbols. |
-| `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` | behavior | no | CardProfile.Smooth gives 0.7 x trained emission + 0.3 x the feature backoff at 4 symbols in each of the 5 states, with the backoff recomputed in the test from the README SM-SCORE-013 text, and leaves transitions (column 0) unchanged. The inputs are the code's own trained model. |
+| `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` | behavior | no | Trains an HMM on the first 101 of 150 synthetic transactions, runs `CardProfile.Smooth`, and checks that every emission equals 0.7 x trained + 0.3 x the feature backoff (mu 0.01), within 1e-15. The test recomputes the backoff from the README text of SM-SCORE-013. It also checks that pi and every transition stay unchanged. |
 | `CardProfileTests.TooShortAHistory_IsRejected_AtTheDocumentedMinimum` | behavior, known answer | no | The default minimum history is 14 (worked out in the test's comment from holdout 0.33 and the 10-transaction training minimum, and stated in README section 8.2); Build accepts 14 and refuses 13; the minimum is 10 with no holdout and 12 with W 12. |
 | `CardProfileTests.UnseenCombinationOfHabitualFeatures_IsMorePlausibleThanUnusualFeatures` | behavior | no | After a habitual history, an unseen combination of habitual features gets a window log-likelihood more than 3 above a large night-time online ATM symbol. |
 | `CardProfileTests.WithNothingHeldOut_EveryWindowOfTheHistoryIsInTheBaseline` | behavior | no | With no holdout and W 4, an 80-symbol history gives 77 baseline windows (the count only). |
@@ -761,6 +764,15 @@ None.
 - Weak assertion (ServerTests.cs line 136): for the `card number name` row, `DoesNotContain(CommonNameOf(certificate), logs)` would pass even if the server logged the CN. The log guard would hold the entry back as `log entry withheld`, so the CN would never reach the captured text. A logged subject would still be caught by the exact-match assertion at lines 143-145, so the test as a whole can still fail. Line 136 on its own adds nothing for that row.
 - Name versus checks: "Only ... are logged" is checked for entries holding the thumbprint start and for the `ServerHost` category (lines 140-142). Entries from other categories are checked only for the absence of the full thumbprint, the CN, the serial number, the issuer and the subject (lines 135-136 and 146-148). That fits the name well enough. No other problems found.
 
+### Group 22: two methods changed for the Scoring and HMM gaps that group 16 left for later
+
+1. `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` (tests/SecretModel.Tests/Scoring/CardProfileTests.cs, lines 104-176), close call between `behavior` and `known answer`: I chose `behavior` only. The expected values are not fixed. The test computes them at run time by applying the README formula (lines 134-176, its own code, not `CardProfile.FeatureBackoff`) to the model that the code under test trained. It also builds symbols with `Quantizer.Pack`, which is code under test. This makes it an independent-oracle property check, not a comparison with fixed values from a named source. It is still a strong test. One limit: if `Quantizer.Pack` used a wrong bit layout, the helper would follow the same layout and the test would not notice. Line 115 hard-codes 5 states and 512 symbols, so the test relies on the defaults.
+2. `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` (tests/SecretModel.Tests/Scoring/CardProfileFileTests.cs, lines 96-170), close call: I chose `behavior` only. The fixed property-name lists on lines 103-114 match the locked format, but they are structural checks. Every value check compares the file with the profile's own fields or with `HmmModelFile.Write`, which is code under test (line 132). Two smaller points:
+   - The second item of each `allowed` tuple ("format name", "model parameter" and so on, lines 103-110) is never asserted. It is documentation only, so it adds nothing a broken writer could fail.
+   - The final count check, `IsGreaterThan(2000, numbers)` (line 169), is a weak lower bound. The real checks are the property list, the per-value equalities and the check that the only strings are the format names.
+
+   The name fits what the test checks.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -1020,3 +1032,15 @@ coverage matrix is `behavior, known answer`.
 - Group 21's first is the close call on kind, decided as the reviewer did. Its second is real but
   harmless, as it says: the guard withholds an entry holding the card-number CN, and the whole-entry
   check catches a logged subject. Its third needs no change.
+
+Group 22's findings were read against the code at `9933832`. That change closed the Scoring and HMM
+gaps that group 16 left for later; breaks SCORE-013-c to SCORE-013-e, PRIV-003-c and PRIV-003-d,
+recorded at `9933832`, each failed the test changed, and at `9351a87`, before the change, none of them
+failed it (`docs/verification/README.md`, "Scoring and HMM gaps that review group 16 left for later").
+No kind changes.
+- The first and second are the close calls on kind, decided as the reviewer did; both tests were
+  `behavior` before. On the first's limit: `Quantizer.Pack`'s layout has its own known-answer
+  tests (SM-QNT-001 and SM-QNT-006, against the Python reference), and five states and 512 symbols
+  are the model's documented sizes (README §6.1).
+- The second's smaller points are older and were read before: the labels name what each value check
+  shows (group 16's fifth), and the count is a floor under the checks that matter. No change.

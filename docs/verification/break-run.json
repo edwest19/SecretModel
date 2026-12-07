@@ -203,6 +203,18 @@
     "total_cases": 1151,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "9933832af912e78658ac26ba6abc5fcd48ecdc10",
+   "date": "2026-12-07",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1151,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -3009,6 +3021,127 @@
    "failed_cases": 6,
    "failed_tests": [
     "ServerTests.RejectedCertificate_Is403_AndOnlyItsReasonAndThumbprintStartAreLogged"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "SCORE-013-c",
+   "requirement": "SM-SCORE-013",
+   "commit": "9933832af912e78658ac26ba6abc5fcd48ecdc10",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "SCORE-013-d",
+   "requirement": "SM-SCORE-013",
+   "commit": "9933832af912e78658ac26ba6abc5fcd48ecdc10",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 1,
+   "failed_tests": [
+    "CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "SCORE-013-e",
+   "requirement": "SM-SCORE-013",
+   "commit": "9933832af912e78658ac26ba6abc5fcd48ecdc10",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 2,
+   "failed_tests": [
+    "CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture",
+    "FraudScorerTests.Result_HasTheViterbiPath_AndThe5thTo95thPercentileRange"
+   ],
+   "seconds": 42
+  },
+  {
+   "id": "PRIV-003-c",
+   "requirement": "SM-PRIV-003",
+   "commit": "9933832af912e78658ac26ba6abc5fcd48ecdc10",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 24,
+   "failed_tests": [
+    "BlobHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateBlobWithItsOwnVersion",
+    "BlobModelStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "BlobModelStoreTests.NoInProcessState_EachInstanceSeesTheOthersWrites",
+    "BlobModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "BlobModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "BlobModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "BlobModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters",
+    "CardProfileFileTests.Read_TheDocumentedBytes_GivesTheDocumentedProfile",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "CardProfileFileTests.Write_MatchesTheDocumentedBytes",
+    "FileHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateFileWithItsOwnVersionAndLock",
+    "FileModelStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "FileModelStoreTests.NoInProcessState_EachStoreSeesTheOthersWrites",
+    "FileModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "FileModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "FileModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "FileModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "FraudScorerTests.FraudScore_IsFiniteAndIn01_ForEverySymbol_UnderSeveralProfiles",
+    "FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay",
+    "FraudScorerTests.Scoring_DoesNotChangeTheProfile",
+    "FraudScorerTests.ViterbiPath_IsConditionedOnTheHistory_NotOnPi",
+    "FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW",
+    "FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "PRIV-003-d",
+   "requirement": "SM-PRIV-003",
+   "commit": "9933832af912e78658ac26ba6abc5fcd48ecdc10",
+   "build_exit": 0,
+   "total_cases": 1151,
+   "failed_cases": 45,
+   "failed_tests": [
+    "BlobHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateBlobWithItsOwnVersion",
+    "BlobModelStoreTests.ANewInstance_AsAfterARestart_ScoresEverySymbolIdentically",
+    "BlobModelStoreTests.ConcurrentInstances_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "BlobModelStoreTests.NoInProcessState_EachInstanceSeesTheOthersWrites",
+    "BlobModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "BlobModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "BlobModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "BlobModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneBlob",
+    "BlobModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters",
+    "CardProfileFileTests.Read_TheDocumentedBytes_GivesTheDocumentedProfile",
+    "CardProfileFileTests.RoundTrip_OfARealProfile_IsBitExact_AndScoresEverySymbolIdentically",
+    "CardProfileFileTests.Write_MatchesTheDocumentedBytes",
+    "FileHistoryStoreTests.TheHistory_SitsNextToTheProfile_AsASeparateFileWithItsOwnVersionAndLock",
+    "FileModelStoreTests.ANewStore_AsAfterARestart_ScoresEverySymbolIdentically",
+    "FileModelStoreTests.ConcurrentWriters_FromTheSameVersion_ExactlyOneWins_EveryRound",
+    "FileModelStoreTests.NoInProcessState_EachStoreSeesTheOthersWrites",
+    "FileModelStoreTests.Put_ToCreate_FailsWhenAProfileIsAlreadyStored_AndLeavesItUnchanged",
+    "FileModelStoreTests.Put_WithAStaleVersion_Fails_AndLeavesTheNewerProfileUnchanged",
+    "FileModelStoreTests.Readers_DuringWrites_AlwaysSeeAWholeProfile",
+    "FileModelStoreTests.TheModelAndItsLikelihoodHistory_AreInTheOneFile",
+    "FileModelStoreTests.TwoClients_WithTheSameTokens_NeverSeeOrChangeEachOthersProfile",
+    "HarnessScoreTests.Score_AgainstTheRealServer_CountsEveryAnswer_AsTheScorerGivesThem",
+    "HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0",
+    "JournalIngestorTests.ACard_IsTrainedOnlyOnceItHas14Transactions",
+    "JournalIngestorTests.ALaterFile_IsMergedInSeqOrder_AndTheCardIsRetrainedOnItsFullHistory",
+    "JournalIngestorTests.ReprocessingAFile_ChangesNoModelState",
+    "JournalIngestorTests.TheSameSeqWithAnotherSymbol_IsASeqConflict_AndWhatIsStoredStays",
+    "JournalIngestorTests.TwoClients_WithTheSameFile_KeepSeparateHistoriesProfilesAndAuditLogs",
+    "JournalIngestorTests.WhenACardCannotBeSaved_TheFileStaysForRetry_AndTheRetrySkipsWhatWasSaved",
+    "ServerIngestionTests.AFileThatArrivesLater_IsIngestedByALaterRun",
+    "ServerIngestionTests.FilesWaitingAtStart_AreIngested_ThenTheCardIsScoredWarm",
+    "ServerProcessTests.ARestartOfTheServerProcess_ChangesNoAnswer_ByteForByte",
+    "ServerProcessTests.AsEdwinRunsIt_TheServerIngestsAJournalPlacedBeforeItStarts_AndScoresItsCards",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery",
+    "ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly",
+    "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds"
    ],
    "seconds": 43
   }

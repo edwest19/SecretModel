@@ -2231,5 +2231,65 @@
     "new": "            context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ServerHost).FullName!).LogInformation(\"Refused: {Reason}.\", check.Rejection);\n            await WriteErrorAsync(context, StatusCodes.Status403Forbidden, \"certificate_not_accepted\");"
    }
   ]
+ },
+ {
+  "id": "SCORE-013-c",
+  "requirement": "SM-SCORE-013",
+  "what": "smoothing swaps the backoff of symbols 2 and 3",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "b[i, k] = (1 - lambda) * model.Emission(i, k) + lambda * q[k];",
+    "new": "b[i, k] = (1 - lambda) * model.Emission(i, k) + lambda * q[k == 2 ? 3 : k == 3 ? 2 : k];"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-013-d",
+  "requirement": "SM-SCORE-013",
+  "what": "smoothing swaps transition columns 1 and 2",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "a[i, j] = model.Transition(i, j);",
+    "new": "a[i, j] = model.Transition(i, j == 1 ? 2 : j == 2 ? 1 : j);"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-013-e",
+  "requirement": "SM-SCORE-013",
+  "what": "smoothing reverses pi",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "pi[i] = model.Initial(i);",
+    "new": "pi[i] = model.Initial(n - 1 - i);"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-003-c",
+  "requirement": "SM-PRIV-003",
+  "what": "the profile's RecentSymbols gives each symbol plus 512",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "public IReadOnlyList<int> RecentSymbols => recentSymbols;",
+    "new": "public IReadOnlyList<int> RecentSymbols => [.. recentSymbols.Select(s => s + 512)];"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-003-d",
+  "requirement": "SM-PRIV-003",
+  "what": "the profile's SeenSymbols gives each symbol plus 512",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/CardProfile.cs",
+    "old": "public IReadOnlyList<int> SeenSymbols => [.. Enumerable.Range(0, seenSymbols.Length).Where(s => seenSymbols[s])];",
+    "new": "public IReadOnlyList<int> SeenSymbols => [.. Enumerable.Range(0, seenSymbols.Length).Where(s => seenSymbols[s]).Select(s => s + 512)];"
+   }
+  ]
  }
 ]

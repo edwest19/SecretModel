@@ -1,5 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; what each number in the file is,
-// checked 2026-12-04 (PR F, Scoring and HMM). AI-generated.
+// checked 2026-12-04 (PR F, Scoring and HMM); recent and seen checked to be symbols, 0 to 511,
+// 2026-12-07 (review group 16, left for later). AI-generated.
 //
 // Tests for the card profile file (docs/formats/profile-v1.md): README SM-STOR-007 (locked format),
 // SM-STOR-003 (the model and its likelihood history in one file), SM-STOR-005 (a profile read back
@@ -119,6 +120,12 @@ public sealed class CardProfileFileTests
             profile.RecentSymbols.ToArray(), root.GetProperty("recent").EnumerateArray().Select(e => e.GetInt32()).ToArray(), "recent: observation symbols");
         CollectionAssert.AreEqual(
             profile.SeenSymbols.ToArray(), root.GetProperty("seen").EnumerateArray().Select(e => e.GetInt32()).ToArray(), "seen: observation symbols");
+        foreach (string symbols in new[] { "recent", "seen" })
+        {
+            int[] values = [.. root.GetProperty(symbols).EnumerateArray().Select(e => e.GetInt32())];
+            Assert.IsNotEmpty(values, symbols);
+            Assert.IsTrue(values.All(v => v is >= 0 and <= 511), $"{symbols}: observation symbols are 0 to 511 (README SM-QNT-002).");
+        }
         AssertBitIdentical(profile.StateBeforeWindow, [.. root.GetProperty("state_before").EnumerateArray().Select(e => e.GetDouble())], "state_before");
         AssertBitIdentical(profile.Baseline, [.. root.GetProperty("baseline").EnumerateArray().Select(e => e.GetDouble())], "baseline");
         Assert.AreEqual(
