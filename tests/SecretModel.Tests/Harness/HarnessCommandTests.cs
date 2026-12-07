@@ -1,11 +1,13 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated. The bad-arguments
-// test checks every value typed, 2026-12-04 (PR F, Harness).
+// test checks every value typed, 2026-12-04 (PR F, Harness), and runs the tool as its own process in an
+// empty working folder, with the command word checked too, 2026-12-07 (review group 17, left for later).
 //
 // Tests for the harness tool's command line (README §11.1, SM-PS-001): `journal` writes the journal
 // into a folder outside any git repository and prints its path, with the approved defaults (20
 // cards, seed 1, 300 purchases each), and refuses anything else without repeating what was typed.
 // Each test uses its own new folder under the system temp folder and deletes it afterwards.
 
+using System.Diagnostics;
 using SecretModel.Core.Journal;
 using SecretModel.Harness;
 
@@ -83,24 +85,58 @@ public sealed class HarnessCommandTests
     [DataRow("journal --out {out} --seed 1000000000000")]
     [DataRow("journal --out {out} --bogus 1")]
     [DataRow("journal --out {out} --cards 4111111111111111")]
-    public void Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing(string line)
+    [DataRow("export --out {out}")]
+    [DataRow("4111111111111111 --out {out}")]
+    public async Task Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing(string line)
     {
         // Split before putting the folder in, so a folder with a space in its name stays one argument.
         string[] args = [.. line.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(a => a == "{out}" ? root : a)];
-        var (code, output, error) = Run(args);
 
-        Assert.AreEqual(2, code);
+        // The tool runs as its own process, in an empty working folder inside the test's folder, so a
+        // file written relative to where it runs is seen too.
+        string workingFolder = Path.Combine(root, "working");
+        Directory.CreateDirectory(workingFolder);
+        var (code, output, error) = await RunToolAsync(workingFolder, args);
+
+        Assert.AreEqual(2, code, error);
         Assert.AreEqual("", output);
-        Assert.IsEmpty(Directory.GetFileSystemEntries(root));
+        CollectionAssert.AreEqual(new[] { workingFolder }, Directory.GetFileSystemEntries(root), "Nothing is written in the test's folder.");
+        Assert.IsEmpty(Directory.GetFileSystemEntries(workingFolder), "Nothing is written where the tool runs.");
         Assert.DoesNotContain("4111111111111111", error);
         Assert.DoesNotContain("bogus", error);
 
-        // Every value typed is never repeated (README §11.1). A one-character value ("0") can't be
-        // searched for, and the tool's own option names are in its usage text.
-        foreach (string typed in args.Skip(1).Where(a => a.Length > 1 && !KnownOptions.Contains(a)))
+        // Every value typed is never repeated (README §11.1), the command word included. A
+        // one-character value ("0") can't be searched for, and the tool's own command words and option
+        // names are in its usage text.
+        foreach (string typed in args.Where(a => a.Length > 1 && !KnownOptions.Contains(a) && !KnownCommands.Contains(a)))
         {
             Assert.DoesNotContain(typed, error, $"{line}: {typed} is repeated");
         }
+    }
+
+    private static readonly string[] KnownCommands = ["journal", "score", "negative"];
+
+    // The tool as its own process, as Invoke-Harness.ps1 runs it: dotnet SecretModel.Harness.dll.
+    private static async Task<(int Code, string Output, string Error)> RunToolAsync(string workingFolder, string[] args)
+    {
+        var start = new ProcessStartInfo("dotnet")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            WorkingDirectory = workingFolder,
+        };
+        start.ArgumentList.Add(HarnessScript.ToolDll);
+        foreach (string a in args)
+        {
+            start.ArgumentList.Add(a);
+        }
+
+        using Process process = Process.Start(start) ?? throw new InvalidOperationException("dotnet didn't start.");
+        Task<string> output = process.StandardOutput.ReadToEndAsync();
+        Task<string> error = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync().WaitAsync(TimeSpan.FromMinutes(1));
+        return (process.ExitCode, await output, await error);
     }
 
     private static readonly string[] KnownOptions = ["--out", "--cards", "--seed", "--history", "--url", "--client-pfx", "--other-client-pfx", "--server-thumbprint"];
