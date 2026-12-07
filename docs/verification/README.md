@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06; for the Scoring and HMM gaps group 16 left for later, 2026-12-07. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06; for the Scoring and HMM gaps group 16 left for later, 2026-12-07; for the Harness gaps group 17 left for later, 2026-12-07. AI-generated. -->
 
 # Verification records
 
@@ -314,3 +314,20 @@ they were, none of them failed that test:
 
 All runs were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite
 3.38.0); each baseline, 1,151 test cases, passed.
+
+## Harness gaps that review group 17 left for later
+
+Four breaks in `breaks.json` were added for the Harness gaps that review group 17 left for later
+(`review.md`, groups 17 and 23), and recorded in `break-run.json` at `68ab806`. Each failed the test
+this change made catch it. Run the same way at `9351a87`, before the change, with the tests as they
+were, none of them failed anything:
+
+| Break | What was broken | The test changed |
+|---|---|---|
+| PS-005-g | the script creates a `-JournalFolder` that isn't there while refusing it | `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` |
+| PS-005-h | the script writes a file beside `-ClientPfx` when a setting is missing | the same |
+| PS-001-i | the harness tool repeats an unknown command word | `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` |
+| PS-001-j | `journal` with no `--out` creates a folder where the tool runs | the same |
+
+All runs were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite
+3.38.0); the baseline was 1,151 test cases at `9351a87` and 1,153 at `68ab806`, and each passed.

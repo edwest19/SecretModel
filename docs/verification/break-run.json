@@ -215,6 +215,18 @@
     "total_cases": 1151,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "68ab806260e6ac75c54943a980bf4ec6c8500ac7",
+   "date": "2026-12-07",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1153,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -3144,6 +3156,54 @@
     "ServerScoreTests.WarmCard_P95Latency_IsUnder200Milliseconds"
    ],
    "seconds": 43
+  },
+  {
+   "id": "PS-005-g",
+   "requirement": "SM-PS-005",
+   "commit": "68ab806260e6ac75c54943a980bf4ec6c8500ac7",
+   "build_exit": 0,
+   "total_cases": 1153,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing"
+   ],
+   "seconds": 43
+  },
+  {
+   "id": "PS-005-h",
+   "requirement": "SM-PS-005",
+   "commit": "68ab806260e6ac75c54943a980bf4ec6c8500ac7",
+   "build_exit": 0,
+   "total_cases": 1153,
+   "failed_cases": 3,
+   "failed_tests": [
+    "HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing"
+   ],
+   "seconds": 44
+  },
+  {
+   "id": "PS-001-i",
+   "requirement": "SM-PS-001",
+   "commit": "68ab806260e6ac75c54943a980bf4ec6c8500ac7",
+   "build_exit": 0,
+   "total_cases": 1153,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing"
+   ],
+   "seconds": 42
+  },
+  {
+   "id": "PS-001-j",
+   "requirement": "SM-PS-001",
+   "commit": "68ab806260e6ac75c54943a980bf4ec6c8500ac7",
+   "build_exit": 0,
+   "total_cases": 1153,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing"
+   ],
+   "seconds": 42
   }
  ]
 }

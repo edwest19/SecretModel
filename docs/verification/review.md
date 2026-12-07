@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault); groups 20 and 21 added 2026-12-06 (the Hosting gaps group 14 left for later); group 22 added 2026-12-07 (the Scoring and HMM gaps group 16 left for later). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault); groups 20 and 21 added 2026-12-06 (the Hosting gaps group 14 left for later); group 22 added 2026-12-07 (the Scoring and HMM gaps group 16 left for later); group 23 added 2026-12-07 (the Harness gaps group 17 left for later). AI-generated. -->
 
 # Independent review of the tests
 
@@ -34,7 +34,8 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
   Group 20 reviewed the five methods changed for the Hosting gaps that group 14 left for later, at
   `5b7f208`, and group 21 the one of them changed again after group 20's second finding, at `b5b1a4d`
   (#45). Group 22 reviewed the two methods changed for the Scoring and HMM gaps that group 16 left for
-  later, at `9933832`.
+  later, at `9933832` (#46). Group 23 reviewed the two methods changed for the Harness gaps that group
+  17 left for later, at `68ab806`.
 - **What they saw:** a copy of the repository without its git history and without
   `docs/verification` (this file, the coverage matrix and the break records), so each decided a
   test's kind without seeing the matrix's. They didn't see the pull requests or the session notes.
@@ -79,6 +80,7 @@ test is reviewed and none checks only text in the source (`docs/verification/REA
 | 20 | Five methods changed for the Hosting gaps that group 14 left for later | 5 |
 | 21 | One of them, changed again after group 20 | 1 |
 | 22 | Two methods changed for the Scoring and HMM gaps that group 16 left for later | 2 |
+| 23 | Two methods changed for the Harness gaps that group 17 left for later | 2 |
 
 ## Changes after the review
 
@@ -113,7 +115,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 418 of 420.** Source text only: 0. Not reviewed: 2.
+**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -293,7 +295,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne` | behavior | no | With W = 4, the profile's recent symbols are the last 3 history symbols, and the score's window log-likelihood and Viterbi path equal those of [last 3 history symbols, 7] computed from the profile's state before the window and divided by 4. A guard checks that symbols 7 and 0 give different windows. Expected values come from the same model code. |
 | `HarnessCommandTests.Journal_Defaults_Are20Cards_Seed1_300PurchasesEach` | behavior | no | `journal --out` alone exits 0 and writes harness-seed1-cards20.jsonl, which the server's journal reader reads as 6,000 records on 20 cards. |
 | `HarnessCommandTests.Journal_RefusesAFolderInsideAGitRepository` | behavior | no | `journal` with an output folder under a folder holding .git exits 2, prints nothing, says to use a folder outside any git repository, and creates no folder. |
-| `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` | not reviewed |  |  |
+| `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` | behavior | no | Runs the harness tool as its own `dotnet` process with 14 bad command lines (no command, unknown commands, missing or unknown options, non-numeric or out-of-range cards, history and seed, a test card number); each must exit 2 with nothing on stdout, write nothing in the test folder or the working folder, and not echo any typed value longer than one character on stderr. |
 | `HarnessCommandTests.Journal_WritesTheFile_AndPrintsItsPath` | behavior | no | `journal` with 2 cards, seed 4, 15 purchases exits 0, prints the full path of harness-seed4-cards2.jsonl, and the file's bytes equal what HarnessData.WriteJournal writes for the same arguments. |
 | `HarnessDataTests.FileName_IsTheApprovedName_AndFollowsTheJournalNameRule` | behavior | no | HarnessData.FileName gives harness-seed1-cards20.jsonl and harness-seed999999999999-cards1000.jsonl, and the server's journal name rule accepts those names. |
 | `HarnessDataTests.Journal_FollowsEachSeedsSyntheticShopper` | behavior | no | For 3 cards from seed 10, each card's 50 journal lines quantize to the same symbols as SyntheticShopper(seed).History(50) for its own seed. |
@@ -328,7 +330,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HarnessScriptTests.AServerThatRepeatsTheCardNumber_FailsBothCardNumberChecks_Exit1` | behavior | no | Against the echoing stand-in, the script exits 1, fails both card-number checks as "400, repeated", and its output and errors never hold the card number. |
 | `HarnessScriptTests.AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1` | behavior | no | Against an all-LEGIT stand-in, the script exits 1 with the answers and habitual checks passing, the takeover, unknown-card and all six negative checks failing with the reported values, and 8 of 11 failed. |
 | `HarnessScriptTests.AServerThatSaysReviewForEverything_FailsTheHabitualTakeoverAndUnknownCardChecks_Exit1` | behavior | no | Against an all-REVIEW stand-in, the script exits 1 with the answers check passing, habitual, takeover, unknown-card and other-client checks failing, and 9 of 11 failed. |
-| `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` | not reviewed |  |  |
+| `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` | behavior | no | Runs the real Invoke-Harness.ps1 in each available PowerShell with 11 unusable settings (no password, missing or nonexistent parameters, bad -WaitSeconds, -Cards the tool refuses, an unknown argument); each must exit 2 with the expected "Can't run" message, leave the journal folder empty and the whole test folder unchanged (paths and SHA-256 hashes), and not repeat any typed value longer than one character. |
 | `HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0` | behavior | no | Against the real Home-mode server, each available PowerShell runs the script to exit 0 with all eleven PASS lines, "RESULT: PASS (11 of 11 checks)" and no FAIL, leaving one archived copy per run. |
 | `HarnessScriptTests.AnEarlierQuarantinedCopy_DoesNotFailARunWhoseCopyIsArchived` | behavior | no | With an identical earlier copy in quarantine/ and the new journal archived by a stand-in, the script prints the journal-ingested PASS. |
 | `HarnessScriptTests.AnOtherClientPfxTheToolCantOpen_Exit2_AfterScoring_WithNoResult` | behavior | no | With an -OtherClientPfx that is a file but not a .pfx, the script passes the journal check, exits 2 saying the negative suite stopped, and prints no RESULT. |
@@ -773,6 +775,14 @@ None.
 
    The name fits what the test checks.
 
+### Group 23: two methods changed for the Harness gaps that group 17 left for later
+
+1. `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` (tests/SecretModel.Tests/Harness/HarnessScriptTests.cs, lines 320-329): "TouchingNothing" claims more than the test checks. The snapshot covers only the test's own folder (`root`). For the two `-Cards` rows the script reaches step 1 and passes a work folder under the system temp folder to the tool (`$work`, Invoke-Harness.ps1 lines 103 and 127). The script removes that folder in `finally` (line 248). The test does not look at the system temp folder, so a leftover work folder there would go unnoticed.
+2. Same test, line 284: the "no password" row passes `-ServerUrl` as `parameter`, but the test ignores it when `value` is null (lines 309-312). It has no effect, but it reads as if it does. The password check comes after the file and folder checks in the script (Invoke-Harness.ps1 line 71). So the row checks the message only when every other setting is valid, which is the case here. I could not find the `HarnessScript.RunAsync` helper with the tools allowed, so I have not checked that passing a null password also removes a `SECRETMODEL_CERT_PASSWORD` the test process inherited. If it does not, the row would fail on a machine with that variable set; it would not pass falsely.
+3. `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` (tests/SecretModel.Tests/HarnessCommandTests.cs, lines 103-104): "WritingNothing" is checked only in the test folder and the tool's working folder. A write to any other absolute location, such as a default folder in the system temp folder, would not be caught. The repetition check (line 111) leaves out the tool's own command words and option names (`score`, `journal`, `--cards` and so on) and one-character values. That is reasonable because they appear in the fixed usage text, but the row `score --out {out}` therefore checks no repetition of the command word. The row `--cards -1` is refused by the number parse (HarnessCommand.cs line 59) and never reaches the range check; the row `--cards 0` covers the range check.
+
+No kind was a close call. Both tests run the real tool or script as a separate process and check exit codes, output and the file system. Neither compares against values from an independent source, so neither is `known answer`.
+
 ## How Claude checked the findings
 
 Every finding was read against the code at `f89902e` and found as the reviewer describes it. Six
@@ -1044,3 +1054,17 @@ No kind changes.
   are the model's documented sizes (README §6.1).
 - The second's smaller points are older and were read before: the labels name what each value check
   shows (group 16's fifth), and the count is a floor under the checks that matter. No change.
+
+Group 23's findings were read against the code at `68ab806`. That change closed the Harness gaps that
+group 17 left for later; breaks PS-005-g, PS-005-h, PS-001-i and PS-001-j, recorded at `68ab806`, each
+failed the test changed, and at `9351a87`, before the change, none of them failed anything
+(`docs/verification/README.md`, "Harness gaps that review group 17 left for later"). No kind changes.
+- The first is real in part: the script's own work folder, under the system temp folder, is removed
+  in its `finally` (`Invoke-Harness.ps1`). The test doesn't look there, because other tests running at
+  the same time use the system temp folder too, so a check there could fail for another test's
+  folder. No change.
+- The second is not a fault: `HarnessScript.RunAsync` (`HarnessScriptKit.cs`) removes an inherited
+  `SECRETMODEL_CERT_PASSWORD` before it sets one, so the "no password" row has none. No change.
+- The third is as designed: the tool writes only to `--out`, and a write relative to where it runs is
+  now caught; command words and option names are in the usage text, so they can't be searched for,
+  and `score --out {out}` still checks the typed folder. The `--cards -1` row is older. No change.

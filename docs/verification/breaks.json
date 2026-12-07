@@ -2291,5 +2291,53 @@
     "new": "public IReadOnlyList<int> SeenSymbols => [.. Enumerable.Range(0, seenSymbols.Length).Where(s => seenSymbols[s]).Select(s => s + 512)];"
    }
   ]
+ },
+ {
+  "id": "PS-005-g",
+  "requirement": "SM-PS-005",
+  "what": "the script creates a missing -JournalFolder while refusing it",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "    Write-Output \"Can't run: -JournalFolder isn't a folder.\"",
+    "new": "    New-Item -ItemType Directory -Path $JournalFolder | Out-Null\n    Write-Output \"Can't run: -JournalFolder isn't a folder.\""
+   }
+  ]
+ },
+ {
+  "id": "PS-005-h",
+  "requirement": "SM-PS-005",
+  "what": "the script writes a file beside -ClientPfx when a setting is missing",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/Invoke-Harness.ps1",
+    "old": "    Write-Output (\"Can't run: missing \" + ($missing -join ', ') + '.')",
+    "new": "    if ($ClientPfx) { Set-Content -LiteralPath (Join-Path (Split-Path -Parent $ClientPfx) 'harness.log') -Value 'refused' }\n    Write-Output (\"Can't run: missing \" + ($missing -join ', ') + '.')"
+   }
+  ]
+ },
+ {
+  "id": "PS-001-i",
+  "requirement": "SM-PS-001",
+  "what": "the harness tool repeats an unknown command word",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "            error.WriteLine(Usage);\n            return 2;\n        }\n\n        if (HarnessData.Problem",
+    "new": "            if (command is not null && allowed.Length == 0)\n            {\n                error.WriteLine($\"Unknown command {command}.\");\n            }\n\n            error.WriteLine(Usage);\n            return 2;\n        }\n\n        if (HarnessData.Problem"
+   }
+  ]
+ },
+ {
+  "id": "PS-001-j",
+  "requirement": "SM-PS-001",
+  "what": "journal with no --out creates a folder in the working directory",
+  "edits": [
+   {
+    "file": "tools/SecretModel.Harness/HarnessCommand.cs",
+    "old": "        if (!values.TryGetValue(\"--out\", out string? folder))\n        {\n            error.WriteLine(Usage);",
+    "new": "        if (!values.TryGetValue(\"--out\", out string? folder))\n        {\n            Directory.CreateDirectory(\"harness-journals\");\n            error.WriteLine(Usage);"
+   }
+  ]
  }
 ]
