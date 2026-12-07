@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-02, at the direction of Edwin West; known gaps updated 2026-12-03 (PRIV-006-e). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-02, at the direction of Edwin West; known gaps updated 2026-12-03 (PRIV-006-e); CodeQL paragraph added 2026-12-07. AI-generated. -->
 
 # Security policy
 
@@ -22,6 +22,11 @@ assessment. The tests were reviewed by fresh Claude agents (`docs/verification/r
 is the same kind of model checking the tests, not a security review. Every security claim in this
 repository rests on the specification (`README.md`), the tests, the coverage matrix
 (`docs/verification/coverage-matrix.md`) and a reader checking them.
+
+**Automated code scanning is on.** GitHub's CodeQL scans this repository with its default setup,
+switched on by Edwin West on 2026-12-02. It covers the GitHub Actions workflows, C#,
+JavaScript and TypeScript, and Python, and runs on pull requests and once a week. It is an
+automated pattern check, not a review.
 
 **It is for test and development, never for real card data.** SecretModel is a demonstration and
 test service. It is built to receive tokenized, synthetic transactions only: the server never

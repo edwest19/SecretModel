@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06; for the Scoring and HMM gaps group 16 left for later, 2026-12-07; for the Harness gaps group 17 left for later, 2026-12-07. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06; for the Scoring and HMM gaps group 16 left for later, 2026-12-07; for the Harness gaps group 17 left for later, 2026-12-07; review-brief.md listed, 2026-12-07. AI-generated. -->
 
 # Verification records
 
@@ -11,6 +11,9 @@ four files below in every test run.
 | [`review.md`](review.md) | The independent review (SM-VER-002): each test method's kind, whether its only assertion is text in the source, and what it checks. |
 | `breaks.json` | The deliberate breaks: for each, the requirement it breaks and the exact text it changes. |
 | `break-run.json` | What happened when the breaks were run: for each, whether it built and which tests failed. |
+
+Beside them, [`review-brief.md`](review-brief.md) is the brief the reviewers follow, and how a review
+is run. No test reads it.
 
 ## Why there is a fresh run
 

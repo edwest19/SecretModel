@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault); groups 20 and 21 added 2026-12-06 (the Hosting gaps group 14 left for later); group 22 added 2026-12-07 (the Scoring and HMM gaps group 16 left for later); group 23 added 2026-12-07 (the Harness gaps group 17 left for later). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-01, from the design approved by Edwin West the same day (Task 12). The table's entries and the findings under "What the reviewers found" are the words of the independent reviewers, fresh Claude agents (Claude Opus 5.5); Claude assembled them, made the changes listed under "Changes after the review", and wrote the rest. Group 7 added 2026-12-01 (SCORE-003-b); group 8 added 2026-12-02 (PRIV-006-b); group 9 added 2026-12-03 (PRIV-006-e); groups 10 and 11 added 2026-12-03 (assertions that couldn't fail); groups 12 and 13 added 2026-12-03 (the tags that didn't fit); group 14 added 2026-12-04 (Hosting tests that couldn't catch their own fault); group 15 added 2026-12-04 (Storage and Journal tests that couldn't catch their own fault); group 16 added 2026-12-04 (Scoring and HMM tests that couldn't catch their own fault); group 17 added 2026-12-04 (Harness tests that couldn't catch their own fault); groups 20 and 21 added 2026-12-06 (the Hosting gaps group 14 left for later); group 22 added 2026-12-07 (the Scoring and HMM gaps group 16 left for later); group 23 added 2026-12-07 (the Harness gaps group 17 left for later); "Names and limits that stay" added 2026-12-07. AI-generated. -->
 
 # Independent review of the tests
 
@@ -110,6 +110,13 @@ Edwin West's decision, 2026-12-06:
   bodies README §3.1 writes out. Groups 1 and 14 called the same strings `behavior`, because they are
   the rule itself rather than a computed answer, and group 21 chose `behavior` for the same kind of
   check. One rule for every test that checks them.
+
+Edwin West's decision, 2026-12-07:
+
+- **The names and limits below stay as they are, recorded here:** the findings about names that claim
+  more than their test checks, and about limits by design, that no later pull request changed or
+  settled ("Names and limits that stay", at the end of this file). SM-SCORE-005 gains the cold
+  start's fraud score, and SM-SCORE-003 is reworded to what the code does (README v0.44).
 
 The reviewers' other close calls stand as they decided them; their findings say why.
 
@@ -1068,3 +1075,38 @@ failed the test changed, and at `9351a87`, before the change, none of them faile
 - The third is as designed: the tool writes only to `--out`, and a write relative to where it runs is
   now caught; command words and option names are in the usage text, so they can't be searched for,
   and `score --out {out}` still checks the typed folder. The `--cards -1` row is older. No change.
+
+## Names and limits that stay
+
+Read at `c6d80fd` on 2026-12-07, by Claude, against every finding above about a name that claims more
+than its test checks, or about a limit by design. Most were changed or settled by a later pull request
+and are recorded with it above. These were not, and Edwin West chose to record them and change no
+test:
+
+- `CoverageMatrixTests.EveryCell_HoldsOneOfItsAllowedValues` (groups 5 and 18): the test checks
+  Status, Kind, "Added in" and that a row that isn't met has a note. The Tests and Fresh break cells
+  are checked by other tests, and a met row's Note cell is free text that nothing checks. The name
+  stays because `break-run.json` names the test.
+- `JournalFileTests.CategoryNames_AreTheDocumentsEightNames_InTheQuantizersGroupOrder` (group 2): it
+  sits with the journal reader's tests but calls only `Quantizer`. The reader takes its names from
+  `Quantizer.CategoryNames`, so the test covers the names the reader uses, as its name says.
+- `FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` (group 7): "whatever" means any
+  valid window length. Settings with a window length below 1 are refused, as all invalid settings are.
+  SM-SCORE-003 now says what the test checks: scoring builds its window from the profile alone
+  (group 7's second finding).
+- `CoverageMatrixTests.AMetRequirement_HasTestsAKind_AndThePullRequestsThatAddedThem` (group 5): the
+  pull requests are checked for their form only. A test can't see GitHub; the pull requests and the
+  break records are the evidence.
+- `CoverageMatrixTests.EveryRecordedBreak_IsInTheBreakList_BuiltAndFailedATest` and
+  `EachRowsFreshBreaks_AreItsRecordedBreaks_AndAMetRowsFailedOneOfItsTests` (group 5): "built and
+  failed" is what `break-run.json` records. No test re-runs a break, because a break is a build and the
+  whole suite; `tools/breaks/run_breaks.py` re-runs them.
+- Expectations taken from other code that is checked on its own (groups 1, 2 and 5): the warm halves
+  of four server tests take their answers from the scorer and the answer writer; the ingestor tests
+  take their profile bytes from `CardProfile.Build`; `HarnessCommandTests.Journal_WritesTheFile_AndPrintsItsPath`
+  takes its bytes from the harness's journal writer; and
+  `ClientTokenizerTests.Token_IsDomainPrefixPlusFirst24HexOfHmacSha256` computes its tokens with the
+  same .NET calls as the tokenizer. Each shows how the code it runs uses the other code. The other code
+  has its own known-answer tests: the scorer's and the formats' examples, the harness journal's golden
+  file (`HarnessDataTests`) and the Python reference tokens
+  (`ClientTokenizerTests.Tokens_MatchThePythonReferenceGoldenVectors`).
