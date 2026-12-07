@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.41 by Claude Opus 5.5, 2026-11-25 to 2026-12-06. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.42 by Claude Opus 5.5, 2026-11-25 to 2026-12-07. AI-generated. -->
 
 # SecretModel
 
@@ -71,7 +71,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.41
+**Version:** 0.42
 **Date:** 2026-12-04
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -1100,6 +1100,13 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.42 (2026-12-07)**
+- Scoring and HMM gaps that review group 16 left for later are closed; no requirement changes.
+  `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` checks the mixture at all 512 symbols
+  of every state, and that pi and every transition are kept exactly (SM-SCORE-013), with the training
+  length worked out from the options. `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters`
+  checks that `recent` and `seen` hold only symbols, 0 to 511 (SM-PRIV-003, SM-QNT-002).
 
 **v0.41 (2026-12-06)**
 - Hosting gaps that review group 14 left for later are closed; no requirement changes. §3.1 names the

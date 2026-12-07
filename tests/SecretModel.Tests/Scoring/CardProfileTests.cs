@@ -1,6 +1,8 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; the training split is taken from
 // the default options, 2026-12-03, after the independent review; the baseline is checked exactly, and
-// the feature backoff against the README's formula, 2026-12-04 (PR F, Scoring and HMM). AI-generated.
+// the feature backoff against the README's formula, 2026-12-04 (PR F, Scoring and HMM); the smoothed
+// model checked at every symbol, every transition and pi, 2026-12-07 (review group 16, left for later).
+// AI-generated.
 //
 // Tests for how a card's profile is built: README SM-SCORE-012 (held-out baseline) and SM-SCORE-013
 // (emission smoothing), plus option checks.
@@ -102,20 +104,27 @@ public sealed class CardProfileTests
     public void SmoothedEmissions_AreTheDocumentedMixture()
     {
         int[] history = new SyntheticShopper(15).History(150);
+        int trainLength = 150 - (int)Math.Floor(150 * Defaults.HoldoutFraction);
         HiddenMarkovModel trained = HiddenMarkovModel.CreateRandom(Defaults.Seed)
-            .Train([history[..101]], Defaults.MaxIterations, Defaults.Tolerance).Model;
+            .Train([history[..trainLength]], Defaults.MaxIterations, Defaults.Tolerance).Model;
 
         HiddenMarkovModel smoothed = CardProfile.Smooth(trained, Defaults);
 
+        // Every emission is the mixture, and pi and every transition are kept exactly (SM-SCORE-013:
+        // only the emissions are smoothed).
         for (int state = 0; state < 5; state++)
         {
             double[] q = ReadmeFeatureBackoff(trained, state, 0.01);
-            foreach (int symbol in new[] { 0, 65, 300, 511 })
+            for (int symbol = 0; symbol < 512; symbol++)
             {
-                Assert.AreEqual(0.7 * trained.Emission(state, symbol) + 0.3 * q[symbol], smoothed.Emission(state, symbol), 1e-15);
+                Assert.AreEqual(0.7 * trained.Emission(state, symbol) + 0.3 * q[symbol], smoothed.Emission(state, symbol), 1e-15, $"state {state}, symbol {symbol}");
             }
 
-            Assert.AreEqual(trained.Transition(state, 0), smoothed.Transition(state, 0), "Transitions are not smoothed.");
+            Assert.AreEqual(trained.Initial(state), smoothed.Initial(state), $"pi is not smoothed: state {state}.");
+            for (int next = 0; next < 5; next++)
+            {
+                Assert.AreEqual(trained.Transition(state, next), smoothed.Transition(state, next), $"Transitions are not smoothed: {state} to {next}.");
+            }
         }
     }
 

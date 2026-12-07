@@ -110,7 +110,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 418 of 420.** Source text only: 0. Not reviewed: 2.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -171,7 +171,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CardHistoryFileTests.Read_TheDocumentedBytes_GivesTheDocumentedHistory` | behavior, known answer | no | Reading the example in docs/formats/history-v1.md gives seq 0, 1, 5, 999999999999 and symbols 57, 0, 3, 511, the values that document gives. |
 | `CardHistoryFileTests.WriteThenRead_GivesTheSameHistory_AndTheSameBytes` | behavior | no | Histories of 1, 2, 100 and 5000 random entries come back unchanged from Write then Read, and writing them again gives the same bytes. |
 | `CardHistoryFileTests.Write_MatchesTheDocumentedBytes` | behavior, known answer | no | Writing the documented history gives the exact 94-byte JSON and the SHA-256 in docs/formats/history-v1.md (computed there with Python). |
-| `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` | behavior | no | Writes a real W = 4 profile with CardProfileFile.Write, parses the JSON, and checks the exact property names and order (top level and model), that each property equals the profile's own part (W, history count, recent and seen symbols, state_before, baseline, the model file), that the only strings are the two format names, and that everything else is numbers. |
+| `CardProfileFileTests.File_HoldsOnlySymbolsCountsAndModelParameters` | not reviewed |  |  |
 | `CardProfileFileTests.Read_RejectsAProfileThatBreaksARule` | behavior | no | 26 one-place edits of the documented example (format, version, property set or order, window, history, recent, state_before, seen, baseline, nested model) each throw InvalidDataException with the expected message text. |
 | `CardProfileFileTests.Read_RejectsFilesThatAreNotAProfileObject` | behavior | no | Invalid JSON and a JSON array are refused with InvalidDataException and their exact messages. |
 | `CardProfileFileTests.Read_TheDocumentedBytes_GivesTheDocumentedProfile` | behavior, known answer | no | Reading the docs/formats/profile-v1.md example gives that document's window, history, recent, state_before, seen, baseline and model, bit for bit. |
@@ -181,7 +181,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `CardProfileTests.FeatureBackoff_IsADistribution_ForEveryState` | behavior, known answer | no | CardProfile.FeatureBackoff sums to 1 and is positive for every state of a real profile, the smoothed rows sum to 1, and a one-hot state gives the exact products of 0.99 + 0.01/size and 0.01/size. Expected values are worked out by hand from the README SM-SCORE-013 formula (mu = 0.01, feature sizes 8, 8, 4, 2). |
 | `CardProfileTests.Model_IsTrainedOnTheOlderPartOnly` | behavior | no | CardProfile.Build's model is bit-identical to a model trained on only the oldest 101 of 150 symbols and then smoothed, and the baseline is exactly the sorted per-step log-likelihoods of the 49 held-out transactions. The expected model and baseline are computed with the same code (CreateRandom, Train, Smooth, StepLogLikelihoods). |
 | `CardProfileTests.Options_RejectInvalidSmoothingAndHoldout` | behavior | no | Validate rejects lambda 0 with data held out, lambda 1, holdout 1, mu 0, feature backoff with 256 symbols, alpha 0 and W 0, and accepts lambda 0 with no holdout and uniform backoff with 256 symbols. |
-| `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` | behavior | no | CardProfile.Smooth gives 0.7 x trained emission + 0.3 x the feature backoff at 4 symbols in each of the 5 states, with the backoff recomputed in the test from the README SM-SCORE-013 text, and leaves transitions (column 0) unchanged. The inputs are the code's own trained model. |
+| `CardProfileTests.SmoothedEmissions_AreTheDocumentedMixture` | not reviewed |  |  |
 | `CardProfileTests.TooShortAHistory_IsRejected_AtTheDocumentedMinimum` | behavior, known answer | no | The default minimum history is 14 (worked out in the test's comment from holdout 0.33 and the 10-transaction training minimum, and stated in README section 8.2); Build accepts 14 and refuses 13; the minimum is 10 with no holdout and 12 with W 12. |
 | `CardProfileTests.UnseenCombinationOfHabitualFeatures_IsMorePlausibleThanUnusualFeatures` | behavior | no | After a habitual history, an unseen combination of habitual features gets a window log-likelihood more than 3 above a large night-time online ATM symbol. |
 | `CardProfileTests.WithNothingHeldOut_EveryWindowOfTheHistoryIsInTheBaseline` | behavior | no | With no holdout and W 4, an 80-symbol history gives 77 baseline windows (the count only). |
