@@ -1,12 +1,14 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-29. AI-generated. The negative suite's
 // checks (SM-PS-004) and -OtherClientPfx added on 2026-11-30 (Task 11, D6b). The bad-settings test
-// checks every setting for repetition, 2026-12-04 (PR F, Harness).
+// checks every setting for repetition, 2026-12-04 (PR F, Harness), and that the test's whole folder is
+// left as it was, 2026-12-07 (review group 17, left for later).
 //
 // Tests for Invoke-Harness.ps1 (README §11.1): each runs the real script as its own process, with
 // Windows PowerShell 5.1 and PowerShell 7 on Windows and with PowerShell 7 elsewhere. Against the
 // real Home-mode server every check passes; against stand-ins that misbehave the right check fails;
 // and every way it can't run gives exit code 2 without touching the journal folder. All synthetic.
 
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using SecretModel.Harness;
 using SecretModel.TestCerts;
@@ -313,6 +315,9 @@ public sealed class HarnessScriptTests
             settings[parameter] = value.Replace("{root}", root, StringComparison.Ordinal);
         }
 
+        // Everything in the test's folder (the .pfx files and the journal folder), so that a folder
+        // created or a file written anywhere in it, such as a -JournalFolder that isn't there, fails.
+        string[] before = Snapshot(root);
         foreach (string shell in HarnessScript.Shells)
         {
             string[] arguments = [.. settings.Where(s => s.Value.Length > 0).SelectMany(s => new[] { s.Key, s.Value })];
@@ -321,6 +326,7 @@ public sealed class HarnessScriptTests
             Assert.AreEqual(2, code, $"{shell}, {what}:\n{output}\n{error}");
             Assert.Contains(expected, output, $"{shell}, {what}");
             Assert.IsEmpty(Directory.GetFileSystemEntries(clientFolder), $"{shell}, {what}");
+            CollectionAssert.AreEqual(before, Snapshot(root), $"{shell}, {what}: the test's folder changed");
             Assert.DoesNotContain("4111111111111111", output + error, $"{shell}, {what}");
 
             // Every value typed is never repeated (README §11.1). One-character values ("0", "2", "5")
@@ -331,6 +337,14 @@ public sealed class HarnessScriptTests
             }
         }
     }
+
+    // Every entry under the folder, by its relative path, with each file's SHA-256, in ordinal order.
+    private static string[] Snapshot(string folder) =>
+    [
+        .. Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories)
+            .Select(p => Path.GetRelativePath(folder, p) + (File.Exists(p) ? " " + Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p))) : " folder"))
+            .Order(StringComparer.Ordinal),
+    ];
 
     private string[] Arguments(Uri server, string journalFolder, string waitSeconds = "60") =>
     [

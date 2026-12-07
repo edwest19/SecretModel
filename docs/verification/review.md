@@ -113,7 +113,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 
 ## The review
 
-**Reviewed: 420 of 420.** Source text only: 0. Not reviewed: 0.
+**Reviewed: 418 of 420.** Source text only: 0. Not reviewed: 2.
 
 | Test | Kind | Source text only | What it checks |
 |---|---|---|---|
@@ -293,7 +293,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `FraudScorerTests.Window_IsTheLastWMinus1HistorySymbolsPlusTheNewOne` | behavior | no | With W = 4, the profile's recent symbols are the last 3 history symbols, and the score's window log-likelihood and Viterbi path equal those of [last 3 history symbols, 7] computed from the profile's state before the window and divided by 4. A guard checks that symbols 7 and 0 give different windows. Expected values come from the same model code. |
 | `HarnessCommandTests.Journal_Defaults_Are20Cards_Seed1_300PurchasesEach` | behavior | no | `journal --out` alone exits 0 and writes harness-seed1-cards20.jsonl, which the server's journal reader reads as 6,000 records on 20 cards. |
 | `HarnessCommandTests.Journal_RefusesAFolderInsideAGitRepository` | behavior | no | `journal` with an output folder under a folder holding .git exits 2, prints nothing, says to use a folder outside any git repository, and creates no folder. |
-| `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` | behavior | no | Runs HarnessCommand.Run with 12 bad command lines (no command, wrong command, missing or bad values, out-of-range numbers, unknown option, a card number as --cards) and checks exit code 2, empty standard output, an empty temp folder, and that no typed value (over one character, other than option names) appears in the error text. |
+| `HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing` | not reviewed |  |  |
 | `HarnessCommandTests.Journal_WritesTheFile_AndPrintsItsPath` | behavior | no | `journal` with 2 cards, seed 4, 15 purchases exits 0, prints the full path of harness-seed4-cards2.jsonl, and the file's bytes equal what HarnessData.WriteJournal writes for the same arguments. |
 | `HarnessDataTests.FileName_IsTheApprovedName_AndFollowsTheJournalNameRule` | behavior | no | HarnessData.FileName gives harness-seed1-cards20.jsonl and harness-seed999999999999-cards1000.jsonl, and the server's journal name rule accepts those names. |
 | `HarnessDataTests.Journal_FollowsEachSeedsSyntheticShopper` | behavior | no | For 3 cards from seed 10, each card's 50 journal lines quantize to the same symbols as SyntheticShopper(seed).History(50) for its own seed. |
@@ -328,7 +328,7 @@ The reviewers' other close calls stand as they decided them; their findings say 
 | `HarnessScriptTests.AServerThatRepeatsTheCardNumber_FailsBothCardNumberChecks_Exit1` | behavior | no | Against the echoing stand-in, the script exits 1, fails both card-number checks as "400, repeated", and its output and errors never hold the card number. |
 | `HarnessScriptTests.AServerThatSaysLegitForEverything_FailsTheTakeoverAndUnknownCardChecks_Exit1` | behavior | no | Against an all-LEGIT stand-in, the script exits 1 with the answers and habitual checks passing, the takeover, unknown-card and all six negative checks failing with the reported values, and 8 of 11 failed. |
 | `HarnessScriptTests.AServerThatSaysReviewForEverything_FailsTheHabitualTakeoverAndUnknownCardChecks_Exit1` | behavior | no | Against an all-REVIEW stand-in, the script exits 1 with the answers check passing, habitual, takeover, unknown-card and other-client checks failing, and 9 of 11 failed. |
-| `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` | behavior | no | Runs Invoke-Harness.ps1 in each available PowerShell with 11 unusable settings (no password, missing or bad parameters, -Cards 0 or a card number, an unknown parameter). Checks exit 2, the expected "Can't run" message, an empty client journal folder, no card digits, and that no typed value (over one character, not a parameter name, plus "Bogus") is printed. |
+| `HarnessScriptTests.ASettingThatCantBeUsed_Exit2_TouchingNothing_RepeatingNothing` | not reviewed |  |  |
 | `HarnessScriptTests.AgainstTheRealHomeModeServer_EveryCheckPasses_Exit0` | behavior | no | Against the real Home-mode server, each available PowerShell runs the script to exit 0 with all eleven PASS lines, "RESULT: PASS (11 of 11 checks)" and no FAIL, leaving one archived copy per run. |
 | `HarnessScriptTests.AnEarlierQuarantinedCopy_DoesNotFailARunWhoseCopyIsArchived` | behavior | no | With an identical earlier copy in quarantine/ and the new journal archived by a stand-in, the script prints the journal-ingested PASS. |
 | `HarnessScriptTests.AnOtherClientPfxTheToolCantOpen_Exit2_AfterScoring_WithNoResult` | behavior | no | With an -OtherClientPfx that is a file but not a .pfx, the script passes the journal check, exits 2 saying the negative suite stopped, and prints no RESULT. |
