@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06; for the Scoring and HMM gaps group 16 left for later, 2026-12-07; for the Harness gaps group 17 left for later, 2026-12-07; review-brief.md listed, 2026-12-07. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-30, from the design approved by Edwin West the same day (Task 11, decision D2); review.md and two uncaught breaks added 2026-12-01 (Task 12); changed tests reviewed again, 2026-12-01 (SCORE-003-b) and 2026-12-02 (PRIV-006-b); breaks of behavior with no requirement ID, 2026-12-03 (the tags that didn't fit); five more, 2026-12-04 (Hosting tests that couldn't catch their own fault); the Storage and Journal tests' breaks, 2026-12-04; the Scoring and HMM tests' breaks, 2026-12-04; the Harness tests' breaks, 2026-12-04; the Verification and Privacy tests' breaks and the rule on source text only, 2026-12-04; the breaks for the Hosting gaps group 14 left for later, 2026-12-06; for the Scoring and HMM gaps group 16 left for later, 2026-12-07; for the Harness gaps group 17 left for later, 2026-12-07; review-brief.md listed and SCORE-005-b recorded, 2026-12-07. AI-generated. -->
 
 # Verification records
 
@@ -334,3 +334,14 @@ were, none of them failed anything:
 
 All runs were in Claude's cloud Linux workspace (.NET SDK 10.0.404, PowerShell 7.6.10, Azurite
 3.38.0); the baseline was 1,151 test cases at `9351a87` and 1,153 at `68ab806`, and each passed.
+
+## The cold start's fraud score
+
+README v0.44 added the cold start's fraud score to SM-SCORE-005: halfway between the two verdict
+thresholds, 0.5 with the defaults. The tests already asserted it, so no test changed. Break
+SCORE-005-b (the score is the lower threshold, so the verdict is still `REVIEW`) was recorded in
+`break-run.json` at `cbfe7a1`. It failed both of SM-SCORE-005's tests,
+`FraudScorerTests.ColdStart_IsReview_WithZeroConfidence_AndItsFactor` and
+`ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte`, and two other server tests that
+expect a cold start's answer. The run was in Claude's cloud Linux workspace (.NET SDK 10.0.404,
+PowerShell 7.6.10, Azurite 3.38.0); the baseline, 1,153 test cases, passed.

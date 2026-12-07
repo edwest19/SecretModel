@@ -2339,5 +2339,17 @@
     "new": "        if (!values.TryGetValue(\"--out\", out string? folder))\n        {\n            Directory.CreateDirectory(\"harness-journals\");\n            error.WriteLine(Usage);"
    }
   ]
+ },
+ {
+  "id": "SCORE-005-b",
+  "requirement": "SM-SCORE-005",
+  "what": "a cold start's fraud score is the lower threshold, not halfway between the two (still REVIEW)",
+  "edits": [
+   {
+    "file": "src/SecretModel.Core/Scoring/FraudScorer.cs",
+    "old": "double neutral = (options.LegitBelow + options.FraudAtOrAbove) / 2;",
+    "new": "double neutral = options.LegitBelow;"
+   }
+  ]
  }
 ]

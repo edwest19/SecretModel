@@ -91,7 +91,7 @@ suite until this file says so.
 | SM-SCORE-002 | Met | behavior | `FraudScorerTests.WindowLikelihood_IsConditionedOnTheWholeHistory_AndDividedByW` | #6 | SCORE-002-a |  |
 | SM-SCORE-003 | Met | behavior | `FraudScorerTests.Baseline_IsEveryHeldOutWindowOfLengthW_ConditionedTheSameWay`<br>`FraudScorerTests.ScoringUsesTheProfilesW_WhateverTheOptionsSay` | #6 | SCORE-003-a, SCORE-003-b |  |
 | SM-SCORE-004 | Met | behavior | `FraudScorerTests.Discrimination_MeanAucOver20Shoppers_IsAtLeast080`<br>`FraudScorerTests.SweepOfAll512Symbols_GivesMoreThanOneVerdict_ForEveryShopper` | #6 | SCORE-004-a |  |
-| SM-SCORE-005 | Met | behavior, known answer | `FraudScorerTests.ColdStart_IsReview_WithZeroConfidence_AndItsFactor`<br>`ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | #6, #16 | SCORE-005-a |  |
+| SM-SCORE-005 | Met | behavior, known answer | `FraudScorerTests.ColdStart_IsReview_WithZeroConfidence_AndItsFactor`<br>`ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte` | #6, #16 | SCORE-005-a, SCORE-005-b |  |
 | SM-SCORE-006 | Met | behavior | `FraudScorerTests.DefaultThresholds`<br>`FraudScorerTests.Thresholds_AreConfigurable_AndMustBeOrdered`<br>`ScoreResponseTests.VerdictName_IsTheDocumentedName` | #6, #16 | SCORE-006-a, SCORE-006-b |  |
 | SM-SCORE-007 | Met | behavior | `FraudScorerTests.SameInputAndProfile_GiveIdenticalResults_AndRebuildingGivesTheSameProfile`<br>`ServerScoreTests.WarmCard_GetsTheScorersAnswerForItsProfile_RepeatablyAndReadOnly` | #6, #16 | SCORE-007-a |  |
 | SM-SCORE-008 | Met | behavior | `FraudScorerTests.AWindowWithProbabilityZero_GetsTheHighestScoreTheProfileAllows`<br>`FraudScorerTests.FraudScore_IsFiniteAndIn01_ForEverySymbol_UnderSeveralProfiles` | #6 | SCORE-008-a |  |
