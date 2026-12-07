@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.43 by Claude Opus 5.5, 2026-11-25 to 2026-12-07. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.44 by Claude Opus 5.5, 2026-11-25 to 2026-12-07. AI-generated. -->
 
 # SecretModel
 
@@ -65,13 +65,13 @@ tests also need Azurite, which CI starts (§9.2).
 | `tools/SecretModel.ScoringStudy` | The measurement behind §7.1. |
 | `tools/azurite` | Azurite, Microsoft's Blob Storage emulator, pinned for the tests only (§9.2). |
 | `docs/studies` | Full output of each measurement that decided a setting. |
-| `docs/verification` | The coverage matrix: each requirement, its tests and whether it is met, and the record of deliberate breaks (§12.1). |
+| `docs/verification` | The coverage matrix: each requirement, its tests and whether it is met, the record of deliberate breaks, and the independent review of the tests with the brief its reviewers follow (§12.1). |
 
 ---
 
 # Requirements Specification
 
-**Version:** 0.43
+**Version:** 0.44
 **Date:** 2026-12-04
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -493,9 +493,9 @@ of length-20 log-likelihoods, saturating the sigmoid.
 |---|---|
 | SM-SCORE-001 | Scoring MUST evaluate a window of the card's `W` most recent transactions, ending with the transaction under test. Its likelihood MUST be conditioned on the card's journal history before the window (forward filtering), not on the model's initial distribution π. `W` configurable; **default 1** (§7.1). |
 | SM-SCORE-002 | Likelihood MUST be length-normalized (mean log-likelihood per symbol) so window length cannot bias the score. |
-| SM-SCORE-003 | The baseline distribution MUST be built from windows of the same length `W` used at scoring time, conditioned the same way. Comparing unlike lengths MUST be impossible by construction, not by convention: the profile fixes `W`, and scoring takes no window length. |
+| SM-SCORE-003 | The baseline distribution MUST be built from windows of the same length `W` used at scoring time, conditioned the same way. Comparing unlike lengths MUST be impossible by construction, not by convention: the profile fixes `W`, and scoring builds its window from the profile alone, so a window length in the scoring settings is never used. |
 | SM-SCORE-004 | **Discrimination.** With default options, over 20 synthetic shoppers (seeds 1–20; 300 journal transactions each, then 300 later habitual purchases and 100 each of random, takeover and subtle anomalies), the mean AUC of `fraud_score` MUST be ≥ 0.80. A sweep of all 512 symbols MUST produce more than one verdict class for every shopper. *This test would have failed the prototype.* |
-| SM-SCORE-005 | Cold start (no trained model for the card) MUST return `REVIEW` with confidence ≤ 0.3 and anomaly factor `cold_start_no_history`. |
+| SM-SCORE-005 | Cold start (no trained model for the card) MUST return `REVIEW` with confidence ≤ 0.3 and anomaly factor `cold_start_no_history`, and a fraud score halfway between the two verdict thresholds of SM-SCORE-006 (0.5 with the defaults). |
 | SM-SCORE-006 | Verdict thresholds: `fraud_score < 0.3` → `LEGIT`; `< 0.7` → `REVIEW`; otherwise `FRAUD_SUSPECTED`. Thresholds configurable. |
 | SM-SCORE-007 | Scoring MUST be deterministic: identical input and identical model yield an identical score. |
 | SM-SCORE-008 | `fraud_score` MUST lie in [0,1] and MUST never be NaN or infinity for any input accepted by §2 and §5, including a window the model gives probability zero. |
@@ -1050,7 +1050,8 @@ Design approved by Edwin on 2026-11-30.
   test method and recorded in [`docs/verification/review.md`](docs/verification/review.md) each
   test's kind, whether its only assertion is text in the source, and what it checks (at `f89902e`,
   2026-12-01, Task 12; the five SM-VER-002 tests, and later a changed test, were reviewed the same way
-  in the pull requests that added or changed them). It found no test whose only assertion is text in
+  in the pull requests that added or changed them). Each reviewer follows the brief in
+  [`docs/verification/review-brief.md`](docs/verification/review-brief.md). It found no test whose only assertion is text in
   the source, so SM-VER-002 is met; its five tests were seen failing by breaks VER-002-a to -e at
   `cbaad46`. `CoverageMatrixTests` keeps that record current:
   - it must list every test method, and a test added or changed later is listed as `not reviewed`
@@ -1100,6 +1101,20 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.44 (2026-12-07)**
+- The open problems carried over from the 2026-12-06 handoff, as Edwin chose them.
+- SM-SCORE-003 says what the code does and the tests check: scoring builds its window from the
+  profile alone, and a window length in the scoring settings is never used. It said scoring takes
+  no window length, but `FraudScorer.Score` takes settings that carry one (review group 7's second
+  finding). No code changes; break SCORE-003-b already fails a test if the settings' length is used.
+- SM-SCORE-005 says the cold start's fraud score: halfway between the two verdict thresholds, 0.5
+  with the defaults. `docs/formats/score-response-v1.md` and its example C already said 0.5, and a
+  test already asserted it. Break SCORE-005-b (the score is the lower threshold) is recorded.
+- `docs/verification/review-brief.md`: the brief the reviewers follow, kept in the repository.
+- `docs/verification/review.md` records the names that claim more than their test checks and the
+  limits by design that stay as they are, and why.
+- `SECURITY.md` says CodeQL scans the repository, since 2026-12-02.
 
 **v0.43 (2026-12-07)**
 - Harness gaps that review group 17 left for later are closed; no requirement changes.

@@ -227,6 +227,18 @@
     "total_cases": 1153,
     "failed_cases": 0
    }
+  },
+  {
+   "commit": "cbfe7a1ba4c499b820188fffbdf9ff17211f9ecd",
+   "date": "2026-12-07",
+   "where": "Claude's cloud Linux workspace",
+   "os": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+   "sdk": "10.0.404",
+   "powershell": "7.6.10",
+   "baseline": {
+    "total_cases": 1153,
+    "failed_cases": 0
+   }
   }
  ],
  "breaks": [
@@ -3204,6 +3216,21 @@
     "HarnessCommandTests.Journal_RefusesBadArguments_WritingNothing_AndRepeatingNothing"
    ],
    "seconds": 42
+  },
+  {
+   "id": "SCORE-005-b",
+   "requirement": "SM-SCORE-005",
+   "commit": "cbfe7a1ba4c499b820188fffbdf9ff17211f9ecd",
+   "build_exit": 0,
+   "total_cases": 1153,
+   "failed_cases": 4,
+   "failed_tests": [
+    "FraudScorerTests.ColdStart_IsReview_WithZeroConfidence_AndItsFactor",
+    "ServerScoreTests.AnotherClientsProfile_IsNeverUsed_ForTheSameTokens",
+    "ServerScoreTests.ColdStart_GivesTheDocumentedAnswer_ByteForByte",
+    "ServerScoreTests.TheClient_ComesFromTheCertificate_NeverFromAHeaderOrTheQuery"
+   ],
+   "seconds": 48
   }
  ]
 }
