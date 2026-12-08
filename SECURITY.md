@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-02, at the direction of Edwin West; known gaps updated 2026-12-03 (PRIV-006-e); CodeQL paragraph added 2026-12-07. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-12-02, at the direction of Edwin West; known gaps updated 2026-12-03 (PRIV-006-e); CodeQL paragraph added 2026-12-07; releases and signing added 2026-12-08. AI-generated. -->
 
 # Security policy
 
@@ -81,7 +81,11 @@ this project is in no position to make demands of people doing it a favour.
   `SecretModel.Client`.
 - The tools under `tools/`, above all the test certificate maker (`SecretModel.TestCerts`) and the
   harness (`SecretModel.Harness`), which handle certificates, passwords and journals.
-- The CI workflow, `.github/workflows/build.yml`.
+- The CI workflow, `.github/workflows/build.yml`, and the release workflow,
+  `.github/workflows/release.yml`, with `publish-release.ps1`, which makes the folder a release is
+  made from.
+- A release's zip: a SecretModel file in it that is unsigned, signed under another name than the
+  one below, or different from what the tagged source builds.
 - **A gap between the specification and the code.** `README.md` is the specification, and every
   requirement in it has a stable ID. If the code does something the specification does not
   describe, or fails to do something a `MUST` requires, that is a defect in a project whose claim
@@ -137,21 +141,33 @@ These are wanted most:
 
 ## Supported versions
 
-**No release has been published.** This repository has no tags and nothing on its Releases page,
-and no SecretModel binary is distributed or signed. The version in `Directory.Build.props` is
-`0.1.0`, and no build has been published under it. The only way to run SecretModel is to build it
-from source.
+**Releases are Home mode only, for 64-bit Windows.** They are published on this repository's
+Releases page by the release workflow (README, "Releases"), only from a tag Edwin West pushes:
+`vX.Y.Z-rc.N` for a pre-release, `vX.Y.Z` for a release. Azure mode is in no release (see "Known
+gaps"). Until the first release is published, the Releases page is empty and the only way to run
+SecretModel is to build it from source.
 
 | Version | What it is | Reports about it |
 | --- | --- | --- |
 | `main` | The source as it stands. | Wanted, as described above, with no response-time commitment and no support promise. A fix, if one is made, comes as a change to `main`. |
+| The latest release | The zip on the Releases page. | Wanted. A fix, if one is made, comes in a new release; an older release gets none. |
 
-**The .NET runtime is the one on your machine.** `global.json` asks for the .NET SDK 10.0.100 or
-any later .NET 10 SDK, and a build runs on the .NET 10 runtime installed where it runs. Microsoft's
-.NET security updates reach SecretModel by updating .NET on that machine.
+**A release carries its own .NET runtime.** Edwin West chose that on 2026-12-08: the zip runs on
+a computer with no .NET installed. The runtime in it is the one it was built with, named in its
+release notes under "Built with". Updating .NET on the computer does not change it: a .NET
+security fix reaches a release only through a new SecretModel release.
 
-Consequently: **a binary presented as SecretModel does not come from this project,** and you
-should not run it. The one exception is a build you made yourself from source.
+**Built from source, it uses the .NET on your machine.** `global.json` asks for the .NET SDK
+10.0.100 or any later .NET 10 SDK, and a build runs on the .NET 10 runtime installed where it
+runs, which Microsoft's .NET updates keep current.
+
+**Only signed files come from this project.** In a release, SecretModel's own `.exe` and `.dll`
+files are signed with Azure Artifact Signing as
+`CN=Edwin West, O=Edwin West, L=Huntington, S=ny, C=US`, with a timestamp; the .NET runtime and
+the Azure Storage libraries keep Microsoft's signatures. A SecretModel binary that is unsigned, or
+signed under any other name, does not come from this project, and you should not run it; the one
+exception is a build you made yourself from source. README "Releases" gives the commands that
+check a download's hash and signatures.
 
 ## Dependencies
 
@@ -163,6 +179,12 @@ should not run it. The one exception is a build you made yourself from source.
   `npm ci --ignore-scripts` and started with `--disableTelemetry` (README §9.2).
 - The CI workflow pins every action to a full commit SHA, checks out with
   `persist-credentials: false`, and runs with `contents: read` permission only.
+- The release workflow pins every action to a full commit SHA too, and grants each job one
+  permission: the build job reads the repository, the sign job may ask GitHub for a sign-in token
+  (`id-token: write`) and runs only in the `release` environment, which waits for Edwin West's
+  approval, and the release job may create the GitHub Release (`contents: write`). The sign job
+  signs in to Azure by OpenID Connect; no password, key or client secret is stored. At run time
+  Microsoft's signing action downloads Microsoft's signing tools, which are not shipped.
 
 A report that SecretModel reaches a known vulnerability in one of these is in scope.
 
