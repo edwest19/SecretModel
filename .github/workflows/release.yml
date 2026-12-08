@@ -68,7 +68,14 @@
 #                                             signatures and are not shipped.
 #
 # What has been shown, and what has not:
-#   Not yet run on GitHub. Its first run is the tag v0.1.0-rc.1.
+#   Its first run, on 2026-12-08 for the tag v0.1.0-rc.1 (run 48109106555),
+#   stopped twice at "Sign in to Azure", signing nothing: the "release"
+#   environment first had no secrets and no reviewer, then lacked
+#   AZURE_TENANT_ID. The third attempt, after Edwin West's approval, passed
+#   in all three jobs and published a pre-release (README, "Releases").
+#   (Paragraph rewritten by Claude (Anthropic model, Claude Opus 5.5) at the
+#   direction of Edwin West, 2026-12-08; it said "Not yet run on GitHub. Its
+#   first run is the tag v0.1.0-rc.1." Comments only; no step changed.)
 #
 # What the release notes hold:
 #   The CHANGELOG.md entry for the version, then a section "Built with" that

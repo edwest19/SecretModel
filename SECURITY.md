@@ -144,8 +144,8 @@ These are wanted most:
 **Releases are Home mode only, for 64-bit Windows.** They are published on this repository's
 Releases page by the release workflow (README, "Releases"), only from a tag Edwin West pushes:
 `vX.Y.Z-rc.N` for a pre-release, `vX.Y.Z` for a release. Azure mode is in no release (see "Known
-gaps"). Until the first release is published, the Releases page is empty and the only way to run
-SecretModel is to build it from source.
+gaps"). The first pre-release, `0.1.0-rc.1`, was published on 2026-12-08; `0.1.0` is the first
+version meant as a release.
 
 | Version | What it is | Reports about it |
 | --- | --- | --- |
