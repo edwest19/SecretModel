@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.46 by Claude Opus 5.5, 2026-11-25 to 2026-12-08. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.47 by Claude Opus 5.5, 2026-11-25 to 2026-12-08. AI-generated. -->
 
 # SecretModel
 
@@ -23,8 +23,9 @@ The coverage matrix, [`docs/verification/coverage-matrix.md`](docs/verification/
 requirements are met and which tests cover each one (§12.1).
 
 **Releases:** Home mode only. Azure mode is unfinished and paused: SM-AUTH-004, SM-AUTH-007 and
-SM-AUTH-011 are not met, and OPEN-5 is open (§13). The first release, `0.1.0`, is being prepared and
-has not been published; [`CHANGELOG.md`](CHANGELOG.md) says what it holds, and
+SM-AUTH-011 are not met, and OPEN-5 is open (§13). The first pre-release, `0.1.0-rc.1`, was
+published on 2026-12-08, signed, and checked on Edwin's PC; `0.1.0` is the first version meant as a
+release. [`CHANGELOG.md`](CHANGELOG.md) says what it holds, and
 [Releases](#releases) below says how a release is made, signed and checked.
 
 **License:** MIT, in [`LICENSE`](LICENSE). Copyright (c) 2026 Edwin West. The code, tests and
@@ -111,8 +112,30 @@ Get-ChildItem <folder> -Recurse -Include *.exe,*.dll | Get-AuthenticodeSignature
 `dotnet run`: `<folder>\SecretModel.Api.exe` starts the server, with the same settings file and
 environment variables (`appsettings.json` is read from the program's own folder), and
 `<folder>\SecretModel.TestCerts.exe <certificate folder> [client id ...]` makes a certificate set.
-**Not tested yet:** the tests start the server as `dotnet SecretModel.Api.dll` (§3.1). A release's
-`SecretModel.Api.exe` has not been run; the first pre-release is to be run on Edwin's PC.
+**First run (2026-12-08).** The tag `v0.1.0-rc.1`, on `dbc3e24`, ran the workflow three times
+(run 48109106555). The first two attempts stopped at "Sign in to Azure", signing nothing: the
+`release` environment first had no secrets and no reviewer, then lacked `AZURE_TENANT_ID`. The third,
+after Edwin's approval, signed SecretModel's 5 files; all 346 `.exe` and `.dll` files carried a valid
+signature, SecretModel's under the name above, and no other file changed. It published the
+pre-release: a 52,010,138-byte zip whose SHA-256 is
+`CB040B24B20C115808D194B3B2C0F9D189F3BC82B29DC3588B4150FF810E0563`, built with .NET SDK 10.0.404
+and carrying runtime 10.0.15. All 1153 tests passed in its build job.
+
+**Run on Edwin's PC (2026-12-08)**, Windows PowerShell 5.1, with Claude's commands, from a folder
+outside the repository:
+
+- `gh release download v0.1.0-rc.1`; the zip's `Get-FileHash` matched its `.sha256`.
+- After `Expand-Archive`, `Get-AuthenticodeSignature` found no `.exe` or `.dll` that was not
+  `Valid`, and `SecretModel.Api.exe`'s signer was `CN=Edwin West, O=Edwin West, L=Huntington, S=ny,
+  C=US`.
+- `SecretModel.TestCerts.exe` made a certificate set; a settings file allowlisted `client-a`.
+- `SecretModel.Api.exe` started ("SecretModel is running in Home mode on https://localhost:7443").
+  With `curl.exe`, trusting the test authority for the call only: `/health` answered
+  `{"status":"ok"}`, and `POST /v1/score` with no certificate answered 401
+  `{"error":"certificate_required"}`.
+- **Not checked from the release:** scoring with a client certificate, ingestion, and a computer
+  with no .NET installed (Edwin's PC has the .NET SDK). The tests cover those from the source, and
+  §3.4 records them run on the PC with `dotnet run`.
 
 ## Repository layout
 
@@ -144,7 +167,7 @@ environment variables (`appsettings.json` is read from the program's own folder)
 
 # Requirements Specification
 
-**Version:** 0.46
+**Version:** 0.47
 **Date:** 2026-12-08
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -1174,6 +1197,11 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.47 (2026-12-08)**
+- "Releases" records the first run of the release workflow (`v0.1.0-rc.1`) and the pre-release's
+  check on Edwin's PC; the status line, `CHANGELOG.md` and `SECURITY.md` say the pre-release was
+  published. No requirement changes.
 
 **v0.46 (2026-12-08)**
 - "Releases": how a release is made (`.github/workflows/release.yml`, copied from SecretPrinter's),

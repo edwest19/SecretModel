@@ -15,8 +15,9 @@ release notes. `.github/workflows/release.yml` refuses a tag `vX.Y.Z` or `vX.Y.Z
 section of its own, "Built with", naming the .NET SDK that built the release and the .NET runtime
 its zip carries (README "Releases").
 
-**No release has been published yet.** `0.1.0` is the first version meant as a release. Its entry
-is dated the day it was written; if it is published on a later day, the date is corrected then.
+**`0.1.0` is the first version meant as a release.** Its pre-release, `0.1.0-rc.1`, was published
+on 2026-12-08 and checked on Edwin West's PC the same day (README "Releases"). The entry is dated
+the day it was written; if `0.1.0` is published on a later day, the date is corrected then.
 
 ## [0.1.0] - 2026-12-08
 
