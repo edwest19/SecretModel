@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.44 by Claude Opus 5.5, 2026-11-25 to 2026-12-07. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.45 by Claude Opus 5.5, 2026-11-25 to 2026-12-08. AI-generated. -->
 
 # SecretModel
 
@@ -21,6 +21,10 @@ endpoint (§3.2) and its ingestion loop (§3.3); and the PowerShell harness, its
 tool (§11.1). A requirement counts as met only when its test has been seen passing *and* seen failing (§12).
 The coverage matrix, [`docs/verification/coverage-matrix.md`](docs/verification/coverage-matrix.md), says which
 requirements are met and which tests cover each one (§12.1).
+
+**Releases:** Home mode only. Azure mode is unfinished and paused: SM-AUTH-004, SM-AUTH-007 and
+SM-AUTH-011 are not met, and OPEN-5 is open (§13). The first release, `0.1.0`, is being prepared and
+has not been published; [`CHANGELOG.md`](CHANGELOG.md) says what it holds.
 
 **License:** MIT, in [`LICENSE`](LICENSE). Copyright (c) 2026 Edwin West. The code, tests and
 documents were written by Claude (Anthropic) at Edwin's direction, as each file's header says. The
@@ -48,6 +52,7 @@ tests also need Azurite, which CI starts (§9.2).
 | Path | What it holds |
 |---|---|
 | `LICENSE` | The MIT license, which covers the whole repository. |
+| `CHANGELOG.md` | Each release's notes. |
 | `SECURITY.md` | The security policy: how to report a vulnerability, what is in scope, and the known gaps. |
 | `src/SecretModel.Core` | Logic: quantizer, token validation, HMM, scoring, the profile and history files, the Home-mode model and history stores, the journal file reader, and Home-mode journal ingestion (folder source, ingestor, audit log). No ASP.NET or Azure dependencies. |
 | `src/SecretModel.Client` | The client tokenizer (§4), the only code that takes the vault secret. The server doesn't reference it (SM-OPS-003). |
@@ -71,8 +76,8 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.44
-**Date:** 2026-12-04
+**Version:** 0.45
+**Date:** 2026-12-08
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
 
@@ -1101,6 +1106,13 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.45 (2026-12-08)**
+- Preparing the first release, `0.1.0`, Home mode only, as Edwin chose. `CHANGELOG.md` holds its
+  notes; the status above says releases are Home mode only and Azure mode is unfinished and paused.
+  No requirement changes.
+- The "Date" line at the top of the specification said 2026-12-04 in v0.44, whose date is
+  2026-12-07; it was not updated with v0.41 to v0.44.
 
 **v0.44 (2026-12-07)**
 - The open problems carried over from the 2026-12-06 handoff, as Edwin chose them.
