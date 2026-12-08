@@ -1,4 +1,4 @@
-<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.45 by Claude Opus 5.5, 2026-11-25 to 2026-12-08. AI-generated. -->
+<!-- Written by Claude (Anthropic) for SecretModel. v0.1 drafted 2026-09-13; v0.2 to v0.46 by Claude Opus 5.5, 2026-11-25 to 2026-12-08. AI-generated. -->
 
 # SecretModel
 
@@ -24,7 +24,8 @@ requirements are met and which tests cover each one (§12.1).
 
 **Releases:** Home mode only. Azure mode is unfinished and paused: SM-AUTH-004, SM-AUTH-007 and
 SM-AUTH-011 are not met, and OPEN-5 is open (§13). The first release, `0.1.0`, is being prepared and
-has not been published; [`CHANGELOG.md`](CHANGELOG.md) says what it holds.
+has not been published; [`CHANGELOG.md`](CHANGELOG.md) says what it holds, and
+[Releases](#releases) below says how a release is made, signed and checked.
 
 **License:** MIT, in [`LICENSE`](LICENSE). Copyright (c) 2026 Edwin West. The code, tests and
 documents were written by Claude (Anthropic) at Edwin's direction, as each file's header says. The
@@ -47,12 +48,61 @@ CI (`.github/workflows/build.yml`) builds and tests every pull request and every
 ubuntu-latest and windows-latest. A failing test or a compiler warning fails the run. The Blob store
 tests also need Azurite, which CI starts (§9.2).
 
+## Releases
+
+A release is made by `.github/workflows/release.yml`, and only when Edwin West pushes a tag:
+`vX.Y.Z-rc.N` for a pre-release he tries first, `vX.Y.Z` for the release. Its design is copied from
+SecretPrinter's release workflow (`edwest19/SecretPrinter`). It refuses a tag whose `X.Y.Z` is not
+`<Version>` in `Directory.Build.props`, or that has no `## [X.Y.Z] - YYYY-MM-DD` entry in
+`CHANGELOG.md`, and it builds and runs every test on windows-latest, with Azurite, as CI does. A
+failing test or a warning stops it before anything is signed.
+
+**What a release is.** Home mode only (§1, §3.1). On the repository's Releases page, one zip,
+`SecretModel-<version>-win-x64.zip`, and its SHA-256 in `SecretModel-<version>-win-x64.zip.sha256`.
+The zip holds the folder `publish-release.ps1` makes: the server, `SecretModel.Api.exe`, and the
+certificate maker, `SecretModel.TestCerts.exe`, for 64-bit Windows, with the .NET runtime beside
+them ("self-contained", Edwin's choice), so the computer needs no .NET installed. The runtime is the
+one the release was built with, named in its release notes under "Built with": a .NET security fix
+reaches a release only through a new release. The harness and the other tools run from the source.
+The notes are the version's `CHANGELOG.md` entry.
+
+**Signing.** SecretModel's own `.exe` and `.dll` files are signed with Azure Artifact Signing (account
+`edwest19`, certificate profile `CodeSigning-Apps`) as
+`CN=Edwin West, O=Edwin West, L=Huntington, S=ny, C=US`, with a timestamp, in a job that waits for
+Edwin's approval and signs in to Azure by OpenID Connect, with no stored secret. The other `.exe`
+and `.dll` files, the .NET runtime and the Azure Storage libraries, keep Microsoft's own signatures.
+Before publishing, the workflow checks that every `.exe` and `.dll` in the folder is validly signed,
+that SecretModel's files are signed under that name, and that signing changed no other file. **A
+SecretModel binary that is unsigned, or signed under any other name, is not an official release.**
+
+**Checking a download**, in Windows PowerShell, in the folder holding the two files. These two lines
+print the same hash:
+
+```powershell
+(Get-FileHash .\SecretModel-0.1.0-win-x64.zip -Algorithm SHA256).Hash; (Get-Content .\SecretModel-0.1.0-win-x64.zip.sha256).Split(' ')[0]
+```
+
+After `Expand-Archive .\SecretModel-0.1.0-win-x64.zip -DestinationPath <folder>`, this prints
+nothing when every program file is validly signed, then the name the server is signed as:
+
+```powershell
+Get-ChildItem <folder> -Recurse -Include *.exe,*.dll | Get-AuthenticodeSignature | Where-Object Status -ne 'Valid'; (Get-AuthenticodeSignature <folder>\SecretModel.Api.exe).SignerCertificate.Subject
+```
+
+**Running a release.** Everything in §3.1 holds, with the release's programs in place of
+`dotnet run`: `<folder>\SecretModel.Api.exe` starts the server, with the same settings file and
+environment variables (`appsettings.json` is read from the program's own folder), and
+`<folder>\SecretModel.TestCerts.exe <certificate folder> [client id ...]` makes a certificate set.
+**Not tested yet:** the tests start the server as `dotnet SecretModel.Api.dll` (§3.1). A release's
+`SecretModel.Api.exe` has not been run; the first pre-release is to be run on Edwin's PC.
+
 ## Repository layout
 
 | Path | What it holds |
 |---|---|
 | `LICENSE` | The MIT license, which covers the whole repository. |
 | `CHANGELOG.md` | Each release's notes. |
+| `publish-release.ps1` | Makes the folder a release is made from (see Releases). |
 | `SECURITY.md` | The security policy: how to report a vulnerability, what is in scope, and the known gaps. |
 | `src/SecretModel.Core` | Logic: quantizer, token validation, HMM, scoring, the profile and history files, the Home-mode model and history stores, the journal file reader, and Home-mode journal ingestion (folder source, ingestor, audit log). No ASP.NET or Azure dependencies. |
 | `src/SecretModel.Client` | The client tokenizer (§4), the only code that takes the vault secret. The server doesn't reference it (SM-OPS-003). |
@@ -76,7 +126,7 @@ tests also need Azurite, which CI starts (§9.2).
 
 # Requirements Specification
 
-**Version:** 0.45
+**Version:** 0.46
 **Date:** 2026-12-08
 **Prior art:** Python prototype by Meta AI in consultation with edwest19, kept unmodified in
 `reference/python`. This C# work is new and attributed to Claude.
@@ -1106,6 +1156,12 @@ Design approved by Edwin on 2026-11-30.
 ---
 
 ## 15. Revision history
+
+**v0.46 (2026-12-08)**
+- "Releases": how a release is made (`.github/workflows/release.yml`, copied from SecretPrinter's),
+  what it holds (a self-contained win-x64 zip of the server and `SecretModel.TestCerts`, made by
+  `publish-release.ps1`), how it is signed, and how to check and run one. `SECURITY.md` says the
+  same. No requirement changes.
 
 **v0.45 (2026-12-08)**
 - Preparing the first release, `0.1.0`, Home mode only, as Edwin chose. `CHANGELOG.md` holds its

@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; updated 2026-12-01 (Task 12, SCORE-003-b), 2026-12-02 (PRIV-006-b) and 2026-12-03 (PRIV-006-e). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretModel, 2026-11-25; updated 2026-12-01 (Task 12, SCORE-003-b), 2026-12-02 (PRIV-006-b), 2026-12-03 (PRIV-006-e) and 2026-12-08 (releases). AI-generated. -->
 
 # CLAUDE.md: SecretModel repository rules
 
@@ -8,7 +8,10 @@ differ from this file, this file wins for this repository.
 ## What this repository is
 
 - A per-card Hidden Markov Model fraud-detection **server** for test and development, written in
-  C# by Claude. It is not a WinUI app: there is no MSIX, no window, and no signing for now.
+  C# by Claude. It is not a WinUI app: there is no MSIX and no window. A release is a signed,
+  self-contained win-x64 zip of the Home-mode server and `SecretModel.TestCerts`, made only by
+  `.github/workflows/release.yml` from a tag Edwin pushes, with his approval of the sign job
+  (README "Releases"). The version is in `Directory.Build.props` and `CHANGELOG.md`.
 - **README.md is the specification.** Requirement IDs (`SM-PRIV-001` and so on) are stable. Change
   the README in the same pull request as the behavior.
 - Two run modes (README §1): **Home** (Kestrel, local folders), built and verified first, then
@@ -47,6 +50,7 @@ Approved by Edwin on 2026-11-25. Anything else, and any version upgrade, needs E
   Edwin on his PC (`docs/azure/storage-setup.md`).
 - `tools/SecretModel.ScoringStudy`: the measurement behind README §7.1; its output lives in `docs/studies/`.
 - `docs/verification`: the coverage matrix, the independent review of the tests and the record of deliberate breaks (README §12.1), checked by `CoverageMatrixTests`.
+- `publish-release.ps1`: makes the release folder (README "Releases"); `.github/workflows/release.yml` runs it.
 - `tools/breaks`: `run_breaks.py`, which runs the deliberate breaks in a copy of the repository (`docs/verification/README.md`).
 - `reference/python`: the Meta AI prototype. **Read-only.** Never edit it; its attribution stays.
   `PROVENANCE.md` there lists every file's hash.

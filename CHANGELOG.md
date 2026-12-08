@@ -10,7 +10,10 @@ by Edwin West first; `vX.Y.Z` is the release.
 
 The version is in one place, `<Version>` in `Directory.Build.props`. Each entry's heading has the
 form `## [X.Y.Z] - YYYY-MM-DD`, and everything under it, up to the next heading, is that version's
-release notes.
+release notes. `.github/workflows/release.yml` refuses a tag `vX.Y.Z` or `vX.Y.Z-rc.N` unless
+`Directory.Build.props` says `X.Y.Z` and this file has exactly one heading for it, and adds a
+section of its own, "Built with", naming the .NET SDK that built the release and the .NET runtime
+its zip carries (README "Releases").
 
 **No release has been published yet.** `0.1.0` is the first version meant as a release. Its entry
 is dated the day it was written; if it is published on a later day, the date is corrected then.
