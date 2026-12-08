@@ -75,6 +75,24 @@ Before publishing, the workflow checks that every `.exe` and `.dll` in the folde
 that SecretModel's files are signed under that name, and that signing changed no other file. **A
 SecretModel binary that is unsigned, or signed under any other name, is not an official release.**
 
+**One-time setup**, done by Edwin West, as for SecretLetter and SecretKey. The repository uses
+GitHub's immutable OIDC subject claims (Settings, Actions, OIDC, "Use immutable subject claim"), so
+the sign-in token names the repository by its numeric IDs as well as its name, and the Azure app
+registration `SecretModel-GitHubActions-Signing` trusts exactly this subject:
+
+`repo:edwest19@5809459/SecretModel@1472163195:environment:release`
+
+- **Azure:** that app registration, with no certificate and no secret, and one federated credential:
+  issuer `https://token.actions.githubusercontent.com`, the subject above, and audience
+  `api://AzureADTokenExchange`. It has the role **Artifact Signing Certificate Profile Signer** on
+  the signing account `edwest19`.
+- **GitHub:** the environment `release`, which requires Edwin as reviewer and accepts only tags
+  beginning with `v`. It holds three secrets, `AZURE_CLIENT_ID` (the registration's application
+  ID), `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`, which are identifiers, not passwords.
+
+Renaming the repository, its owner or the `release` environment changes the subject, and the
+federated credential must then be changed to match.
+
 **Checking a download**, in Windows PowerShell, in the folder holding the two files. These two lines
 print the same hash:
 
